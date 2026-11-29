@@ -17,11 +17,36 @@ interface Env {
 
 const USER_HEADER = "x-midad-user";
 
+const WRITE_STATEMENT = /^\s*(INSERT|UPDATE|DELETE)\b/i;
+
 export class MidadSync extends WsServerDurableObject<Env> {
   createPersister() {
+    let quiet = false;
+    const storage = this.ctx.storage.sql;
+    const sql = Object.create(storage, {
+      exec: {
+        value: (query: string, ...bindings: unknown[]) => (quiet && WRITE_STATEMENT.test(query) ? storage.exec("SELECT 1 WHERE 0") : storage.exec(query, ...bindings)),
+      },
+    }) as SqlStorage;
     // The same unlimited skew as the clients: with TinyBase's default, a device more than five
     // minutes fast would have its edits silently dropped here.
-    return createDurableObjectSqlStoragePersister(createMergeableStore(undefined, undefined, MAX_CLOCK_SKEW_SECONDS), this.ctx.storage.sql, { mode: "fragmented" });
+    const persister = createDurableObjectSqlStoragePersister(createMergeableStore(undefined, undefined, MAX_CLOCK_SKEW_SECONDS), sql, { mode: "fragmented" });
+    // Every wake from hibernation loads the store and then starts auto-save, which first saves the
+    // whole store back: rewriting every row it just read, about a thousand row writes a wake.
+    // Only that first save is skipped; later saves write just what changed.
+    return Object.create(persister, {
+      startAutoSave: {
+        value: async () => {
+          quiet = true;
+          try {
+            await persister.startAutoSave();
+          } finally {
+            quiet = false;
+          }
+          return persister;
+        },
+      },
+    }) as typeof persister;
   }
 
   authorize(pathId: string, request: Request) {
