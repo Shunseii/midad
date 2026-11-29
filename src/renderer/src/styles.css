@@ -469,6 +469,10 @@ body {
   direction: rtl;
   unicode-bidi: plaintext;
 }
+/* With no letter to go by, a line of digits would be set left to right, its hanging indent pushing it into the line numbers. */
+.ar[data-no-letters] {
+  unicode-bidi: isolate;
+}
 
 /*
  * View transitions. Screen changes crossfade. A page turn slides the page a

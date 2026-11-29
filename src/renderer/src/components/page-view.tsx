@@ -666,9 +666,12 @@ const MarkableLine = ({
   noteMarks,
   footnote,
   washed = false,
+  text,
   children,
 }: {
   as: "p" | "h2";
+  /** The line's text, to tell a line with no letters (only digits or punctuation) from the rest. */
+  text: string;
   /** A ḥāshiya entry's marker, for references in the text to find it by. */
   footnote?: string;
   part: Part;
@@ -722,6 +725,7 @@ const MarkableLine = ({
       data-line-block={`${part}-${line}`}
       data-footnote={footnote}
       data-line-washed={washed ? "" : undefined}
+      data-no-letters={/\p{L}/u.test(text) ? undefined : ""}
       onMouseLeave={() => setHover(null)}
       className={cx("group/line relative transition-colors duration-glide ease-out data-line-washed:bg-accent-soft", className)}
     >
@@ -932,6 +936,7 @@ export const PageView = ({
               {b.level <= 2 && <ChapterOrnament />}
               <MarkableLine
                 as="h2"
+                text={b.text}
                 {...markable("matn", b.line)}
                 className={cx("ar mt-2 mb-4 text-center font-bold", b.level <= 2 ? "text-ar-display" : "text-ar-reading")}
               >
@@ -940,7 +945,7 @@ export const PageView = ({
               </MarkableLine>
             </div>
           ) : (
-            <MarkableLine key={b.line} as="p" {...markable("matn", b.line)} className="page-line ar whitespace-pre-line rounded-lg text-ar-reading">
+            <MarkableLine key={b.line} as="p" text={b.text} {...markable("matn", b.line)} className="page-line ar whitespace-pre-line rounded-lg text-ar-reading">
               {/* A line that is only a gloss (OCR'd onto its own line) takes no height; its number would sit on the next line's. */}
               {display.lineNumbers && b.text.trim() !== "" && <LineNumber line={b.line} notes={lineChips} />}
               <Line part="matn" line={b.line} text={b.text} {...lineProps} />
@@ -955,6 +960,7 @@ export const PageView = ({
               <MarkableLine
                 key={`${f.marker ?? "u"}-${i}`}
                 as="p"
+                text={f.text}
                 {...markable("hashiya", i + 1)}
                 footnote={f.marker ? toArabicIndic(f.marker) : undefined}
                 className="ar text-justify text-ar-small text-ink-2 [text-align-last:start]"
