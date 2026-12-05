@@ -39,10 +39,14 @@ const library = createLibrary({
 
 const scans = scansDir ? createScans({ dir: scansDir, fetchScan: (input) => client().fetchScan(input) }) : null;
 
+const finder = createPageFinder({ library });
 const tools = createCorpusTools({
-  findPage: createPageFinder({ library }).findPage,
+  findBook: finder.findBook,
+  findPage: finder.findPage,
   bookTitle: async (bookId) => (await library.getBook(bookId))?.title ?? bookId,
   corpus: {
+    bookDetails: (bookId) => client().bookDetails(bookId),
+    setInstructions: (input) => client().setInstructions(input),
     getText: (input) => client().getText(input),
     editText: (input) => client().editText(input),
     textHistory: (input) => client().textHistory(input),
@@ -68,6 +72,28 @@ const pageArgs = {
 const rev = z.union([z.string().min(1), z.number().int()]).transform(String);
 
 const server = new McpServer({ name: "corpus", version: "1.0.0" });
+
+server.registerTool(
+  "corpus_book",
+  {
+    description:
+      "The book's corpus settings: its book-specific OCR instructions (what the OCR model was told beyond the corpus's global rules), the OCR engine, whether review against the scan is on, and its pages by state.",
+    inputSchema: { book: pageArgs.book },
+    annotations: { readOnlyHint: true },
+  },
+  (args) => run(() => tools.book(args)),
+);
+
+server.registerTool(
+  "corpus_set_instructions",
+  {
+    description:
+      "Replace the book's OCR instructions with the whole new text (empty clears them). They're added to the global rules for pages OCR'd from now on; text already transcribed doesn't change. Only after the reader confirmed the exact new text.",
+    inputSchema: { book: pageArgs.book, instructions: z.string().describe("The complete new instructions, not just the part to add.") },
+    annotations: { destructiveHint: false },
+  },
+  (args) => run(() => tools.setInstructions(args)),
+);
 
 server.registerTool(
   "corpus_text",

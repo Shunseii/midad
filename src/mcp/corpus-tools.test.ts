@@ -21,6 +21,17 @@ const edited = (overrides: Partial<Extract<TextEditResult, { kind: "edited" }>> 
 
 beforeEach(() => {
   corpus = {
+    bookDetails: vi.fn<CorpusTextApi["bookDetails"]>(async () => ({
+      id: "wiqaya-1",
+      title: "الوقاية",
+      created_at: 0,
+      files_total: 30,
+      counts: { done: 24, queued: 2, approved: 4 },
+      ocr_instructions: "Keep the matn and sharh apart.",
+      ocr_engine: null,
+      review_enabled: false,
+    })),
+    setInstructions: vi.fn<CorpusTextApi["setInstructions"]>(async () => {}),
     getText: vi.fn<CorpusTextApi["getText"]>(async () => ""),
     editText: vi.fn<CorpusTextApi["editText"]>(async () => edited()),
     textHistory: vi.fn<CorpusTextApi["textHistory"]>(async () => ({ textEditedAt: null, revisions: [] })),
@@ -29,6 +40,10 @@ beforeEach(() => {
   scanned = { bytes: new Uint8Array([0xff, 0xd8, 0xff]), contentType: "image/jpeg" };
   scan = vi.fn(async () => scanned);
   tools = createCorpusTools({
+    findBook: async (query) => {
+      if (query !== "الوقاية") throw new Error(`No book matches "${query}".`);
+      return { bookId: "wiqaya-1", title: "شرح الوقاية" };
+    },
     findPage: async ({ book, position }) => {
       if (book !== "الوقاية" || position !== 21) throw new Error(`No book matches "${book}".`);
       return stored;
@@ -167,5 +182,36 @@ describe("text", () => {
     corpus.getText.mockResolvedValue("نص");
     expect(await tools.text({ book: "الوقاية", page: 21, rev: "12" })).toBe("نص");
     expect(corpus.getText).toHaveBeenCalledWith({ bookId: "wiqaya-1", fileId: "file-21", rev: "12" });
+  });
+});
+
+describe("book", () => {
+  it("shows the book's OCR instructions, engine, review setting and pages by state", async () => {
+    const text = await tools.book({ book: "الوقاية" });
+    expect(text).toContain("شرح الوقاية (wiqaya-1) in the corpus: 30 pages (4 approved, 24 done, 2 queued).");
+    expect(text).toContain("OCR engine: default (inkling). Review against the scan: off.");
+    expect(text).toContain("Book-specific OCR instructions (the OCR model gets these after the corpus's global rules):\nKeep the matn and sharh apart.");
+  });
+
+  it("says when the book has no instructions of its own", async () => {
+    corpus.bookDetails.mockResolvedValueOnce({ id: "wiqaya-1", title: "t", created_at: 0, files_total: 1, counts: {}, ocr_instructions: null });
+    expect(await tools.book({ book: "الوقاية" })).toContain("has no book-specific OCR instructions");
+  });
+});
+
+describe("setInstructions", () => {
+  it("saves the whole new text and reports it before and after", async () => {
+    const text = await tools.setInstructions({ book: "الوقاية", instructions: "  One line per printed line.  " });
+    expect(corpus.setInstructions).toHaveBeenCalledWith({ bookId: "wiqaya-1", instructions: "One line per printed line." });
+    expect(text).toContain("Before:\nKeep the matn and sharh apart.");
+    expect(text).toContain("Now:\nOne line per printed line.");
+  });
+
+  it("clears them with empty text, and saves nothing when they already read that", async () => {
+    await tools.setInstructions({ book: "الوقاية", instructions: " " });
+    expect(corpus.setInstructions).toHaveBeenLastCalledWith({ bookId: "wiqaya-1", instructions: null });
+    corpus.setInstructions.mockClear();
+    expect(await tools.setInstructions({ book: "الوقاية", instructions: "Keep the matn and sharh apart." })).toMatch(/nothing changed/);
+    expect(corpus.setInstructions).not.toHaveBeenCalled();
   });
 });

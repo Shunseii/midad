@@ -318,8 +318,8 @@ describe("claudeArgs", () => {
       },
     });
     const allowed = args.slice(args.indexOf("--allowedTools") + 1, args.indexOf("--append-system-prompt"));
-    expect(allowed).toEqual(["Bash(midad:*)", "mcp__corpus__corpus_text", "mcp__corpus__corpus_scan", "mcp__corpus__corpus_edit", "mcp__corpus__corpus_history", "mcp__corpus__corpus_restore"]);
-    expect(CORPUS_TOOLS).toHaveLength(5);
+    expect(allowed).toEqual(["Bash(midad:*)", "mcp__corpus__corpus_book", "mcp__corpus__corpus_set_instructions", "mcp__corpus__corpus_text", "mcp__corpus__corpus_scan", "mcp__corpus__corpus_edit", "mcp__corpus__corpus_history", "mcp__corpus__corpus_restore"]);
+    expect(CORPUS_TOOLS).toHaveLength(7);
   });
 
   it("resumes the conversation's session", () => {
@@ -546,6 +546,12 @@ describe("Bahar in the system prompt", () => {
     expect(SYSTEM_PROMPT).toContain("Save the whole entry in that one add");
     expect(SYSTEM_PROMPT).toContain("A verb's word is its past tense alone");
     expect(SYSTEM_PROMPT).toContain("midad bahar search --tags midad --added-since today");
+  });
+
+  it("lets Ask AI read the book's OCR instructions and change them only once the reader confirms", () => {
+    expect(SYSTEM_PROMPT).toContain("corpus_book shows what the book was transcribed with");
+    expect(SYSTEM_PROMPT).toContain("drafting them from the book's OCR notes (midad memory list --type ocr_correction --book <book>");
+    expect(SYSTEM_PROMPT).toContain("change them with corpus_set_instructions only after showing the reader the complete new text and their confirming it");
   });
 
   it("records the page's annotations before a corpus edit and moves any that drifted back, keeping their author", () => {

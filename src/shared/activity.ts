@@ -39,6 +39,8 @@ const MIDAD_COMMANDS: Record<string, string> = {
 
 /** The corpus MCP server's tools, by name without the mcp__corpus__ prefix. */
 const CORPUS_TOOLS: Record<string, string> = {
+  corpus_book: "Checking the book's OCR settings…",
+  corpus_set_instructions: "Updating the book's OCR instructions…",
   corpus_text: "Checking the corpus text…",
   corpus_scan: "Looking at the page's scan…",
   corpus_edit: "Fixing the transcription…",

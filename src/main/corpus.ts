@@ -1,4 +1,4 @@
-import type { BookWithStatus, CorpusBookListing, ExportFile, TextEdit, TextEditResult, TextHistory, Work } from "../shared/corpus";
+import type { BookWithStatus, CorpusBookDetails, CorpusBookListing, ExportFile, TextEdit, TextEditResult, TextHistory, Work } from "../shared/corpus";
 
 /** Files fetched so far out of the book's latest file count. */
 export interface ExportProgress {
@@ -71,6 +71,20 @@ export const createCorpusClient = ({ endpoint, key }: { endpoint: string; key: s
         title: book.title,
         work: work ? { name: work.name, author: work.author ?? null } : null,
       };
+    },
+
+    async bookDetails(id: string): Promise<CorpusBookDetails> {
+      return (await get<{ book: CorpusBookDetails }>(`/api/books/${encodeURIComponent(id)}`)).book;
+    },
+
+    /** Replaces the book's OCR instructions; null clears them. Pages already transcribed stay as they are. */
+    async setInstructions({ bookId, instructions }: { bookId: string; instructions: string | null }): Promise<void> {
+      const res = await fetch(`${base}/api/books/${encodeURIComponent(bookId)}`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ ocr_instructions: instructions }),
+      });
+      if (!res.ok) throw await fail(res);
     },
 
     /** The book's files in batches, so a long book reports progress as it arrives. */

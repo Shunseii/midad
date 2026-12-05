@@ -29,6 +29,15 @@ export interface BookWithStatus {
   counts: Partial<Record<FileState, number>>;
 }
 
+/** A corpus book's settings and progress, as GET /api/books/:id gives them. */
+export interface CorpusBookDetails extends BookWithStatus {
+  /** Book-specific notes the OCR model gets after the global rules; null when there are none. */
+  ocr_instructions?: string | null;
+  ocr_engine?: string | null;
+  paused?: boolean;
+  review_enabled?: boolean;
+}
+
 export interface ExportFile {
   file_id: string;
   page_number: number | null;

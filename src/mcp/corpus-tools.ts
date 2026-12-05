@@ -1,4 +1,4 @@
-import type { TextEdit, TextEditResult, TextHistory } from "../shared/corpus";
+import type { CorpusBookDetails, TextEdit, TextEditResult, TextHistory } from "../shared/corpus";
 import type { StoredPage } from "../shared/library";
 
 /**
@@ -15,6 +15,8 @@ interface PageText {
 }
 
 export interface CorpusTextApi {
+  bookDetails(bookId: string): Promise<CorpusBookDetails>;
+  setInstructions(input: { bookId: string; instructions: string | null }): Promise<void>;
   getText(input: PageText & { rev?: string }): Promise<string>;
   editText(input: PageText & { edits: TextEdit[]; note: string }): Promise<TextEditResult>;
   textHistory(input: PageText): Promise<TextHistory>;
@@ -43,13 +45,17 @@ const SCAN_MAX_BYTES = 5 * 1024 * 1024;
 const describePage = (page: StoredPage, title: string) =>
   `${title} page ${page.position}${page.number === null ? "" : ` (printed ${page.number})`}`;
 
+const STATE_ORDER = ["approved", "needs_review", "done", "queued", "processing", "failed"];
+
 export const createCorpusTools = ({
+  findBook,
   findPage,
   bookTitle,
   corpus,
   syncPage,
   scan,
 }: {
+  findBook: (query: string) => Promise<{ bookId: string; title: string }>;
   findPage: (input: { book: string; position: number }) => Promise<StoredPage>;
   bookTitle: (bookId: string) => Promise<string>;
   corpus: CorpusTextApi;
@@ -82,6 +88,39 @@ export const createCorpusTools = ({
   };
 
   return {
+    /** The book's OCR settings and how far its pages have got, so the agent can see what the transcriptions were made with. */
+    async book({ book }: { book: string }): Promise<string> {
+      const { bookId, title } = await findBook(book);
+      const d = await corpus.bookDetails(bookId);
+      const states = Object.entries(d.counts)
+        .filter(([, n]) => (n ?? 0) > 0)
+        .sort(([a], [b]) => (STATE_ORDER.indexOf(a) + 1 || 99) - (STATE_ORDER.indexOf(b) + 1 || 99))
+        .map(([state, n]) => `${n} ${state}`);
+      const instructions = d.ocr_instructions?.trim();
+      return [
+        `${title} (${bookId}) in the corpus: ${d.files_total} pages${states.length ? ` (${states.join(", ")})` : ""}.`,
+        `OCR engine: ${d.ocr_engine ?? "default (inkling)"}${d.paused ? ", paused" : ""}. Review against the scan: ${d.review_enabled ? "on" : "off"}.`,
+        instructions
+          ? `Book-specific OCR instructions (the OCR model gets these after the corpus's global rules):\n${instructions}`
+          : "This book has no book-specific OCR instructions; its pages were transcribed with the corpus's global rules alone.",
+        "The global rules live in the corpus's code and can't be read from here. corpus_set_instructions changes this book's instructions; they apply to pages OCR'd from then on.",
+      ].join("\n");
+    },
+
+    async setInstructions({ book, instructions }: { book: string; instructions: string }): Promise<string> {
+      const { bookId, title } = await findBook(book);
+      const before = (await corpus.bookDetails(bookId)).ocr_instructions?.trim() ?? "";
+      const after = instructions.trim();
+      if (before === after) return `${title}'s OCR instructions already read that; nothing changed.`;
+      await corpus.setInstructions({ bookId, instructions: after || null });
+      return [
+        after ? `Saved ${title}'s OCR instructions.` : `Cleared ${title}'s OCR instructions.`,
+        `Before:\n${before || "(none)"}`,
+        `Now:\n${after || "(none)"}`,
+        "They apply to pages OCR'd from now on; pages already transcribed keep their text.",
+      ].join("\n");
+    },
+
     async text({ book, page, rev }: { book: string; page: number; rev?: string }): Promise<string> {
       const { target } = await resolve({ book, page });
       return corpus.getText({ ...target, rev });
