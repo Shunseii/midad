@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { type ButtonHTMLAttributes, type InputHTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref, type RefObject, useEffect, useId, useRef } from "react";
 import { toast } from "sonner";
 import { Badge as BadgeBase } from "@/components/ui/badge";
@@ -78,10 +78,15 @@ export const Button = ({
   </WithTooltip>
 );
 
+/** The icon and the check it turns into: the icon blurs and shrinks away as the check grows in. */
+const ICON_MORPH = "transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-opacity";
+
 export const IconButton = ({
   icon: Icon,
   label,
   selected = false,
+  done,
+  doneLabel,
   variant = "ghost",
   type = "button",
   className,
@@ -90,27 +95,36 @@ export const IconButton = ({
   icon: LucideIcon;
   label: string;
   selected?: boolean;
+  /** Whether the button's action just worked: its icon turns into a check. Leave it out for buttons that never confirm. */
+  done?: boolean;
+  /** What the tooltip and label say while `done`, e.g. "Copied". */
+  doneLabel?: string;
   variant?: "ghost" | "outline";
-}) => (
-  <Tooltip>
-    <TooltipTrigger
-      render={
-        <ButtonBase
-          type={type}
-          variant={variant}
-          size="icon"
-          aria-label={label}
-          aria-pressed={selected || undefined}
-          className={cn(selected ? PRESSED : "text-ink-2 hover:text-ink", className)}
-          {...rest}
-        />
-      }
-    >
-      <Icon />
-    </TooltipTrigger>
-    <TooltipContent>{label}</TooltipContent>
-  </Tooltip>
-);
+}) => {
+  const shown = done && doneLabel ? doneLabel : label;
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <ButtonBase
+            type={type}
+            variant={variant}
+            size="icon"
+            aria-label={shown}
+            aria-pressed={selected || undefined}
+            data-done={done || undefined}
+            className={cn("relative", selected ? PRESSED : "text-ink-2 hover:text-ink", className)}
+            {...rest}
+          />
+        }
+      >
+        <Icon className={cn(ICON_MORPH, done && "scale-50 opacity-0 blur-xs")} />
+        {done !== undefined && <Check aria-hidden className={cn(ICON_MORPH, "absolute text-accent", !done && "scale-50 opacity-0 blur-xs")} />}
+      </TooltipTrigger>
+      <TooltipContent>{shown}</TooltipContent>
+    </Tooltip>
+  );
+};
 
 const BADGE_TONES = {
   neutral: "secondary",

@@ -284,6 +284,22 @@
       },
       "type": "text"
     },
+    "2jXwXjwB": {
+      "content": "done",
+      "index": "a005V",
+      "name": "Axis · done",
+      "parentId": "AoC4KJ99",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 11,
+        "font-weight": 600,
+        "letter-spacing": "0.08em",
+        "line-height": "16px",
+        "text-transform": "uppercase"
+      },
+      "type": "text"
+    },
     "2kjzVihD": {
       "componentId": "mUTXOEWB",
       "index": "a011",
@@ -924,6 +940,23 @@
       },
       "type": "text"
     },
+    "64bzV6yQ": {
+      "componentId": "RV1DOgzp",
+      "index": "a017V",
+      "name": "IconButton",
+      "overrides": {
+        "YmvmyXk9": {
+          "icon": "copy"
+        }
+      },
+      "parentId": "AoC4KJ99",
+      "props": {
+        "label": "Copied",
+        "state": "done",
+        "variant": "outline"
+      },
+      "type": "instance"
+    },
     "6GhAAVCY": {
       "index": "a010",
       "name": "Swatch · on-accent",
@@ -1037,6 +1070,22 @@
         "text-transform": "uppercase"
       },
       "type": "text"
+    },
+    "6neMaCFs": {
+      "componentId": "RV1DOgzp",
+      "index": "a011V",
+      "name": "IconButton",
+      "overrides": {
+        "YmvmyXk9": {
+          "icon": "copy"
+        }
+      },
+      "parentId": "AoC4KJ99",
+      "props": {
+        "label": "Copied",
+        "state": "done"
+      },
+      "type": "instance"
     },
     "6y6cRXUR": {
       "content": "mark-1",
@@ -1611,7 +1660,7 @@
         "border-radius": 20,
         "column-gap": 32,
         "display": "grid",
-        "grid-template-columns": "140px repeat(5, max-content)",
+        "grid-template-columns": "140px repeat(6, max-content)",
         "padding": 32,
         "padding-top": 48,
         "row-gap": 44
@@ -4492,7 +4541,8 @@
               "hover",
               "active",
               "selected",
-              "disabled"
+              "disabled",
+              "done"
             ],
             "overrides": {
               "active": {
@@ -4507,6 +4557,22 @@
                 "RV1DOgzp": {
                   "style": {
                     "opacity": 0.45
+                  }
+                }
+              },
+              "done": {
+                "YmvmyXk9": {
+                  "style": {
+                    "filter": "blur(4px)",
+                    "opacity": 0,
+                    "scale": 0.5
+                  }
+                },
+                "k1KzGG53": {
+                  "style": {
+                    "filter": "blur(0)",
+                    "opacity": 1,
+                    "scale": 1
                   }
                 }
               },
@@ -5579,6 +5645,7 @@
       "y": 3004
     },
     "YmvmyXk9": {
+      "css": "transition:\n  opacity 200ms {ease.out},\n  scale 200ms {ease.out},\n  filter 200ms {ease.out};\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity;\n}\n\n[data-state=\"done\"] & {\n  opacity: 0;\n  scale: 0.5;\n  filter: blur(4px);\n}",
       "icon": "ellipsis",
       "index": "a000",
       "name": "Icon ellipsis",
@@ -7062,6 +7129,28 @@
         "font-size": 22
       },
       "type": "text"
+    },
+    "k1KzGG53": {
+      "css": "transition:\n  opacity 200ms {ease.out},\n  scale 200ms {ease.out},\n  filter 200ms {ease.out};\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity;\n}\n\n[data-state=\"done\"] & {\n  opacity: 1;\n  scale: 1;\n  filter: blur(0);\n}",
+      "icon": "check",
+      "index": "a000F",
+      "name": "Icon check",
+      "parentId": "RV1DOgzp",
+      "set": "lucide",
+      "style": {
+        "color": "{color.accent}",
+        "filter": "blur(4px)",
+        "height": 18,
+        "left": "50%",
+        "opacity": 0,
+        "pointer-events": "none",
+        "position": "absolute",
+        "scale": 0.5,
+        "top": "50%",
+        "translate": "-50% -50%",
+        "width": 18
+      },
+      "type": "icon"
     },
     "k282uadZ": {
       "index": "az",

@@ -42,6 +42,29 @@ export const NOTE_MARK_HINTS: Record<NoteIcons, string> = {
   both: "Corners on the words and a mark in the margin",
 };
 
+/** How long the pointer rests on a noted word before its note's peek opens. */
+export type NotePeekDelay = "none" | "short" | "long";
+
+export const NOTE_PEEK_DELAY_MS: Record<NotePeekDelay, number> = { none: 0, short: 300, long: 700 };
+
+export const NOTE_PEEK_DELAYS: { value: NotePeekDelay; label: string }[] = [
+  { value: "none", label: "None" },
+  { value: "short", label: "Short" },
+  { value: "long", label: "Long" },
+];
+
+export const NOTE_PEEK_DELAY_HINTS: Record<NotePeekDelay, string> = {
+  none: "A noted word shows its note as soon as you point at it",
+  short: "A noted word shows its note after a short rest, so passing over it doesn't",
+  long: "A noted word shows its note only after you rest on it a while",
+};
+
+const isNotePeekDelay = (value: unknown): value is NotePeekDelay => value === "none" || value === "short" || value === "long";
+export const useNotePeekDelay = () => {
+  const [stored, set] = usePref<unknown>({ key: "reader.notePeekDelay", fallback: "short" });
+  return [isNotePeekDelay(stored) ? stored : "short", set as (next: NotePeekDelay) => void] as const;
+};
+
 const GLOSS_FALLBACK = glossModeFrom({ stored: null, legacyMarkers: readPref<unknown>({ key: "reader.glossMarkers", fallback: true }) });
 export const useGlossMode = () => {
   const [stored, set] = usePref<unknown>({ key: "reader.glosses", fallback: GLOSS_FALLBACK });

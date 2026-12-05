@@ -738,3 +738,55 @@ body {
   background-color: var(--color-warn);
   color: var(--color-bg);
 }
+
+/*
+ * Ask AI's status line while Claude works: the dot breathes, and a light sweeps the label.
+ * A new label (keyed on its text) rises in.
+ */
+.activity-dot {
+  animation: activity-pulse 1.4s ease-in-out infinite;
+}
+.activity-label {
+  background: linear-gradient(90deg, var(--color-ink-3) 35%, var(--color-ink) 50%, var(--color-ink-3) 65%);
+  background-size: 250% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: activity-shimmer 1.8s linear infinite;
+  transition:
+    opacity 200ms var(--ease-out),
+    translate 200ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    translate: 0 3px;
+  }
+}
+@keyframes activity-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+  50% {
+    opacity: 0.45;
+    scale: 0.7;
+  }
+}
+@keyframes activity-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-dot,
+  .activity-label {
+    animation: none;
+  }
+  .activity-label {
+    background: none;
+    color: var(--color-ink-3);
+    transition-property: opacity;
+  }
+}

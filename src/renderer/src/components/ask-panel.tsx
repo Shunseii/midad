@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowLeft, ArrowUp, BookA, Check, ChevronDown, Copy, History, LoaderCircle, Sparkles, Lightbulb, MessageCircleQuestion, NotebookPen, Pencil, PenLine, Quote as QuoteIcon, RotateCcw, SendHorizontal, Square, SquarePen, Star, Trash2, X } from "lucide-react";
+import { useDone } from "../lib/use-done";
 import { type ClipboardEvent, type KeyboardEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { quoteSpan, type Span } from "../../../shared/annotations";
@@ -1086,8 +1087,11 @@ const CiteChip = ({
               )}
               {turn.status === "streaming" && (
                 <p className="flex items-center gap-2 text-xs text-ink-3">
-                  <span className="size-1.5 animate-pulse rounded-full bg-accent" />
-                  {turn.activity ?? "Writing…"}
+                  <span className="activity-dot size-1.5 shrink-0 rounded-full bg-accent" />
+                  {/* Keyed on its text, so each new activity enters afresh. */}
+                  <span key={turn.activity ?? "Writing…"} className="activity-label">
+                    {turn.activity ?? "Writing…"}
+                  </span>
                 </p>
               )}
               {turn.status === "error" &&
@@ -1113,7 +1117,7 @@ const CiteChip = ({
                       }}
                     />
                   )}
-                  {turn.status === "done" && <IconButton icon={Copy} label="Copy answer" onClick={() => void navigator.clipboard.writeText(plainAnswer(turn.answer))} />}
+                  {turn.status === "done" && <CopyAnswerButton text={plainAnswer(turn.answer)} />}
                   <IconButton icon={RotateCcw} label="Ask again" onClick={() => retry(turn)} />
                 </div>
               )}
@@ -1198,4 +1202,9 @@ const CiteChip = ({
       )}
     </div>
   );
+};
+
+const CopyAnswerButton = ({ text }: { text: string }) => {
+  const { done, flash } = useDone();
+  return <IconButton icon={Copy} label="Copy answer" done={done} doneLabel="Copied" onClick={() => void navigator.clipboard.writeText(text).then(flash)} />;
 };

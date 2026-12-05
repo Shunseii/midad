@@ -20,6 +20,16 @@ const arrowLook = (page) =>
     return { edge, shadows, onTop };
   })()`);
 
+/** Picks the note peek delay in Settings, as the reader would. */
+const chooseDelay = async (page, label) => {
+  await page.go("#/settings", `!!document.querySelector('[aria-label="Note peek delay"]')`);
+  const option = `[...document.querySelectorAll('[aria-label="Note peek delay"] [role=tab]')].find((b) => b.textContent.trim() === ${JSON.stringify(label)})`;
+  await page.ev(`${option}.scrollIntoView({ block: "center" })`);
+  await page.sleep(200);
+  await page.click(`js:${option}`);
+  await page.waitFor(`localStorage.getItem("midad.reader.notePeekDelay") === ${JSON.stringify(JSON.stringify(label.toLowerCase()))}`, { message: `Settings didn't save ${label}` });
+};
+
 export const checks = [
   [
     "a hovered peek's ring runs round its arrow, which sits in front; unhovered the arrow has no ring",
@@ -45,6 +55,40 @@ export const checks = [
       assert.ok(ring, `hovering the peek didn't ring it: ${hovered.shadows.join(", ")}`);
       assert.equal(hovered.edge, ring, "the arrow's edge isn't the peek's ring colour");
       assert.ok(hovered.onTop, "the arrow is behind the peek");
+    },
+  ],
+  [
+    "a noted word waits before showing its peek, as long as Settings says, and passing over it shows nothing",
+    async (page) => {
+      await chooseDelay(page, "Long");
+      await openReader(page, { bookId: LONG_BOOK, position: 40 });
+      await page.ev(`document.querySelector('${WORD}').scrollIntoView({ block: "start" })`);
+      await page.sleep(300);
+      const word = await page.rectOf(WORD);
+      const peekShown = () => page.ev(`!!document.querySelector("${PEEK}")`);
+
+      await page.move(word.cx, word.cy);
+      await page.sleep(250);
+      await page.move(word.cx, word.cy - 200);
+      await page.sleep(900);
+      assert.equal(await peekShown(), false, "passing over the noted word showed its peek");
+
+      await page.move(word.cx, word.cy);
+      await page.sleep(350);
+      assert.equal(await peekShown(), false, "the peek showed before the long wait was up");
+      await page.waitFor(`!!document.querySelector("${PEEK}")`, { timeout: 1500, message: "the peek never showed after the wait" });
+
+      await page.move(word.cx, word.cy - 200);
+      await page.waitFor(`!document.querySelector("${PEEK}")`, { message: "the peek didn't close" });
+      await chooseDelay(page, "None");
+      await openReader(page, { bookId: LONG_BOOK, position: 40 });
+      await page.ev(`document.querySelector('${WORD}').scrollIntoView({ block: "start" })`);
+      await page.sleep(300);
+      const again = await page.rectOf(WORD);
+      await page.move(again.cx, again.cy);
+      await page.sleep(120);
+      assert.equal(await peekShown(), true, "with no wait the peek didn't show at once");
+      await chooseDelay(page, "Short");
     },
   ],
 ];

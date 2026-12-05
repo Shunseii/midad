@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { ROOT } from "../lib/app.mjs";
 import { LONG_BOOK } from "../lib/fixture.mjs";
-import { openReader, SLIDER } from "../lib/reader.mjs";
+import { clickPageArea, openReader, SLIDER } from "../lib/reader.mjs";
 
 export const name = "Selection";
 
@@ -420,6 +420,22 @@ export const checks = [
       assert.deepEqual(await selectedWords(page), ["2:3", "2:4", "2:5", "2:6"]);
       const text = await copiedText(page);
       assert.equal(text, text.trim(), `the copy carries a stray space: ${JSON.stringify(text)}`);
+    },
+  ],
+  [
+    "the toolbar's Copy turns into a check, says Copied, and the toolbar closes a moment later",
+    async (page) => {
+      await openReader(page, { bookId: LONG_BOOK, position: 13 });
+      await page.press("Escape");
+      await clickPageArea(page);
+      await page.sleep(300);
+      await selectWords(page);
+      const copyButton = `document.querySelector('[role=toolbar] [aria-label="Copy"], [role=toolbar] [aria-label="Copied"]')`;
+      await page.waitFor(`!!${copyButton}`, { message: "no Copy button in the toolbar" });
+      await page.click(`js:${copyButton}`);
+      await page.waitFor(`${copyButton}?.getAttribute("aria-label") === "Copied" && ${copyButton}.dataset.done !== undefined`, { timeout: 1000, message: "Copy didn't turn into Copied" });
+      assert.ok(await page.ev(`!!document.querySelector('[role=toolbar]')`), "the toolbar closed before its check could show");
+      await page.waitFor(`!document.querySelector('[role=toolbar]') || getComputedStyle(document.querySelector('[role=toolbar]')).opacity === "0"`, { timeout: 2000, message: "the toolbar didn't close after copying" });
     },
   ],
 ];

@@ -368,6 +368,16 @@ export const checks = [
     },
   ],
   [
+    "Copy answer turns into a check that says Copied, then back",
+    async (page) => {
+      await page.waitFor(`!document.querySelector('[aria-label="Stop"]')`, { timeout: 20_000, message: "an earlier answer never finished" });
+      const last = (label) => `[...document.querySelectorAll('button[aria-label="${label}"]')].at(-1)`;
+      await page.click(`js:${last("Copy answer")}`);
+      await page.waitFor(`!!${last("Copied")}?.dataset.done`, { timeout: 1000, message: "Copy answer didn't turn into Copied" });
+      await page.waitFor(`!document.querySelector('button[aria-label="Copied"]')`, { timeout: 3000, message: "the check didn't go back to Copy answer" });
+    },
+  ],
+  [
     "a question's line breaks show in its bubble",
     async (page) => {
       await page.waitFor(`!document.querySelector('[aria-label="Stop"]')`, { timeout: 20_000, message: "an earlier answer never finished" });

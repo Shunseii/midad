@@ -48,7 +48,7 @@ import { BookmarkList, BookmarkRibbon } from "../components/bookmarks";
 import { COVER_TRANSITION_MS, markClosingBook } from "../components/book-cover";
 import { bookmarkFolio } from "../lib/bookmarks";
 import { usePref } from "../lib/prefs";
-import { useFocusMode, useGlossMode, useHighlightStyle, useNoteIcons, usePageWidth } from "../lib/appearance";
+import { NOTE_PEEK_DELAY_MS, useFocusMode, useGlossMode, useHighlightStyle, useNoteIcons, useNotePeekDelay, usePageWidth } from "../lib/appearance";
 import { pageBalance } from "../lib/focus";
 import { useChromeHover } from "../lib/use-chrome-hover";
 import { useFocusChrome, useSteadyWhileHidden } from "../lib/use-focus-chrome";
@@ -67,6 +67,9 @@ interface TocEntry {
   level: number;
   position: number;
 }
+
+/** How long the selection toolbar stays after Copy, so its check can be seen. */
+const COPIED_HOLD_MS = 600;
 
 /** Deeper headings are left out until the contents can fold them under their chapter. */
 const TOP_LEVEL = 2;
@@ -474,6 +477,11 @@ export const ReaderRoute = () => {
   const sideWidth = Math.max(asking ? (askWidth ?? Math.max(ASK_WIDTH, panelWidth + ASK_EXTRA)) : panelWidth, PANEL_MIN);
   const setSideWidth = asking ? setAskWidth : setPanelWidth;
   const [toolbar, setToolbar] = useState<Toolbar | null>(null);
+  const openTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(openTimer.current), []);
+  const [notePeekDelay] = useNotePeekDelay();
+  const toolbarNow = useRef(toolbar);
+  toolbarNow.current = toolbar;
   const [removal, setRemoval] = useState<{ id: number; message: string } | null>(null);
   // A highlight just made is drawn in like a marker; this clears once that has played.
   const [freshHighlight, setFreshHighlight] = useState<string | null>(null);
@@ -746,6 +754,7 @@ export const ReaderRoute = () => {
   };
 
   const onWordHover = (target: WordTarget, note: Note | null) => {
+    clearTimeout(openTimer.current);
     if (!note) {
       if (noteEditor && noteEditor.mode !== "edit") scheduleNoteClose();
       return;
@@ -754,7 +763,11 @@ export const ReaderRoute = () => {
     if (toolbar || focusInNoteEditor() || noteEditor?.note?.id === note.id) return;
     if (noteEditor?.mode === "edit" && pointerInNote.current) return;
     // Right under the word, over any glosses there, so the pointer has no gap to cross into it.
-    setNoteEditor({ note, span: note.span, rect: target.element.getBoundingClientRect(), mode: "peek" });
+    const open = () => setNoteEditor({ note, span: note.span, rect: target.element.getBoundingClientRect(), mode: "peek" });
+    // The wait only guards against passing over a word; once a peek is showing, the next note follows at once.
+    const wait = noteEditor ? 0 : NOTE_PEEK_DELAY_MS[notePeekDelay];
+    if (wait === 0) open();
+    else openTimer.current = setTimeout(open, wait);
   };
 
   /** A margin mark's notes as the note layer shows them: one note's peek or editor, or the row's list. */
@@ -1904,7 +1917,11 @@ export const ReaderRoute = () => {
                   void navigator.clipboard.writeText(shown.text);
                   rememberCopy({ text: shown.text, span: shown.span, position });
                 }
-                finishToolbar();
+                // The toolbar stays a moment so its check shows, unless the reader has moved on.
+                const copiedFrom = toolbar;
+                setTimeout(() => {
+                  if (toolbarNow.current === copiedFrom) finishToolbar();
+                }, COPIED_HOLD_MS);
               }}
               onAsk={() => {
                 if (shown.mode === "selection") openAsk({ id: crypto.randomUUID(), span: shown.span, text: page.data ? quoteSpan({ page: page.data.page, span: shown.span }) : shown.text, position });

@@ -17,7 +17,7 @@ const queueHeader = (page) => page.ev(`document.querySelector('[aria-label="Queu
 /** Each question asked so far with how its answer stands: streaming, done, stopped or error. */
 const TURNS = `[...document.querySelectorAll("p.self-end")].map((q) => {
   const turn = q.parentElement;
-  const state = turn.querySelector(".animate-pulse") ? "streaming" : turn.textContent.includes("Stopped.") ? "stopped" : turn.querySelector(".bg-danger-soft") ? "error" : "done";
+  const state = turn.querySelector(".activity-dot") ? "streaming" : turn.textContent.includes("Stopped.") ? "stopped" : turn.querySelector(".bg-danger-soft") ? "error" : "done";
   return { question: q.textContent.trim(), state };
 })`;
 const turns = (page) => page.ev(TURNS);

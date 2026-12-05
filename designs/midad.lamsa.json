@@ -1,6 +1,6 @@
 {
   "$schema": "https://lamsa.dev/schema/v1.json",
-  "css": "@keyframes blink {\n  50% {\n    opacity: 0;\n  }\n}\n\n@keyframes reveal {\n  0%, 60% {\n    background: var(--color-accent-soft);\n    box-shadow: 0 0 0 0.75rem var(--color-accent-soft);\n  }\n\n  to {\n    background: transparent;\n    box-shadow: 0 0 0 0.75rem transparent;\n  }\n}\n\n@keyframes marker-sweep {\n  to {\n    background-size: 100% 100%;\n  }\n}\n\n@keyframes marker-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes page-out {\n  to {\n    opacity: 0;\n  }\n}\n\n@keyframes page-in-forward {\n  from {\n    opacity: 0;\n    translate: -1.5rem 0;\n  }\n}\n\n@keyframes page-in-back {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes page-in-from-right {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes page-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes cover-content-in {\n  0%, 30% {\n    opacity: 0;\n  }\n}\n\n::view-transition-group(root) {\n  animation-duration: 180ms;\n  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);\n}\n\n::view-transition-group(reader-page) {\n  animation-duration: 200ms;\n  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);\n}\n\n::view-transition-old(reader-page) {\n  animation-name: page-out;\n  animation-duration: 90ms;\n  animation-fill-mode: both;\n}\n\n:active-view-transition-type(forward)::view-transition-new(reader-page) {\n  animation-name: page-in-forward;\n  animation-delay: 40ms;\n  animation-fill-mode: both;\n}\n\n:active-view-transition-type(back)::view-transition-new(reader-page) {\n  animation-name: page-in-back;\n  animation-delay: 40ms;\n  animation-fill-mode: both;\n}\n\n::view-transition-group(page-counter) {\n  animation-duration: 0s;\n}\n\n::view-transition-old(page-counter) {\n  display: none;\n}\n\n::view-transition-new(page-counter) {\n  animation: none;\n}\n\n::view-transition-group(book-cover) {\n  animation-duration: 420ms;\n  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);\n}\n\n::view-transition-new(book-cover) {\n  animation-name: cover-content-in;\n  animation-duration: 420ms;\n}\n\n::view-transition-group(book-cover.closing) {\n  animation-duration: 360ms;\n}\n/* Opening: the old cover fades quickly so it never looks stretched as it grows. */\n\n::view-transition-old(book-cover) {\n  animation-name: page-out;\n  animation-duration: 160ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-old(book-cover.closing) {\n  animation-name: page-out;\n  animation-duration: 160ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-new(book-cover.closing) {\n  animation-duration: 360ms;\n}\n\n::view-transition-old(page-scrubber.closing) {\n  animation-name: page-out;\n  animation-duration: 120ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-old(page-counter.closing) {\n  display: block;\n  animation-name: page-out;\n  animation-duration: 120ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  :active-view-transition-type(forward)::view-transition-new(reader-page) {\n    animation-name: page-fade-in;\n  }\n\n  :active-view-transition-type(back)::view-transition-new(reader-page) {\n    animation-name: page-fade-in;\n  }\n\n  ::view-transition-group(book-cover) {\n    animation-duration: 0s;\n  }\n\n  ::view-transition-group(book-cover.closing) {\n    animation-duration: 0s;\n  }\n}\n\n@property --fade-top {\n  syntax: \"<length>\";\n  inherits: false;\n  initial-value: 0px;\n}\n\n@property --fade-bottom {\n  syntax: \"<length>\";\n  inherits: false;\n  initial-value: 0px;\n}\n\n@keyframes gloss-fade {\n  from {\n    --fade-top: 0px;\n    --fade-bottom: 1.5rem;\n  }\n\n  to {\n    --fade-top: 1.5rem;\n    --fade-bottom: 0px;\n  }\n}\n\n@keyframes footnote-reveal {\n  0%, 60% {\n    background-color: var(--color-accent-soft);\n  }\n\n  100% {\n    background-color: transparent;\n  }\n}\n\n@keyframes screen-in-forward {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes screen-in-back {\n  from {\n    opacity: 0;\n    translate: -1.5rem 0;\n  }\n}\n\n@keyframes screen-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes bookmark-pop {\n  0% {\n    scale: 1;\n  }\n\n  40% {\n    scale: 1.2;\n  }\n\n  100% {\n    scale: 1;\n  }\n}\n\n@keyframes fade-in {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n@keyframes copied-flash {\n  from {\n    opacity: 0;\n    translate: -50% 3px;\n  }\n}\n\n@keyframes copied-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes answer-stream {\n  from {\n    clip-path: inset(0 0 100% 0);\n  }\n\n  to {\n    clip-path: inset(0);\n  }\n}\n\n@keyframes page-note-settle {\n  from {\n    scale: 0.98;\n    background-color: color-mix(in oklab, var(--color-accent) 22%, transparent);\n  }\n}\n\n@keyframes page-note-wash {\n  from {\n    background-color: color-mix(in oklab, var(--color-accent) 22%, transparent);\n  }\n}\n\n@keyframes pin-set {\n  from {\n    rotate: -45deg;\n    scale: 0.6;\n  }\n}\n\n::view-transition-group(*.book-card) {\n  animation-duration: 280ms;\n  animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);\n}\n\n@keyframes pill-in {\n  from {\n    opacity: 0;\n    scale: 0.9;\n  }\n}\n\n@keyframes pill-fade-in {\n  from {\n    opacity: 0;\n  }\n}",
+  "css": "@keyframes blink {\n  50% {\n    opacity: 0;\n  }\n}\n\n@keyframes reveal {\n  0%, 60% {\n    background: var(--color-accent-soft);\n    box-shadow: 0 0 0 0.75rem var(--color-accent-soft);\n  }\n\n  to {\n    background: transparent;\n    box-shadow: 0 0 0 0.75rem transparent;\n  }\n}\n\n@keyframes marker-sweep {\n  to {\n    background-size: 100% 100%;\n  }\n}\n\n@keyframes marker-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes page-out {\n  to {\n    opacity: 0;\n  }\n}\n\n@keyframes page-in-forward {\n  from {\n    opacity: 0;\n    translate: -1.5rem 0;\n  }\n}\n\n@keyframes page-in-back {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes page-in-from-right {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes page-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes cover-content-in {\n  0%, 30% {\n    opacity: 0;\n  }\n}\n\n::view-transition-group(root) {\n  animation-duration: 180ms;\n  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);\n}\n\n::view-transition-group(reader-page) {\n  animation-duration: 200ms;\n  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);\n}\n\n::view-transition-old(reader-page) {\n  animation-name: page-out;\n  animation-duration: 90ms;\n  animation-fill-mode: both;\n}\n\n:active-view-transition-type(forward)::view-transition-new(reader-page) {\n  animation-name: page-in-forward;\n  animation-delay: 40ms;\n  animation-fill-mode: both;\n}\n\n:active-view-transition-type(back)::view-transition-new(reader-page) {\n  animation-name: page-in-back;\n  animation-delay: 40ms;\n  animation-fill-mode: both;\n}\n\n::view-transition-group(page-counter) {\n  animation-duration: 0s;\n}\n\n::view-transition-old(page-counter) {\n  display: none;\n}\n\n::view-transition-new(page-counter) {\n  animation: none;\n}\n\n::view-transition-group(book-cover) {\n  animation-duration: 420ms;\n  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);\n}\n\n::view-transition-new(book-cover) {\n  animation-name: cover-content-in;\n  animation-duration: 420ms;\n}\n\n::view-transition-group(book-cover.closing) {\n  animation-duration: 360ms;\n}\n/* Opening: the old cover fades quickly so it never looks stretched as it grows. */\n\n::view-transition-old(book-cover) {\n  animation-name: page-out;\n  animation-duration: 160ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-old(book-cover.closing) {\n  animation-name: page-out;\n  animation-duration: 160ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-new(book-cover.closing) {\n  animation-duration: 360ms;\n}\n\n::view-transition-old(page-scrubber.closing) {\n  animation-name: page-out;\n  animation-duration: 120ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-old(page-counter.closing) {\n  display: block;\n  animation-name: page-out;\n  animation-duration: 120ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  :active-view-transition-type(forward)::view-transition-new(reader-page) {\n    animation-name: page-fade-in;\n  }\n\n  :active-view-transition-type(back)::view-transition-new(reader-page) {\n    animation-name: page-fade-in;\n  }\n\n  ::view-transition-group(book-cover) {\n    animation-duration: 0s;\n  }\n\n  ::view-transition-group(book-cover.closing) {\n    animation-duration: 0s;\n  }\n}\n\n@property --fade-top {\n  syntax: \"<length>\";\n  inherits: false;\n  initial-value: 0px;\n}\n\n@property --fade-bottom {\n  syntax: \"<length>\";\n  inherits: false;\n  initial-value: 0px;\n}\n\n@keyframes gloss-fade {\n  from {\n    --fade-top: 0px;\n    --fade-bottom: 1.5rem;\n  }\n\n  to {\n    --fade-top: 1.5rem;\n    --fade-bottom: 0px;\n  }\n}\n\n@keyframes footnote-reveal {\n  0%, 60% {\n    background-color: var(--color-accent-soft);\n  }\n\n  100% {\n    background-color: transparent;\n  }\n}\n\n@keyframes screen-in-forward {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes screen-in-back {\n  from {\n    opacity: 0;\n    translate: -1.5rem 0;\n  }\n}\n\n@keyframes screen-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes bookmark-pop {\n  0% {\n    scale: 1;\n  }\n\n  40% {\n    scale: 1.2;\n  }\n\n  100% {\n    scale: 1;\n  }\n}\n\n@keyframes fade-in {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n@keyframes copied-flash {\n  from {\n    opacity: 0;\n    translate: -50% 3px;\n  }\n}\n\n@keyframes copied-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes answer-stream {\n  from {\n    clip-path: inset(0 0 100% 0);\n  }\n\n  to {\n    clip-path: inset(0);\n  }\n}\n\n@keyframes page-note-settle {\n  from {\n    scale: 0.98;\n    background-color: color-mix(in oklab, var(--color-accent) 22%, transparent);\n  }\n}\n\n@keyframes page-note-wash {\n  from {\n    background-color: color-mix(in oklab, var(--color-accent) 22%, transparent);\n  }\n}\n\n@keyframes pin-set {\n  from {\n    rotate: -45deg;\n    scale: 0.6;\n  }\n}\n\n::view-transition-group(*.book-card) {\n  animation-duration: 280ms;\n  animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);\n}\n\n@keyframes pill-in {\n  from {\n    opacity: 0;\n    scale: 0.9;\n  }\n}\n\n@keyframes pill-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes status-pulse {\n  0%, 100% {\n    opacity: 1;\n    scale: 1;\n  }\n\n  50% {\n    opacity: 0.45;\n    scale: 0.7;\n  }\n}\n\n@keyframes status-shimmer {\n  from {\n    background-position: 100% 0;\n  }\n\n  to {\n    background-position: 0% 0;\n  }\n}",
   "nodes": {
     "00B6kK3O": {
       "index": "a1",
@@ -31502,6 +31502,18 @@
       },
       "type": "frame"
     },
+    "8iVOuHzY": {
+      "componentId": "46QiZLNZ",
+      "index": "a0",
+      "name": "Segment",
+      "parentId": "Iz7CQjE2",
+      "props": {
+        "label": "None",
+        "state": "default"
+      },
+      "style": {},
+      "type": "instance"
+    },
     "8jSBl9VZ": {
       "css": "transition:\n  background-color 150ms var(--ease-out),\n  opacity 200ms var(--ease-out),\n  grid-template-rows 200ms var(--ease-out);\n\n&:hover {\n  background: {color.bg};\n}\n\n&[data-state=\"deleting\"] {\n  opacity: 0;\n}",
       "index": "a3",
@@ -33824,6 +33836,20 @@
         "min-height": 0,
         "overflow": "hidden",
         "padding": "40px 48px"
+      },
+      "type": "frame"
+    },
+    "9QDXH1py": {
+      "css": "animation: status-pulse 1.4s ease-in-out infinite;\n\n@media (prefers-reduced-motion: reduce) {\n  animation: none;\n}",
+      "index": "a0",
+      "name": "Dot",
+      "parentId": "6RQz0qg2",
+      "style": {
+        "background": "{color.accent}",
+        "border-radius": "999px",
+        "flex-shrink": 0,
+        "height": 6,
+        "width": 6
       },
       "type": "frame"
     },
@@ -38102,6 +38128,18 @@
         "padding": 20
       },
       "type": "frame"
+    },
+    "Ae52TU32": {
+      "componentId": "46QiZLNZ",
+      "index": "a1",
+      "name": "Segment",
+      "parentId": "Iz7CQjE2",
+      "props": {
+        "label": "Short",
+        "state": "selected"
+      },
+      "style": {},
+      "type": "instance"
     },
     "Ae8ME9ww": {
       "content": "بابُ معرفةِ علاماتِ الإعرابِ",
@@ -56642,6 +56680,19 @@
       },
       "type": "text"
     },
+    "FrR8AdO4": {
+      "content": "Note peek delay",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "tDLYjZS3",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "font-weight": 500,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "FrcoNhuQ": {
       "content": "الكلامُ: هو اللفظُ المركَّبُ ",
       "index": "a000",
@@ -67459,6 +67510,20 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "Iz7CQjE2": {
+      "index": "a1",
+      "name": "Segmented control",
+      "parentId": "tiZWgKdy",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface-2}",
+        "border-radius": 8,
+        "display": "flex",
+        "gap": 2,
+        "padding": 3
+      },
+      "type": "frame"
     },
     "IzRe8zZH": {
       "index": "a1",
@@ -110459,12 +110524,17 @@
       "type": "frame"
     },
     "VGC5pw0U": {
-      "content": "Reading page 3 · matn and ḥāshiya",
-      "index": "a001",
-      "name": "Reading page 3 · matn and ḥāshiya",
+      "content": "Searching your Bahar dictionary…",
+      "css": "animation: status-shimmer 1.8s linear infinite;\ntransition:\n  opacity 200ms {ease.out},\n  translate 200ms {ease.out};\n/* A new activity enters: the app keys the label on its text, so this replays on every change. */\n\n@starting-style {\n  opacity: 0;\n  translate: 0 3px;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  animation: none;\n  background: none;\n  color: {color.ink-3};\n  transition-property: opacity;\n}",
+      "index": "a1",
+      "name": "Activity",
       "parentId": "6RQz0qg2",
       "style": {
-        "color": "{color.ink-3}",
+        "-webkit-background-clip": "text",
+        "background": "linear-gradient(90deg, {color.ink-3} 35%, {color.ink} 50%, {color.ink-3} 65%)",
+        "background-clip": "text",
+        "background-size": "250% 100%",
+        "color": "transparent",
         "font-family": "{font.body}",
         "font-size": 12,
         "font-weight": 400,
@@ -126949,6 +127019,17 @@
       },
       "type": "text"
     },
+    "aB0sjPV6": {
+      "componentId": "46QiZLNZ",
+      "index": "a2",
+      "name": "Segment",
+      "parentId": "Iz7CQjE2",
+      "props": {
+        "label": "Long",
+        "state": "default"
+      },
+      "type": "instance"
+    },
     "aBAUtEPj": {
       "css": "/* Filled page shape: this page has a page note (it may have word or line notes too). Hollow dots stay word/line notes only. */\ntransition: scale {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  scale: 1.2;\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
       "index": "b0G",
@@ -132469,21 +132550,6 @@
         "variant": "ghost"
       },
       "type": "instance"
-    },
-    "bmaC4pPk": {
-      "icon": "loader-circle",
-      "index": "a000",
-      "name": "Icon loader-circle",
-      "parentId": "6RQz0qg2",
-      "set": "lucide",
-      "style": {
-        "animation": "spin 1s linear infinite",
-        "color": "{color.accent}",
-        "flex-shrink": 0,
-        "height": 14,
-        "width": 14
-      },
-      "type": "icon"
     },
     "bn1rqRTd": {
       "content": "1",
@@ -141368,6 +141434,19 @@
         "text-align": "right"
       },
       "type": "frame"
+    },
+    "eUP8brtt": {
+      "content": "A short wait before a noted word shows its note, so passing over it doesn't",
+      "index": "a1",
+      "name": "Hint",
+      "parentId": "tDLYjZS3",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
     },
     "eUQpwBcH": {
       "content": "والحرفُ ما لا ",
@@ -193740,6 +193819,18 @@
       },
       "type": "text"
     },
+    "tDLYjZS3": {
+      "index": "a0",
+      "name": "Text",
+      "parentId": "tiZWgKdy",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "flex-direction": "column",
+        "gap": 2
+      },
+      "type": "frame"
+    },
     "tDnIlqn9": {
       "index": "a0",
       "name": "Brand",
@@ -195465,6 +195556,19 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "tiZWgKdy": {
+      "index": "a5",
+      "name": "Row · Note peek delay",
+      "parentId": "PdCHNR5c",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 24,
+        "min-height": 64,
+        "padding": "12px 20px"
+      },
+      "type": "frame"
     },
     "ticsjmNc": {
       "content": "9",

@@ -1,4 +1,5 @@
 import { Check, Copy, Eraser, NotebookPen, Sparkles, Trash2 } from "lucide-react";
+import { useDone } from "../lib/use-done";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { HIGHLIGHT_COLORS, type HighlightColor, type Note } from "../../../shared/annotations";
@@ -46,6 +47,10 @@ export const SelectionToolbar = ({
   onCopy: () => void;
 }) => {
   const anchor = useMemo(() => toAnchor(rect), [rect]);
+  const copy = useDone();
+  const { reset } = copy;
+  // A toolbar for a new selection starts with its plain Copy icon.
+  useEffect(() => reset(), [rect, reset]);
   return (
     <Popover open={open} onOpenChange={(next) => !next && onDismiss()}>
       <PopoverContent
@@ -88,7 +93,10 @@ export const SelectionToolbar = ({
         )}
         {onClearHighlights && <IconButton icon={HighlighterOff} label="Remove highlights" onClick={onClearHighlights} />}
         {onClearHarakat && <IconButton icon={Eraser} label="Clear my harakat" onClick={onClearHarakat} />}
-        {mode === "selection" && <IconButton icon={Copy} label="Copy" onClick={onCopy} />}
+        {mode === "selection" && <IconButton icon={Copy} label="Copy" done={copy.done} doneLabel="Copied" onClick={() => {
+          copy.flash();
+          onCopy();
+        }} />}
       </PopoverContent>
     </Popover>
   );
