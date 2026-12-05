@@ -1,4 +1,4 @@
-import { ArrowLeft, Brain, Check, ChevronLeft, ChevronRight, ChevronsUpDown, ExternalLink, KeyRound, Minus, Pencil, Plug, Plus, RotateCw, Search, Server, Trash2, TriangleAlert, X } from "lucide-react";
+import { ArrowLeft, Brain, Check, ChevronRight, ChevronsUpDown, ExternalLink, KeyRound, Minus, Pencil, Plug, Plus, RotateCw, Search, Server, Trash2, TriangleAlert, X } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useId, useState } from "react";
 import { foldArabic } from "../../../shared/arabic";
 import type { Memory, MemoryType } from "../../../shared/memories";
@@ -830,14 +830,19 @@ export const MemoriesRoute = () => {
       <BackBar from={from} />
       <div data-settings-screen className="mx-auto flex max-w-3xl flex-col gap-8 px-12 py-10">
         <header className="flex flex-col gap-1">
-          <button
-            type="button"
-            onClick={toSettings}
-            className="-ml-1.5 flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-small font-medium text-ink-3 transition-colors duration-press hover:bg-ink/4 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <ChevronLeft aria-hidden className="size-3.5" />
-            Settings
-          </button>
+          <nav aria-label="Breadcrumb" className="-ml-1.5 flex items-center gap-0.5 text-small font-medium text-ink-3">
+            <button
+              type="button"
+              onClick={toSettings}
+              className="rounded-md px-1.5 py-0.5 transition-colors duration-press hover:bg-ink/4 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              Settings
+            </button>
+            <ChevronRight aria-hidden className="size-3.5 opacity-60" />
+            <span aria-current="page" className="px-1.5 py-0.5 text-ink-2">
+              Memories
+            </span>
+          </nav>
           <h1 className="font-display text-display font-semibold">Memories</h1>
           <p className="text-sm text-ink-2">What Ask AI remembers between chats: who you are, how you like answers, corrections you gave it, your goals for a book, and the OCR mistakes it has corrected.</p>
         </header>

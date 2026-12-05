@@ -27,7 +27,8 @@ const openMemory = async (page) => {
 };
 
 const MEMORIES_LINK = `js:[...document.querySelectorAll("button")].find((b) => b.innerText.includes("What Ask AI remembers"))`;
-const CRUMB = `js:[...document.querySelectorAll("header button")].find((b) => b.innerText.trim() === "Settings")`;
+const BREADCRUMB = `nav[aria-label="Breadcrumb"]`;
+const CRUMB = `js:document.querySelector('${BREADCRUMB} button')`;
 const BACK_TO_BOOK = `js:[...document.querySelectorAll("button")].find((b) => b.innerText.startsWith("Back to"))`;
 
 const openMemoriesLink = async (page) => {
@@ -46,6 +47,8 @@ export const checks = [
       assert.ok(!(await page.ev(`!!document.querySelector(${JSON.stringify(ROW)})`)), "memories are still listed on the Settings screen itself");
       await openMemoriesLink(page);
       await page.waitFor(`location.hash.includes("/settings/memory") && document.querySelectorAll(${JSON.stringify(ROW)}).length === 2`, { message: "the row didn't open Memories" });
+      assert.equal(await page.ev(`document.querySelector('${BREADCRUMB}').innerText.replace(/\\s+/g, " ").trim()`), "Settings Memories");
+      assert.equal(await page.ev(`document.querySelector('${BREADCRUMB} [aria-current=page]')?.textContent`), "Memories");
       await page.waitStill(CRUMB);
       await page.click(CRUMB);
       await page.waitFor(`location.hash === "#/settings" && !!${MEMORIES_LINK.slice(3)}`, { message: "the crumb didn't go back to Settings" });

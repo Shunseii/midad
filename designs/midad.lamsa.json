@@ -12896,9 +12896,9 @@
     },
     "3M6RGwGV": {
       "content": "Settings",
-      "index": "a1",
+      "index": "a0",
       "name": "Label",
-      "parentId": "bz6ontg4",
+      "parentId": "kOEmRxx3",
       "style": {
         "font-family": "{font.body}",
         "font-size": 13,
@@ -18344,9 +18344,9 @@
     },
     "4oTRRoRS": {
       "content": "Settings",
-      "index": "a1",
+      "index": "a0",
       "name": "Label",
-      "parentId": "6vEInR5p",
+      "parentId": "fmoSHhsH",
       "style": {
         "font-family": "{font.body}",
         "font-size": 13,
@@ -18855,9 +18855,9 @@
     },
     "4woxAidw": {
       "content": "Settings",
-      "index": "a1",
+      "index": "a0",
       "name": "Label",
-      "parentId": "oATqO1HH",
+      "parentId": "FIq3ogts",
       "style": {
         "font-family": "{font.body}",
         "font-size": 13,
@@ -23765,13 +23765,15 @@
       "type": "frame"
     },
     "6I0NfCZr": {
-      "icon": "chevron-left",
-      "index": "a0",
-      "name": "Icon chevron-left",
+      "icon": "chevron-right",
+      "index": "a1",
+      "name": "Icon chevron-right",
       "parentId": "tzKrtBqG",
       "set": "lucide",
       "style": {
+        "color": "{color.ink-3}",
         "height": 14,
+        "opacity": 0.6,
         "width": 14
       },
       "type": "icon"
@@ -25908,19 +25910,15 @@
       "type": "text"
     },
     "6vEInR5p": {
-      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
       "index": "a0",
-      "name": "Crumb · Settings",
+      "name": "Breadcrumb",
       "parentId": "2VjZmiRi",
       "style": {
         "align-items": "center",
-        "border-radius": "{radius.md}",
         "color": "{color.ink-3}",
-        "cursor": "pointer",
         "display": "flex",
-        "gap": 4,
+        "gap": 2,
         "margin-left": -6,
-        "padding": "2px 6px",
         "width": "fit-content"
       },
       "type": "frame"
@@ -27254,6 +27252,21 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "7H5TnxWa": {
+      "content": "Memories",
+      "index": "a2",
+      "name": "Current",
+      "parentId": "bz6ontg4",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px",
+        "padding": "2px 6px"
+      },
+      "type": "text"
     },
     "7HM7JX1w": {
       "content": "(١) المرادُ بالوضعِ: القصدُ، فلا يُسمّى كلامًا ما صدرَ من النائمِ والساهي ونحوِهما.",
@@ -30605,6 +30618,21 @@
         "font-weight": 400,
         "line-height": "28px",
         "text-align": "right"
+      },
+      "type": "text"
+    },
+    "889aLAIn": {
+      "content": "Memories",
+      "index": "a2",
+      "name": "Current",
+      "parentId": "g5AjGqSp",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px",
+        "padding": "2px 6px"
       },
       "type": "text"
     },
@@ -33998,13 +34026,15 @@
       "type": "frame"
     },
     "93ePCOYZ": {
-      "icon": "chevron-left",
-      "index": "a0",
-      "name": "Icon chevron-left",
+      "icon": "chevron-right",
+      "index": "a1",
+      "name": "Icon chevron-right",
       "parentId": "bz6ontg4",
       "set": "lucide",
       "style": {
+        "color": "{color.ink-3}",
         "height": 14,
+        "opacity": 0.6,
         "width": 14
       },
       "type": "icon"
@@ -36501,19 +36531,15 @@
       "type": "text"
     },
     "9k2kduk5": {
-      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
       "index": "a0",
-      "name": "Crumb · Settings",
+      "name": "Breadcrumb",
       "parentId": "qUyxV4at",
       "style": {
         "align-items": "center",
-        "border-radius": "{radius.md}",
         "color": "{color.ink-3}",
-        "cursor": "pointer",
         "display": "flex",
-        "gap": 4,
+        "gap": 2,
         "margin-left": -6,
-        "padding": "2px 6px",
         "width": "fit-content"
       },
       "type": "frame"
@@ -47319,6 +47345,20 @@
       },
       "type": "text"
     },
+    "Cc25odfm": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "Sht8GmD4",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "cursor": "pointer",
+        "display": "flex",
+        "padding": "2px 6px"
+      },
+      "type": "frame"
+    },
     "CcIDns6I": {
       "index": "a003",
       "name": "Colour",
@@ -57123,6 +57163,20 @@
       },
       "type": "frame"
     },
+    "FIq3ogts": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "oATqO1HH",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "cursor": "pointer",
+        "display": "flex",
+        "padding": "2px 6px"
+      },
+      "type": "frame"
+    },
     "FIrZlVxx": {
       "content": "الكلامُ: هو اللفظُ المركَّبُ ",
       "index": "a000",
@@ -61015,13 +61069,15 @@
       "type": "frame"
     },
     "GO8JWjiF": {
-      "icon": "chevron-left",
-      "index": "a0",
-      "name": "Icon chevron-left",
+      "icon": "chevron-right",
+      "index": "a1",
+      "name": "Icon chevron-right",
       "parentId": "6vEInR5p",
       "set": "lucide",
       "style": {
+        "color": "{color.ink-3}",
         "height": 14,
+        "opacity": 0.6,
         "width": 14
       },
       "type": "icon"
@@ -61839,13 +61895,15 @@
       "type": "text"
     },
     "GcHdZZx9": {
-      "icon": "chevron-left",
-      "index": "a0",
-      "name": "Icon chevron-left",
+      "icon": "chevron-right",
+      "index": "a1",
+      "name": "Icon chevron-right",
       "parentId": "9k2kduk5",
       "set": "lucide",
       "style": {
+        "color": "{color.ink-3}",
         "height": 14,
+        "opacity": 0.6,
         "width": 14
       },
       "type": "icon"
@@ -67000,6 +67058,21 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "I2J0ri0Y": {
+      "content": "Memories",
+      "index": "a2",
+      "name": "Current",
+      "parentId": "oATqO1HH",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px",
+        "padding": "2px 6px"
+      },
+      "type": "text"
     },
     "I2UapShM": {
       "content": "بابُ الكلامِ",
@@ -78817,9 +78890,9 @@
     },
     "LJnWFwSh": {
       "content": "Settings",
-      "index": "a1",
+      "index": "a0",
       "name": "Label",
-      "parentId": "9k2kduk5",
+      "parentId": "MPRucl0u",
       "style": {
         "font-family": "{font.body}",
         "font-size": 13,
@@ -82623,6 +82696,20 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "MPRucl0u": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "9k2kduk5",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "cursor": "pointer",
+        "display": "flex",
+        "padding": "2px 6px"
+      },
+      "type": "frame"
     },
     "MPb49adH": {
       "css": "/* Drag to resize, double-click to reset; the width is remembered. */\ncursor: col-resize;\ntransition: background-color 120ms var(--ease-out);\n\n&:hover {\n  background: {color.accent-soft};\n}",
@@ -92387,6 +92474,21 @@
       },
       "type": "frame"
     },
+    "P2P8FxCv": {
+      "content": "Memories",
+      "index": "a2",
+      "name": "Current",
+      "parentId": "tzKrtBqG",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px",
+        "padding": "2px 6px"
+      },
+      "type": "text"
+    },
     "P2RJK5dF": {
       "index": "a1",
       "name": "Gloss",
@@ -96705,6 +96807,20 @@
         "display": "block",
         "position": "relative",
         "text-align": "right"
+      },
+      "type": "frame"
+    },
+    "QDhJLXgL": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "tzKrtBqG",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "cursor": "pointer",
+        "display": "flex",
+        "padding": "2px 6px"
       },
       "type": "frame"
     },
@@ -105415,6 +105531,21 @@
       },
       "type": "instance"
     },
+    "SgvWkE6j": {
+      "content": "Memories",
+      "index": "a2",
+      "name": "Current",
+      "parentId": "9k2kduk5",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px",
+        "padding": "2px 6px"
+      },
+      "type": "text"
+    },
     "SgwByplx": {
       "componentId": "uJd03iQq",
       "index": "a000",
@@ -105492,19 +105623,15 @@
       "y": 16680
     },
     "Sht8GmD4": {
-      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
       "index": "a0",
-      "name": "Crumb · Settings",
+      "name": "Breadcrumb",
       "parentId": "pIeKRgZZ",
       "style": {
         "align-items": "center",
-        "border-radius": "{radius.md}",
         "color": "{color.ink-3}",
-        "cursor": "pointer",
         "display": "flex",
-        "gap": 4,
+        "gap": 2,
         "margin-left": -6,
-        "padding": "2px 6px",
         "width": "fit-content"
       },
       "type": "frame"
@@ -124369,13 +124496,15 @@
       "type": "frame"
     },
     "XmmRaUE3": {
-      "icon": "chevron-left",
-      "index": "a0",
-      "name": "Icon chevron-left",
+      "icon": "chevron-right",
+      "index": "a1",
+      "name": "Icon chevron-right",
       "parentId": "oATqO1HH",
       "set": "lucide",
       "style": {
+        "color": "{color.ink-3}",
         "height": 14,
+        "opacity": 0.6,
         "width": 14
       },
       "type": "icon"
@@ -125831,6 +125960,21 @@
       },
       "type": "text"
     },
+    "YBphKNvs": {
+      "content": "Memories",
+      "index": "a2",
+      "name": "Current",
+      "parentId": "Sht8GmD4",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px",
+        "padding": "2px 6px"
+      },
+      "type": "text"
+    },
     "YCCgiJpb": {
       "content": "Notes belong to this page. Click a note's text to edit it here, or open it from the page.",
       "index": "a03",
@@ -126351,6 +126495,20 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "YKyO9aGu": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "g5AjGqSp",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "cursor": "pointer",
+        "display": "flex",
+        "padding": "2px 6px"
+      },
+      "type": "frame"
     },
     "YLDvzxLh": {
       "content": "اسمٌ",
@@ -129407,13 +129565,15 @@
       "type": "frame"
     },
     "ZG5fi0wD": {
-      "icon": "chevron-left",
-      "index": "a0",
-      "name": "Icon chevron-left",
+      "icon": "chevron-right",
+      "index": "a1",
+      "name": "Icon chevron-right",
       "parentId": "g5AjGqSp",
       "set": "lucide",
       "style": {
+        "color": "{color.ink-3}",
         "height": 14,
+        "opacity": 0.6,
         "width": 14
       },
       "type": "icon"
@@ -130032,9 +130192,9 @@
     },
     "ZRvSvdu4": {
       "content": "Settings",
-      "index": "a1",
+      "index": "a0",
       "name": "Label",
-      "parentId": "g5AjGqSp",
+      "parentId": "YKyO9aGu",
       "style": {
         "font-family": "{font.body}",
         "font-size": 13,
@@ -139005,19 +139165,15 @@
       "type": "text"
     },
     "bz6ontg4": {
-      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
       "index": "a0",
-      "name": "Crumb · Settings",
+      "name": "Breadcrumb",
       "parentId": "ulxZpUpz",
       "style": {
         "align-items": "center",
-        "border-radius": "{radius.md}",
         "color": "{color.ink-3}",
-        "cursor": "pointer",
         "display": "flex",
-        "gap": 4,
+        "gap": 2,
         "margin-left": -6,
-        "padding": "2px 6px",
         "width": "fit-content"
       },
       "type": "frame"
@@ -143648,13 +143804,15 @@
       "type": "frame"
     },
     "dK0a24Rd": {
-      "icon": "chevron-left",
-      "index": "a0",
-      "name": "Icon chevron-left",
+      "icon": "chevron-right",
+      "index": "a1",
+      "name": "Icon chevron-right",
       "parentId": "Sht8GmD4",
       "set": "lucide",
       "style": {
+        "color": "{color.ink-3}",
         "height": 14,
+        "opacity": 0.6,
         "width": 14
       },
       "type": "icon"
@@ -150468,6 +150626,21 @@
       },
       "type": "frame"
     },
+    "fFPImFgD": {
+      "content": "Memories",
+      "index": "a2",
+      "name": "Current",
+      "parentId": "6vEInR5p",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px",
+        "padding": "2px 6px"
+      },
+      "type": "text"
+    },
     "fFdpUX3c": {
       "index": "a001",
       "name": "Spacer",
@@ -152454,6 +152627,20 @@
       },
       "type": "frame"
     },
+    "fmoSHhsH": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "6vEInR5p",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "cursor": "pointer",
+        "display": "flex",
+        "padding": "2px 6px"
+      },
+      "type": "frame"
+    },
     "fmy41kFr": {
       "css": "transition:\n  border-color {transition.duration-press} {ease.out},\n  opacity {transition.duration-press} {ease.out};",
       "index": "a0",
@@ -153790,19 +153977,15 @@
       "type": "frame"
     },
     "g5AjGqSp": {
-      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
       "index": "a0",
-      "name": "Crumb · Settings",
+      "name": "Breadcrumb",
       "parentId": "zjl98mw5",
       "style": {
         "align-items": "center",
-        "border-radius": "{radius.md}",
         "color": "{color.ink-3}",
-        "cursor": "pointer",
         "display": "flex",
-        "gap": 4,
+        "gap": 2,
         "margin-left": -6,
-        "padding": "2px 6px",
         "width": "fit-content"
       },
       "type": "frame"
@@ -169639,6 +169822,20 @@
       },
       "type": "text"
     },
+    "kOEmRxx3": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "bz6ontg4",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "cursor": "pointer",
+        "display": "flex",
+        "padding": "2px 6px"
+      },
+      "type": "frame"
+    },
     "kOVNrwan": {
       "index": "a007",
       "name": "Footnotes",
@@ -183430,19 +183627,15 @@
       "type": "text"
     },
     "oATqO1HH": {
-      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
       "index": "a0",
-      "name": "Crumb · Settings",
+      "name": "Breadcrumb",
       "parentId": "YW9H8XZn",
       "style": {
         "align-items": "center",
-        "border-radius": "{radius.md}",
         "color": "{color.ink-3}",
-        "cursor": "pointer",
         "display": "flex",
-        "gap": 4,
+        "gap": 2,
         "margin-left": -6,
-        "padding": "2px 6px",
         "width": "fit-content"
       },
       "type": "frame"
@@ -200585,9 +200778,9 @@
     },
     "sqYsKWti": {
       "content": "Settings",
-      "index": "a1",
+      "index": "a0",
       "name": "Label",
-      "parentId": "Sht8GmD4",
+      "parentId": "Cc25odfm",
       "style": {
         "font-family": "{font.body}",
         "font-size": 13,
@@ -203955,9 +204148,9 @@
     },
     "tkgPGpXL": {
       "content": "Settings",
-      "index": "a1",
+      "index": "a0",
       "name": "Label",
-      "parentId": "tzKrtBqG",
+      "parentId": "QDhJLXgL",
       "style": {
         "font-family": "{font.body}",
         "font-size": 13,
@@ -204670,19 +204863,15 @@
       "type": "text"
     },
     "tzKrtBqG": {
-      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
       "index": "a0",
-      "name": "Crumb · Settings",
+      "name": "Breadcrumb",
       "parentId": "Ccrgbpg8",
       "style": {
         "align-items": "center",
-        "border-radius": "{radius.md}",
         "color": "{color.ink-3}",
-        "cursor": "pointer",
         "display": "flex",
-        "gap": 4,
+        "gap": 2,
         "margin-left": -6,
-        "padding": "2px 6px",
         "width": "fit-content"
       },
       "type": "frame"
