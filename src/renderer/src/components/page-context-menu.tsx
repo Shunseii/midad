@@ -1,9 +1,10 @@
-import { Menu } from "@base-ui/react/menu";
+import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
 import { Highlighter, type LucideIcon } from "lucide-react";
 import { Fragment, useMemo } from "react";
 import { HIGHLIGHT_COLORS, type HighlightColor } from "../../../shared/annotations";
 import { MARK_BG } from "./page-view";
 import { cx } from "./ui";
+import { ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from "./ui/context-menu";
 
 export interface PageMenuItem {
   label: string;
@@ -22,13 +23,11 @@ export interface PageMenuGroup {
   items: PageMenuItem[];
 }
 
-const MENU_ITEM =
-  "flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm outline-hidden transition-colors duration-press ease-out select-none data-highlighted:bg-surface-2 [&_svg]:size-4 [&_svg]:shrink-0";
-
 const COLOR_NAMES: Record<HighlightColor, string> = { yellow: "yellow", green: "green", pink: "pink", blue: "blue" };
 
 /**
- * The page's right-click menu, opened at the pointer. Base UI gives it arrow keys, Enter, Esc and
+ * The page's right-click menu, shadcn's context menu opened at the pointer. The reader decides when
+ * it opens (only over a selection or an annotation); Base UI gives it arrow keys, Enter, Esc and
  * typeahead, and closes it on a pick or a click elsewhere.
  */
 export const PageContextMenu = ({
@@ -47,10 +46,9 @@ export const PageContextMenu = ({
 }) => {
   const anchor = useMemo(() => ({ getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0) }), [point.x, point.y]);
   return (
-    <Menu.Root
+    <ContextMenu
       open={open}
       onOpenChange={onOpenChange}
-      modal={false}
       onOpenChangeComplete={(opened) => {
         if (opened) return;
         // Once the popup has gone, and unless what was picked moved focus on (into the note editor, say).
@@ -60,53 +58,53 @@ export const PageContextMenu = ({
         });
       }}
     >
-      <Menu.Portal>
-        <Menu.Positioner anchor={anchor} side="bottom" align="start" sideOffset={2} collisionPadding={8} className="isolate z-50">
-          <Menu.Popup
-            aria-label="Page actions"
-            data-page-menu
-            // Base UI would hand focus to the first control inside the page; it goes back to the page itself instead.
-            finalFocus={false}
-            className="flex w-58 origin-(--transform-origin) flex-col gap-0.5 rounded-xl bg-surface-3 p-1 text-ink shadow-float outline-hidden duration-pop ease-out data-closed:duration-pop-exit data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:data-open:zoom-in-100 motion-reduce:data-closed:zoom-out-100"
-          >
-            {groups.map((group, i) => (
-              <Fragment key={group.label ?? i}>
-                {i > 0 && <Menu.Separator className="my-1 h-px bg-line" />}
-                <Menu.Group className="flex flex-col gap-0.5">
-                  {group.label && (
-                    <Menu.GroupLabel data-group-label className="flex items-center gap-1.5 px-2.5 pt-1.5 pb-0.5 text-overline font-semibold tracking-wider text-ink-3 uppercase select-none">
-                      {group.mark && <span aria-hidden className={cx("size-2 rounded-full", MARK_BG[group.mark])} />}
-                      {group.label}
-                    </Menu.GroupLabel>
-                  )}
-                  {group.onHighlight && <ColorRow onHighlight={group.onHighlight} />}
-                  {group.items.map((item) => (
-                    <Menu.Item key={item.label} onClick={item.onSelect} className={cx(MENU_ITEM, item.danger ? "text-danger" : "[&_svg]:text-ink-2")}>
-                      <item.icon aria-hidden />
-                      {item.label}
-                    </Menu.Item>
-                  ))}
-                </Menu.Group>
-              </Fragment>
-            ))}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+      <ContextMenuContent
+        anchor={anchor}
+        side="bottom"
+        alignOffset={0}
+        collisionPadding={8}
+        aria-label="Page actions"
+        data-page-menu
+        // Base UI would hand focus to the first control inside the page; it goes back to the page itself instead.
+        finalFocus={false}
+        className="w-56"
+      >
+        {groups.map((group, i) => (
+          <Fragment key={group.label ?? i}>
+            {i > 0 && <ContextMenuSeparator />}
+            <ContextMenuGroup>
+              {group.label && (
+                <ContextMenuLabel data-group-label className="flex items-center gap-1.5">
+                  {group.mark && <span aria-hidden className={cx("size-2 rounded-full", MARK_BG[group.mark])} />}
+                  {group.label}
+                </ContextMenuLabel>
+              )}
+              {group.onHighlight && <ColorRow onHighlight={group.onHighlight} />}
+              {group.items.map((item) => (
+                <ContextMenuItem key={item.label} variant={item.danger ? "destructive" : "default"} onClick={item.onSelect}>
+                  <item.icon aria-hidden />
+                  {item.label}
+                </ContextMenuItem>
+              ))}
+            </ContextMenuGroup>
+          </Fragment>
+        ))}
+      </ContextMenuContent>
+    </ContextMenu>
   );
 };
 
 const ColorRow = ({ onHighlight }: { onHighlight: (color: HighlightColor) => void }) => (
-  <div className="flex items-center gap-2.5 px-2.5 py-1.5 text-sm select-none">
+  <div className="flex items-center gap-1.5 px-1.5 py-1 text-sm select-none">
     <Highlighter aria-hidden className="size-4 shrink-0 text-ink-2" />
     <span className="flex-1">Highlight</span>
     {HIGHLIGHT_COLORS.map((color) => (
-      <Menu.Item
+      <ContextMenuPrimitive.Item
         key={color}
         aria-label={`Highlight ${COLOR_NAMES[color]}`}
         onClick={() => onHighlight(color)}
         className={cx(
-          "size-5 shrink-0 rounded-full ring-1 ring-line ring-offset-surface-3 outline-hidden transition-[box-shadow] duration-pop ease-out data-highlighted:ring-2 data-highlighted:ring-ink-3 data-highlighted:ring-offset-2",
+          "size-5 shrink-0 rounded-full ring-1 ring-line ring-offset-popover outline-hidden transition-[box-shadow] duration-pop ease-out data-highlighted:ring-2 data-highlighted:ring-ink-3 data-highlighted:ring-offset-2",
           MARK_BG[color],
         )}
       />

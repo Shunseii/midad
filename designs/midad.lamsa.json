@@ -95,7 +95,10 @@
       "name": "Edit note",
       "overrides": {
         "l23Gt34i": {
-          "icon": "notebook-pen"
+          "icon": "notebook-pen",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "UUnRKzth",
@@ -105,6 +108,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -205,6 +210,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -5614,7 +5621,10 @@
       "name": "Copy note text",
       "overrides": {
         "l23Gt34i": {
-          "icon": "copy"
+          "icon": "copy",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "ZO1nKGB9",
@@ -5623,6 +5633,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -48318,7 +48330,10 @@
       "name": "Copy passage",
       "overrides": {
         "l23Gt34i": {
-          "icon": "copy"
+          "icon": "copy",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "ZO1nKGB9",
@@ -48328,6 +48343,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -55943,7 +55960,10 @@
       "name": "Copy note text",
       "overrides": {
         "l23Gt34i": {
-          "icon": "copy"
+          "icon": "copy",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "UUnRKzth",
@@ -55952,6 +55972,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -61535,11 +61557,9 @@
       "style": {
         "color": "{color.ink-3}",
         "font-family": "{font.body}",
-        "font-size": 11,
-        "font-weight": 600,
-        "letter-spacing": "0.08em",
-        "line-height": "16px",
-        "text-transform": "uppercase"
+        "font-size": 12,
+        "font-weight": 500,
+        "line-height": "16px"
       },
       "type": "text"
     },
@@ -64869,23 +64889,23 @@
       "type": "frame"
     },
     "HPtcL6yj": {
-      "css": "/* Opens at the pointer on right-click: grows from its top-left corner, the point clicked. Esc, a pick or a click elsewhere closes it. */\ntransform-origin: top left;\ntransition:\n  opacity {transition.duration-pop} {ease.out},\n  scale {transition.duration-pop} {ease.out},\n  display {transition.duration-pop} allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  scale: 0.95;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  scale: 0.95;\n  transition-duration: {transition.duration-pop-exit};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity, display;\n\n  @starting-style {\n    scale: 1;\n  }\n\n  &[data-state=\"closed\"] {\n    scale: 1;\n  }\n}",
+      "css": "/* shadcn's context menu: opens at the pointer, fading and zooming in from 95% while sliding down 8px, over 100ms. Esc, a pick or a click elsewhere closes it the same way. */\ntransform-origin: top left;\ntransition:\n  opacity 100ms ease,\n  scale 100ms ease,\n  translate 100ms ease,\n  display 100ms allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  scale: 0.95;\n  translate: 0 -8px;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  scale: 0.95;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity, display;\n\n  @starting-style {\n    scale: 1;\n    translate: 0;\n  }\n\n  &[data-state=\"closed\"] {\n    scale: 1;\n  }\n}",
       "index": "a000",
       "name": "Context menu",
       "parentId": "m9KSJMEU",
       "style": {
         "background": "{color.surface-3}",
-        "border-radius": "{radius.xl}",
-        "box-shadow": "var(--elevation-float)",
+        "border-radius": "{radius.lg}",
+        "box-shadow": "{shadow.md}, 0 0 0 1px color-mix(in oklab, {color.ink} 10%, transparent)",
         "color": "{color.ink}",
         "display": "flex",
         "flex-direction": "column",
-        "gap": 2,
+        "gap": 0,
         "left": 352,
         "padding": "{spacing.1}",
         "position": "absolute",
         "top": 166,
-        "width": 232,
+        "width": 224,
         "z-index": 5
       },
       "type": "frame"
@@ -65527,7 +65547,10 @@
       "name": "Add note",
       "overrides": {
         "l23Gt34i": {
-          "icon": "notebook-pen"
+          "icon": "notebook-pen",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "HPtcL6yj",
@@ -65536,6 +65559,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -86459,8 +86484,8 @@
       "style": {
         "align-items": "center",
         "display": "flex",
-        "gap": 8,
-        "padding": "7px 10px"
+        "gap": 6,
+        "padding": "4px 6px"
       },
       "type": "frame"
     },
@@ -105093,7 +105118,10 @@
       "name": "Edit note",
       "overrides": {
         "l23Gt34i": {
-          "icon": "notebook-pen"
+          "icon": "notebook-pen",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "ZO1nKGB9",
@@ -105102,6 +105130,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -106721,23 +106751,23 @@
       "type": "frame"
     },
     "T0neTmfn": {
-      "css": "/* Opens at the pointer on right-click: grows from its top-left corner, the point clicked. Esc, a pick or a click elsewhere closes it. */\ntransform-origin: top left;\ntransition:\n  opacity {transition.duration-pop} {ease.out},\n  scale {transition.duration-pop} {ease.out},\n  display {transition.duration-pop} allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  scale: 0.95;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  scale: 0.95;\n  transition-duration: {transition.duration-pop-exit};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity, display;\n\n  @starting-style {\n    scale: 1;\n  }\n\n  &[data-state=\"closed\"] {\n    scale: 1;\n  }\n}",
+      "css": "/* shadcn's context menu: opens at the pointer, fading and zooming in from 95% while sliding down 8px, over 100ms. Esc, a pick or a click elsewhere closes it the same way. */\ntransform-origin: top left;\ntransition:\n  opacity 100ms ease,\n  scale 100ms ease,\n  translate 100ms ease,\n  display 100ms allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  scale: 0.95;\n  translate: 0 -8px;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  scale: 0.95;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity, display;\n\n  @starting-style {\n    scale: 1;\n    translate: 0;\n  }\n\n  &[data-state=\"closed\"] {\n    scale: 1;\n  }\n}",
       "index": "a030",
       "name": "Context menu",
       "parentId": "C3IzrE0k",
       "style": {
         "background": "{color.surface-3}",
-        "border-radius": "{radius.xl}",
-        "box-shadow": "var(--elevation-float)",
+        "border-radius": "{radius.lg}",
+        "box-shadow": "{shadow.md}, 0 0 0 1px color-mix(in oklab, {color.ink} 10%, transparent)",
         "color": "{color.ink}",
         "display": "flex",
         "flex-direction": "column",
-        "gap": 2,
+        "gap": 0,
         "left": 352,
         "padding": "{spacing.1}",
         "position": "absolute",
         "top": 166,
-        "width": 232,
+        "width": 224,
         "z-index": 5
       },
       "type": "frame"
@@ -109700,6 +109730,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -112539,23 +112571,23 @@
       "type": "text"
     },
     "UUnRKzth": {
-      "css": "/* Opens at the pointer on right-click: grows from its top-left corner, the point clicked. Esc, a pick or a click elsewhere closes it. */\ntransform-origin: top left;\ntransition:\n  opacity {transition.duration-pop} {ease.out},\n  scale {transition.duration-pop} {ease.out},\n  display {transition.duration-pop} allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  scale: 0.95;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  scale: 0.95;\n  transition-duration: {transition.duration-pop-exit};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity, display;\n\n  @starting-style {\n    scale: 1;\n  }\n\n  &[data-state=\"closed\"] {\n    scale: 1;\n  }\n}",
+      "css": "/* shadcn's context menu: opens at the pointer, fading and zooming in from 95% while sliding down 8px, over 100ms. Esc, a pick or a click elsewhere closes it the same way. */\ntransform-origin: top left;\ntransition:\n  opacity 100ms ease,\n  scale 100ms ease,\n  translate 100ms ease,\n  display 100ms allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  scale: 0.95;\n  translate: 0 -8px;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  scale: 0.95;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity, display;\n\n  @starting-style {\n    scale: 1;\n    translate: 0;\n  }\n\n  &[data-state=\"closed\"] {\n    scale: 1;\n  }\n}",
       "index": "a008",
       "name": "Context menu",
       "parentId": "W3DlGSRW",
       "style": {
         "background": "{color.surface-3}",
-        "border-radius": "{radius.xl}",
-        "box-shadow": "var(--elevation-float)",
+        "border-radius": "{radius.lg}",
+        "box-shadow": "{shadow.md}, 0 0 0 1px color-mix(in oklab, {color.ink} 10%, transparent)",
         "color": "{color.ink}",
         "display": "flex",
         "flex-direction": "column",
-        "gap": 2,
+        "gap": 0,
         "left": 488,
         "padding": "{spacing.1}",
         "position": "absolute",
         "top": 232,
-        "width": 232,
+        "width": 224,
         "z-index": 5
       },
       "type": "frame"
@@ -115782,7 +115814,10 @@
       "name": "Copy passage",
       "overrides": {
         "l23Gt34i": {
-          "icon": "text-quote"
+          "icon": "text-quote",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "UUnRKzth",
@@ -115791,6 +115826,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -116874,7 +116911,7 @@
         "align-items": "center",
         "display": "flex",
         "gap": 6,
-        "padding": "6px 10px 2px"
+        "padding": "4px 6px"
       },
       "type": "frame"
     },
@@ -127696,6 +127733,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -128601,11 +128640,9 @@
       "style": {
         "color": "{color.ink-3}",
         "font-family": "{font.body}",
-        "font-size": 11,
-        "font-weight": 600,
-        "letter-spacing": "0.08em",
-        "line-height": "16px",
-        "text-transform": "uppercase"
+        "font-size": 12,
+        "font-weight": 500,
+        "line-height": "16px"
       },
       "type": "text"
     },
@@ -129888,23 +129925,23 @@
       "type": "text"
     },
     "ZO1nKGB9": {
-      "css": "/* Opens at the pointer on right-click: grows from its top-left corner, the point clicked. Esc, a pick or a click elsewhere closes it. */\ntransform-origin: top left;\ntransition:\n  opacity {transition.duration-pop} {ease.out},\n  scale {transition.duration-pop} {ease.out},\n  display {transition.duration-pop} allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  scale: 0.95;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  scale: 0.95;\n  transition-duration: {transition.duration-pop-exit};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity, display;\n\n  @starting-style {\n    scale: 1;\n  }\n\n  &[data-state=\"closed\"] {\n    scale: 1;\n  }\n}",
+      "css": "/* shadcn's context menu: opens at the pointer, fading and zooming in from 95% while sliding down 8px, over 100ms. Esc, a pick or a click elsewhere closes it the same way. */\ntransform-origin: top left;\ntransition:\n  opacity 100ms ease,\n  scale 100ms ease,\n  translate 100ms ease,\n  display 100ms allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  scale: 0.95;\n  translate: 0 -8px;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  scale: 0.95;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity, display;\n\n  @starting-style {\n    scale: 1;\n    translate: 0;\n  }\n\n  &[data-state=\"closed\"] {\n    scale: 1;\n  }\n}",
       "index": "a016",
       "name": "Context menu",
       "parentId": "yG5tjNG3",
       "style": {
         "background": "{color.surface-3}",
-        "border-radius": "{radius.xl}",
-        "box-shadow": "var(--elevation-float)",
+        "border-radius": "{radius.lg}",
+        "box-shadow": "{shadow.md}, 0 0 0 1px color-mix(in oklab, {color.ink} 10%, transparent)",
         "color": "{color.ink}",
         "display": "flex",
         "flex-direction": "column",
-        "gap": 2,
+        "gap": 0,
         "left": 290,
         "padding": "{spacing.1}",
         "position": "absolute",
         "top": 300,
-        "width": 232,
+        "width": 224,
         "z-index": 5
       },
       "type": "frame"
@@ -132014,7 +132051,7 @@
       "parentId": "NRXZHbLZ",
       "set": "lucide",
       "style": {
-        "color": "{color.ink-2}",
+        "color": "{color.ink}",
         "flex-shrink": 0,
         "height": 16,
         "width": 16
@@ -135191,7 +135228,7 @@
       "style": {
         "background": "{color.line}",
         "height": 1,
-        "margin": "{spacing.1} 0"
+        "margin": "{spacing.1} -4px"
       },
       "type": "frame"
     },
@@ -137610,7 +137647,7 @@
         "align-items": "center",
         "display": "flex",
         "gap": 6,
-        "padding": "6px 10px 2px"
+        "padding": "4px 6px"
       },
       "type": "frame"
     },
@@ -140356,7 +140393,7 @@
         "align-items": "center",
         "display": "flex",
         "gap": 6,
-        "padding": "6px 10px 2px"
+        "padding": "4px 6px"
       },
       "type": "frame"
     },
@@ -154154,7 +154191,10 @@
       "name": "Copy passage",
       "overrides": {
         "l23Gt34i": {
-          "icon": "copy"
+          "icon": "copy",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "HPtcL6yj",
@@ -154164,6 +154204,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -201064,7 +201106,10 @@
       "name": "Copy",
       "overrides": {
         "l23Gt34i": {
-          "icon": "copy"
+          "icon": "copy",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "T0neTmfn",
@@ -201073,6 +201118,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -204258,7 +204305,10 @@
       "name": "Ask",
       "overrides": {
         "l23Gt34i": {
-          "icon": "sparkles"
+          "icon": "sparkles",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "T0neTmfn",
@@ -204267,6 +204317,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -206103,7 +206155,10 @@
       "name": "Copy passage",
       "overrides": {
         "l23Gt34i": {
-          "icon": "text-quote"
+          "icon": "text-quote",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "ZO1nKGB9",
@@ -206112,6 +206167,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -207528,6 +207585,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -211328,11 +211387,9 @@
       "style": {
         "color": "{color.ink-3}",
         "font-family": "{font.body}",
-        "font-size": 11,
-        "font-weight": 600,
-        "letter-spacing": "0.08em",
-        "line-height": "16px",
-        "text-transform": "uppercase"
+        "font-size": 12,
+        "font-weight": 500,
+        "line-height": "16px"
       },
       "type": "text"
     },
@@ -215916,7 +215973,10 @@
       "name": "Note",
       "overrides": {
         "l23Gt34i": {
-          "icon": "notebook-pen"
+          "icon": "notebook-pen",
+          "style": {
+            "color": "{color.ink}"
+          }
         }
       },
       "parentId": "T0neTmfn",
@@ -215926,6 +215986,8 @@
         "withHint": "no"
       },
       "style": {
+        "gap": 6,
+        "padding": "4px 6px",
         "width": "100%"
       },
       "type": "instance"
@@ -223039,11 +223101,9 @@
       "style": {
         "color": "{color.ink-3}",
         "font-family": "{font.body}",
-        "font-size": 11,
-        "font-weight": 600,
-        "letter-spacing": "0.08em",
-        "line-height": "16px",
-        "text-transform": "uppercase"
+        "font-size": 12,
+        "font-weight": 500,
+        "line-height": "16px"
       },
       "type": "text"
     },
@@ -225647,7 +225707,7 @@
         "align-items": "center",
         "display": "flex",
         "gap": 6,
-        "padding": "6px 10px 2px"
+        "padding": "4px 6px"
       },
       "type": "frame"
     },
