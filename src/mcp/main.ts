@@ -46,6 +46,7 @@ const tools = createCorpusTools({
   bookTitle: async (bookId) => (await library.getBook(bookId))?.title ?? bookId,
   corpus: {
     bookDetails: (bookId) => client().bookDetails(bookId),
+    ocrPrompt: () => client().ocrPrompt(),
     setInstructions: (input) => client().setInstructions(input),
     getText: (input) => client().getText(input),
     editText: (input) => client().editText(input),

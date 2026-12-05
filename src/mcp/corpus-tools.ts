@@ -16,6 +16,8 @@ interface PageText {
 
 export interface CorpusTextApi {
   bookDetails(bookId: string): Promise<CorpusBookDetails>;
+  /** The global OCR rules every page gets, before a book's own instructions. */
+  ocrPrompt(): Promise<string>;
   setInstructions(input: { bookId: string; instructions: string | null }): Promise<void>;
   getText(input: PageText & { rev?: string }): Promise<string>;
   editText(input: PageText & { edits: TextEdit[]; note: string }): Promise<TextEditResult>;
@@ -91,7 +93,7 @@ export const createCorpusTools = ({
     /** The book's OCR settings and how far its pages have got, so the agent can see what the transcriptions were made with. */
     async book({ book }: { book: string }): Promise<string> {
       const { bookId, title } = await findBook(book);
-      const d = await corpus.bookDetails(bookId);
+      const [d, globalRules] = await Promise.all([corpus.bookDetails(bookId), corpus.ocrPrompt().catch(() => null)]);
       const states = Object.entries(d.counts)
         .filter(([, n]) => (n ?? 0) > 0)
         .sort(([a], [b]) => (STATE_ORDER.indexOf(a) + 1 || 99) - (STATE_ORDER.indexOf(b) + 1 || 99))
@@ -103,7 +105,10 @@ export const createCorpusTools = ({
         instructions
           ? `Book-specific OCR instructions (the OCR model gets these after the corpus's global rules):\n${instructions}`
           : "This book has no book-specific OCR instructions; its pages were transcribed with the corpus's global rules alone.",
-        "The global rules live in the corpus's code and can't be read from here. corpus_set_instructions changes this book's instructions; they apply to pages OCR'd from then on.",
+        globalRules
+          ? `The corpus's global OCR rules, which every page gets first (read-only; only the book's instructions can be changed):\n${globalRules.trim()}`
+          : "The corpus's global OCR rules couldn't be read just now.",
+        "corpus_set_instructions changes this book's instructions; they apply to pages OCR'd from then on. Write them as additions to the global rules, not repeats of them.",
       ].join("\n");
     },
 

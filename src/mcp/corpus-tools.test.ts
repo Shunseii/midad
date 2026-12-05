@@ -21,6 +21,7 @@ const edited = (overrides: Partial<Extract<TextEditResult, { kind: "edited" }>> 
 
 beforeEach(() => {
   corpus = {
+    ocrPrompt: vi.fn<CorpusTextApi["ocrPrompt"]>(async () => "Rules:\n- Preserve paragraph and line structure reasonably."),
     bookDetails: vi.fn<CorpusTextApi["bookDetails"]>(async () => ({
       id: "wiqaya-1",
       title: "الوقاية",
@@ -191,6 +192,14 @@ describe("book", () => {
     expect(text).toContain("شرح الوقاية (wiqaya-1) in the corpus: 30 pages (4 approved, 24 done, 2 queued).");
     expect(text).toContain("OCR engine: default (inkling). Review against the scan: off.");
     expect(text).toContain("Book-specific OCR instructions (the OCR model gets these after the corpus's global rules):\nKeep the matn and sharh apart.");
+  });
+
+  it("shows the corpus's global OCR rules, and still answers when they can't be read", async () => {
+    expect(await tools.book({ book: "الوقاية" })).toContain("global OCR rules, which every page gets first (read-only; only the book's instructions can be changed):\nRules:\n- Preserve paragraph and line structure reasonably.");
+    corpus.ocrPrompt.mockRejectedValueOnce(new Error("404"));
+    const text = await tools.book({ book: "الوقاية" });
+    expect(text).toContain("global OCR rules couldn't be read just now");
+    expect(text).toContain("Keep the matn and sharh apart.");
   });
 
   it("says when the book has no instructions of its own", async () => {

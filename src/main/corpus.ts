@@ -73,6 +73,9 @@ export const createCorpusClient = ({ endpoint, key }: { endpoint: string; key: s
       };
     },
 
+    async ocrPrompt(): Promise<string> {
+      return (await get<{ system_prompt: string }>("/api/ocr/prompt")).system_prompt;
+    },
     async bookDetails(id: string): Promise<CorpusBookDetails> {
       return (await get<{ book: CorpusBookDetails }>(`/api/books/${encodeURIComponent(id)}`)).book;
     },
