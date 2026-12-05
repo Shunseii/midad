@@ -509,5 +509,14 @@ describe("Bahar in the system prompt", () => {
     expect(SYSTEM_PROMPT).toContain("Only after they confirm, run midad bahar add");
     expect(SYSTEM_PROMPT).toContain("Never say a word was added unless that command succeeded");
   });
+
+  it("allows an edit only when asked, after reading the word and the reader confirming the exact change", () => {
+    expect(SYSTEM_PROMPT).toContain("Edit a saved word only when the reader asks");
+    expect(SYSTEM_PROMPT).toMatch(/first read it with midad bahar show <id>, then show the change, field by field as it is now and as it would be, and wait for the reader to confirm/);
+    expect(SYSTEM_PROMPT).toContain("Only after they confirm, run midad bahar edit");
+    expect(SYSTEM_PROMPT).toContain("Never say a word was edited unless that command succeeded");
+    expect(SYSTEM_PROMPT).toContain("You can't delete or grade Bahar words.");
+    expect(SYSTEM_PROMPT).not.toContain("You can't edit");
+  });
 });
 

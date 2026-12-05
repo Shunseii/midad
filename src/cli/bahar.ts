@@ -1,13 +1,14 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { z } from "zod";
-import { DEFAULT_LIMIT, MAX_LIMIT, type BaharEntry, searchArgs, searchSql, toEntry } from "./bahar-search";
+import { type BaharFullEntry, type EditPlan, type FieldValues, planEdit } from "./bahar-edit";
+import { DEFAULT_LIMIT, MAX_LIMIT, type BaharEntry, searchArgs, searchSql, toEntry, toFullEntry } from "./bahar-search";
 
 /**
  * The reader's Bahar dictionary (their Arabic vocabulary and flashcard app), for Ask AI: a
- * read-only search, straight against their database with the credentials `bahar db-info` hands
- * out, and adding a word through `bahar add`. The access token stays inside this module: it is
- * never printed, and every error message is scrubbed of it.
+ * read-only search and lookup, straight against their database with the credentials `bahar db-info`
+ * hands out, and adding or editing a word through `bahar add` and `bahar edit`. The access token
+ * stays inside this module: it is never printed, and every error message is scrubbed of it.
  */
 
 export const BAHAR_WORD_TYPES = ["ism", "fi'l", "harf", "expression"] as const;
@@ -143,6 +144,20 @@ export const parseAdded = (stdout: string) => parseJson({ stdout, schema: AddedS
 
 const REQUIRED_COLUMNS = ["id", "word", "translation"];
 
+const EditedSchema = z.object({ edited: z.number(), missing: z.array(z.string()).default([]) });
+
+const noWord = (id: string) => `No word with id "${id}" in the reader's Bahar dictionary. midad bahar search gives each word's id.`;
+
+export interface BaharEditResult {
+  /** False when the edit asked for nothing the word didn't already have, so nothing was saved. */
+  changed: boolean;
+  before: BaharFullEntry;
+  after: BaharFullEntry;
+  /** The fields sent to Bahar, each with its complete new value. */
+  updates: FieldValues;
+  alreadyThere: EditPlan["alreadyThere"];
+}
+
 const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
   new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(Object.assign(new Error("timed out"), { code: "ETIMEDOUT" })), ms);
@@ -173,9 +188,11 @@ export const createBahar = ({ run, candidates, connect, timeoutMs = TIMEOUT_MS }
     throw new BaharError(NOT_INSTALLED);
   };
 
-  const search = async ({ query, limit = DEFAULT_LIMIT }: { query: string; limit?: number }): Promise<BaharEntry[]> => {
-    const args = searchArgs({ query, limit: Math.min(Math.max(1, limit), MAX_LIMIT) });
-    if (!args) throw new BaharError("Say what to search for: midad bahar search <word or meaning>.");
+  /**
+   * Opens the reader's dictionary with the credentials `bahar db-info` hands out, runs `use`, and
+   * closes it. Every error that comes out is scrubbed of the token.
+   */
+  const withDictionary = async <T>({ action, use }: { action: string; use: (input: { db: BaharDb; columns: ReadonlySet<string> }) => Promise<T> }): Promise<T> => {
     const info = await bahar({ args: ["db-info"] });
     const creds = parseJson({ stdout: info.stdout, schema: DbInfoSchema });
     const secrets = creds ? [creds.access_token] : [];
@@ -185,22 +202,62 @@ export const createBahar = ({ run, candidates, connect, timeoutMs = TIMEOUT_MS }
     try {
       db = connect({ url: `libsql://${creds.hostname}`, authToken: creds.access_token });
       const client = db;
-      const columns = await withTimeout(client.execute({ sql: "SELECT name FROM pragma_table_info('dictionary_entries')", args: [] }), timeoutMs);
+      const timed = (query: { sql: string; args: (string | number)[] }) => withTimeout(client.execute(query), timeoutMs);
+      const columns = await timed({ sql: "SELECT name FROM pragma_table_info('dictionary_entries')", args: [] });
       const names = new Set(columns.rows.map((r) => String(r.name)));
-      if (!REQUIRED_COLUMNS.every((c) => names.has(c))) throw new BaharError("The reader's Bahar dictionary isn't in a shape Midad can search (dictionary_entries is missing or changed).");
-      const found = await withTimeout(client.execute({ sql: searchSql(names), args }), timeoutMs);
-      return found.rows.map(toEntry);
+      if (!REQUIRED_COLUMNS.every((c) => names.has(c))) throw new BaharError("The reader's Bahar dictionary isn't in a shape Midad can read (dictionary_entries is missing or changed).");
+      return await use({ db: { execute: timed, close: () => {} }, columns: names });
     } catch (err) {
       if (err instanceof BaharError) throw new BaharError(scrub({ text: err.message, secrets }));
       if (errorCode(err) === "ETIMEDOUT") throw new BaharError(NETWORK);
-      throw new BaharError(classifyFailure({ output: messageOf(err), action: "search the dictionary", secrets }));
+      throw new BaharError(classifyFailure({ output: messageOf(err), action, secrets }));
     } finally {
       try {
         db?.close();
       } catch {
-        // Nothing to do: the search has its answer or its error already.
+        // Nothing to do: the query has its answer or its error already.
       }
     }
+  };
+
+  const search = async ({ query, limit = DEFAULT_LIMIT }: { query: string; limit?: number }): Promise<BaharEntry[]> => {
+    const args = searchArgs({ query, limit: Math.min(Math.max(1, limit), MAX_LIMIT) });
+    if (!args) throw new BaharError("Say what to search for: midad bahar search <word or meaning>.");
+    return withDictionary({
+      action: "search the dictionary",
+      use: async ({ db, columns }) => (await db.execute({ sql: searchSql(columns), args })).rows.map(toEntry),
+    });
+  };
+
+  /** The whole saved word, every field. */
+  const show = async ({ id }: { id: string }): Promise<BaharFullEntry> => {
+    if (!id.trim()) throw new BaharError("Say which word: midad bahar show <id>. midad bahar search gives each word's id.");
+    return withDictionary({
+      action: "read the word",
+      use: async ({ db }) => {
+        const [row] = (await db.execute({ sql: "SELECT * FROM dictionary_entries WHERE id = ?", args: [id] })).rows;
+        if (!row) throw new BaharError(noWord(id));
+        return toFullEntry(row);
+      },
+    });
+  };
+
+  /**
+   * Changes a saved word through `bahar edit`, which marks it updated so the change syncs. Reads
+   * the word first, since `bahar edit` replaces each list it's sent: --add and --remove become the
+   * whole new list. Saves nothing when the edit changes nothing.
+   */
+  const edit = async ({ id, set, add, remove }: { id: string; set?: FieldValues; add?: FieldValues; remove?: FieldValues }): Promise<BaharEditResult> => {
+    const before = await show({ id });
+    const { updates, alreadyThere } = planEdit({ current: before, ...(set && { set }), ...(add && { add }), ...(remove && { remove }) });
+    if (Object.keys(updates).length === 0) return { changed: false, before, after: before, updates, alreadyThere };
+    const result = await bahar({ args: ["edit"], stdin: JSON.stringify([{ id, ...updates }]) });
+    const answer = parseJson({ stdout: result.stdout, schema: EditedSchema });
+    if (answer?.missing.includes(id)) throw new BaharError(noWord(id));
+    if (result.code !== 0) throw new BaharError(classifyFailure({ output: `${result.stderr}\n${result.stdout}`, action: "edit the word" }));
+    if (answer?.edited !== 1) throw new BaharError("Bahar didn't confirm the edit. Run midad bahar show to see whether it was saved before trying again.");
+    // Bahar checked each value against its schema before saving it.
+    return { changed: true, before, after: { ...before, ...(updates as Partial<BaharFullEntry>) }, updates, alreadyThere };
   };
 
   const add = async (word: BaharWord): Promise<{ id: string; word: string }> => {
@@ -211,7 +268,7 @@ export const createBahar = ({ run, candidates, connect, timeoutMs = TIMEOUT_MS }
     return { id: added.id, word: added.word };
   };
 
-  return { search, add };
+  return { search, show, edit, add };
 };
 
 export type Bahar = ReturnType<typeof createBahar>;

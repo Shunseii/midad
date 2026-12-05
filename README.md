@@ -116,6 +116,20 @@ Claude pulls everything else itself through the CLI (`midad page`, `midad lines`
 
 The renderer gives each line or paragraph its own direction (`dir="auto"`, `unicode-bidi: plaintext`). An Arabic line then sets right to left and an English line left to right, whatever direction the panel is in.
 
+**Bahar.** If the Bahar CLI (`bahar`) is installed and signed in, Ask AI can use the reader's own Arabic dictionary and flashcards through `midad bahar`:
+
+- `midad bahar search <query>` finds saved words by the Arabic (harakat and hamza don't matter), by root letters, or by meaning. It reads the reader's database directly, with the read-only credentials `bahar db-info` hands out. The token never reaches the output or an error message.
+- `midad bahar show <id>` prints one saved word with every field.
+- `midad bahar add …` saves a new word with its flashcards, always tagged `midad`, with the sentence it was read in and the book and page as its context.
+- `midad bahar edit <id>` changes a saved word through `bahar edit`, so the change syncs to the reader's other devices. Each of `--set`, `--add` and `--remove` takes a JSON object keyed by field (word, translation, definition, type, root, tags, examples, antonyms, morphology):
+  - `--set` replaces fields; `null` clears an optional one.
+  - `--add` appends items to the list fields (tags, examples, antonyms) and skips ones the word already has.
+  - `--remove` takes items out of a list, and refuses (saving nothing) if an item isn't on the word.
+
+  `bahar edit` replaces each list it's sent, so Midad reads the word first and sends the whole new list: adding one tag keeps the others. `--remove` runs before `--add`, so removing an example and adding its corrected version replaces it. An edit that changes nothing saves nothing.
+
+The system prompt makes adding and editing ask first: Ask AI shows the exact entry, or each field as it is now and as it would be, waits for the reader to confirm, and reports only what Bahar confirmed. Ask AI adds or edits only when the reader asks, and it can't delete words or grade flashcards. It may say a word on the page is already saved, but not what the reader saved for it unless they ask, since recalling it is their practice.
+
 ## Development
 
 ```sh
@@ -167,6 +181,9 @@ midad note add الآجرومية 3 --line 2 --words 4-5 --body "…"
 midad harakat set الآجرومية 3 --line 2 --word 3 --letter 4 --marks shadda+fatha
 midad book remove الآجرومية                    # lists what would go; add --yes to remove it
 midad book pin الآجرومية                       # keeps it at the top of the library; book unpin undoes it
+midad bahar search "ك ت ب"                      # words from a root in the reader's Bahar dictionary
+midad bahar show <id>                            # one saved word, every field
+midad bahar edit <id> --add '{"tags":["nahw"]}'  # adds a tag, keeping the others (see midad bahar --help)
 midad --help
 ```
 

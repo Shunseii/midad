@@ -19,12 +19,15 @@ const ADDED = JSON.stringify({ added: 1, results: [{ id: "w1", word: WORD.word, 
 
 const missing = () => Object.assign(new Error("spawn bahar ENOENT"), { code: "ENOENT" });
 
-const fakeRunner = ({ installed = ["bahar"], dbInfo, add }: { installed?: string[]; dbInfo?: BaharRun; add?: BaharRun | Error }) => {
+const EDITED = JSON.stringify({ edited: 1, skipped: 0, results: [{ id: "e1" }], missing: [] }, null, 2);
+
+const fakeRunner = ({ installed = ["bahar"], dbInfo, add, edit }: { installed?: string[]; dbInfo?: BaharRun; add?: BaharRun | Error; edit?: BaharRun }) => {
   const calls: Parameters<BaharRunner>[0][] = [];
   const run: BaharRunner = async (input) => {
     calls.push(input);
     if (!installed.includes(input.command)) throw missing();
     if (input.args[0] === "db-info") return dbInfo ?? { code: 0, stdout: `${UPDATE_NOTICE}${DB_INFO}\n`, stderr: "" };
+    if (input.args[0] === "edit") return edit ?? { code: 0, stdout: `${UPDATE_NOTICE}${EDITED}`, stderr: "" };
     if (add instanceof Error) throw add;
     return add ?? { code: 0, stdout: ADDED, stderr: "" };
   };
@@ -32,7 +35,7 @@ const fakeRunner = ({ installed = ["bahar"], dbInfo, add }: { installed?: string
 };
 
 const dictionary = dictionaryDb([
-  { id: "e1", word: "كِتَابٌ", translation: "book", root: ["ك", "ت", "ب"], tags: ["midad"] },
+  { id: "e1", word: "كِتَابٌ", translation: "book", root: ["ك", "ت", "ب"], tags: ["midad"], examples: [{ sentence: "قرأتُ الكتابَ" }], morphology: { ism: { plurals: [{ word: "كُتُب" }] } } },
   { id: "e2", word: "عَلَى", translation: "on", type: "harf" },
 ]);
 
@@ -162,6 +165,87 @@ describe("bahar add", () => {
   it("reports a hung CLI as a network problem", async () => {
     const { run } = fakeRunner({ add: Object.assign(new Error("slow"), { code: "ETIMEDOUT" }) });
     await expect(createBahar({ run, candidates: ["bahar"], connect: recordingConnector().connect }).add(WORD)).rejects.toThrow(/^Couldn't reach Bahar/);
+  });
+});
+
+describe("bahar show", () => {
+  it("reads the whole word, every field parsed, with db-info's credentials", async () => {
+    const { run, calls } = fakeRunner({});
+    const entry = await createBahar({ run, candidates: ["bahar"], connect: recordingConnector().connect }).show({ id: "e1" });
+    expect(entry).toEqual({
+      id: "e1",
+      word: "كِتَابٌ",
+      translation: "book",
+      definition: null,
+      type: "ism",
+      root: ["ك", "ت", "ب"],
+      tags: ["midad"],
+      examples: [{ sentence: "قرأتُ الكتابَ" }],
+      antonyms: null,
+      morphology: { ism: { plurals: [{ word: "كُتُب" }] } },
+    });
+    expect(calls.map((c) => c.args[0])).toEqual(["db-info"]);
+  });
+
+  it("says when there's no word with that id", async () => {
+    const { run } = fakeRunner({});
+    await expect(createBahar({ run, candidates: ["bahar"], connect: recordingConnector().connect }).show({ id: "nope" })).rejects.toThrow(/No word with id "nope"/);
+  });
+});
+
+describe("bahar edit", () => {
+  const editor = (options: Parameters<typeof fakeRunner>[0] = {}) => {
+    const runner = fakeRunner(options);
+    return { ...runner, bahar: createBahar({ run: runner.run, candidates: ["bahar"], connect: recordingConnector().connect }) };
+  };
+  const editCalls = (calls: Parameters<BaharRunner>[0][]) => calls.filter((c) => c.args[0] === "edit");
+
+  it("adds a tag by sending `bahar edit` the word's whole tag list", async () => {
+    const { bahar, calls } = editor();
+    const result = await bahar.edit({ id: "e1", add: { tags: ["مختارات من أدب العرب"] } });
+    expect(editCalls(calls)).toHaveLength(1);
+    expect(JSON.parse(editCalls(calls)[0]?.stdin ?? "")).toEqual([{ id: "e1", tags: ["midad", "مختارات من أدب العرب"] }]);
+    expect(result).toMatchObject({ changed: true, updates: { tags: ["midad", "مختارات من أدب العرب"] }, after: { tags: ["midad", "مختارات من أدب العرب"], translation: "book" } });
+  });
+
+  it("appends an example after the ones the word has", async () => {
+    const { bahar, calls } = editor();
+    await bahar.edit({ id: "e1", add: { examples: [{ sentence: "هذا كتابٌ" }] } });
+    expect(JSON.parse(editCalls(calls)[0]?.stdin ?? "")).toEqual([{ id: "e1", examples: [{ sentence: "قرأتُ الكتابَ" }, { sentence: "هذا كتابٌ" }] }]);
+  });
+
+  it("saves nothing when the word already has what was asked for", async () => {
+    const { bahar, calls } = editor();
+    const result = await bahar.edit({ id: "e1", add: { tags: ["midad"] } });
+    expect(result).toMatchObject({ changed: false, alreadyThere: [{ field: "tags", items: ["midad"] }] });
+    expect(editCalls(calls)).toHaveLength(0);
+  });
+
+  it("refuses an impossible edit before running `bahar edit`", async () => {
+    const { bahar, calls } = editor();
+    await expect(bahar.edit({ id: "e1", remove: { tags: ["nahw"] } })).rejects.toThrow(/nothing was removed/);
+    await expect(bahar.edit({ id: "e1", add: { word: "x" } })).rejects.toThrow(/use --set/);
+    expect(editCalls(calls)).toHaveLength(0);
+  });
+
+  it("says when there's no word with that id, before and after the edit", async () => {
+    const before = editor();
+    await expect(before.bahar.edit({ id: "nope", set: { translation: "x" } })).rejects.toThrow(/No word with id "nope"/);
+    expect(editCalls(before.calls)).toHaveLength(0);
+    const gone = editor({ edit: { code: 1, stdout: JSON.stringify({ edited: 0, skipped: 1, results: [], missing: ["e1"] }), stderr: 'Skipped: no entry found with id "e1".' } });
+    await expect(gone.bahar.edit({ id: "e1", set: { translation: "x" } })).rejects.toThrow(/No word with id "e1"/);
+  });
+
+  it("passes on Bahar's refusal of a bad value, and asks to log in when signed out", async () => {
+    const invalid = editor({ edit: { code: 1, stdout: "", stderr: 'Edit at index 0: "type" is invalid.\n' } });
+    await expect(invalid.bahar.edit({ id: "e1", set: { type: "noun" } })).rejects.toThrow(/^Bahar couldn't edit the word: Edit at index 0: "type" is invalid\.$/);
+    const signedOut = editor({ edit: { code: 1, stdout: "", stderr: "Not logged in. Run `bahar login` first.\n" } });
+    await expect(signedOut.bahar.edit({ id: "e1", set: { translation: "x" } })).rejects.toThrow(/bahar login/);
+  });
+
+  it("doesn't claim an edit Bahar didn't confirm", async () => {
+    const { bahar } = editor({ edit: { code: 0, stdout: UPDATE_NOTICE, stderr: "" } });
+    await expect(bahar.edit({ id: "e1", set: { translation: "volume" } })).rejects.toThrow(/didn't confirm the edit/);
   });
 });
 

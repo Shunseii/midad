@@ -1,3 +1,5 @@
+import type { BaharFullEntry } from "./bahar-edit";
+
 /**
  * Searching the reader's Bahar dictionary without minding harakat or the alef's hamza. One list of
  * character folds drives both the query's normalizer (in JS) and the column's (a nested SQL
@@ -122,6 +124,39 @@ export const toEntry = (row: Record<string, unknown>): BaharEntry => ({
   tags: jsonList(row.tags),
   definition: text(row.definition),
 });
+
+/** A JSON column's value, or null when it's empty or not the expected shape. */
+const jsonValue = (value: unknown): unknown => {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+};
+
+const jsonArray = (value: unknown): unknown[] | null => {
+  const parsed = jsonValue(value);
+  return Array.isArray(parsed) ? parsed : null;
+};
+
+/** A whole dictionary_entries row, its JSON columns parsed, for show and edit. */
+export const toFullEntry = (row: Record<string, unknown>): BaharFullEntry => {
+  const root = jsonArray(row.root);
+  const tags = jsonArray(row.tags);
+  return {
+    id: String(row.id ?? ""),
+    word: String(row.word ?? ""),
+    translation: String(row.translation ?? ""),
+    definition: text(row.definition),
+    type: text(row.type),
+    root: root ? root.map(String) : null,
+    tags: tags ? tags.map(String) : null,
+    examples: jsonArray(row.examples),
+    antonyms: jsonArray(row.antonyms),
+    morphology: jsonValue(row.morphology),
+  };
+};
 
 export const formatEntries = (entries: BaharEntry[]): string =>
   entries.length === 0

@@ -1,14 +1,31 @@
 import { DatabaseSync } from "node:sqlite";
 import type { BaharDb } from "./bahar";
 
+export interface TestEntry {
+  id: string;
+  word: string;
+  translation: string;
+  type?: string;
+  definition?: string;
+  root?: string[];
+  tags?: string[];
+  examples?: unknown[];
+  antonyms?: unknown[];
+  morphology?: unknown;
+}
+
+const json = (value: unknown) => (value === undefined ? null : JSON.stringify(value));
+
 /** A Bahar-shaped dictionary in an in-memory SQLite, for tests. */
-export const dictionaryDb = (entries: { id: string; word: string; translation: string; type?: string; root?: string[]; tags?: string[] }[]): DatabaseSync => {
+export const dictionaryDb = (entries: TestEntry[]): DatabaseSync => {
   const db = new DatabaseSync(":memory:");
   db.exec(
-    "CREATE TABLE dictionary_entries (id TEXT PRIMARY KEY, word TEXT NOT NULL, translation TEXT NOT NULL, definition TEXT, type TEXT, root TEXT, tags TEXT, examples TEXT, created_at INTEGER)",
+    "CREATE TABLE dictionary_entries (id TEXT PRIMARY KEY, word TEXT NOT NULL, translation TEXT NOT NULL, definition TEXT, type TEXT, root TEXT, tags TEXT, antonyms TEXT, examples TEXT, morphology TEXT, created_at INTEGER)",
   );
-  const insert = db.prepare("INSERT INTO dictionary_entries (id, word, translation, type, root, tags) VALUES (?, ?, ?, ?, ?, ?)");
-  for (const e of entries) insert.run(e.id, e.word, e.translation, e.type ?? "ism", e.root ? JSON.stringify(e.root) : null, e.tags ? JSON.stringify(e.tags) : null);
+  const insert = db.prepare("INSERT INTO dictionary_entries (id, word, translation, definition, type, root, tags, antonyms, examples, morphology) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+  for (const e of entries) {
+    insert.run(e.id, e.word, e.translation, e.definition ?? null, e.type ?? "ism", json(e.root), json(e.tags), json(e.antonyms), json(e.examples), json(e.morphology));
+  }
   return db;
 };
 

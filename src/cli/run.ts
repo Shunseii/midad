@@ -11,6 +11,7 @@ import { createMemories } from "../main/memories";
 import { isMemoryType, MEMORY_TYPES, type Memory, type MemoryType } from "../shared/memories";
 import { isMark } from "../shared/harakat";
 import { type Bahar, BAHAR_WORD_TYPES, type BaharWord, isBaharWordType } from "./bahar";
+import { describeChanges, EDITABLE_FIELDS, formatFullEntry, LIST_FIELDS, parseFieldsJson } from "./bahar-edit";
 import { DEFAULT_LIMIT, formatEntries, MAX_LIMIT } from "./bahar-search";
 
 export const MEMORY_USAGE = `Memory (what Ask AI remembers about the reader across chats; labelled as written by the agent)
@@ -39,17 +40,44 @@ export const BAHAR_USAGE = `Bahar (the reader's own Arabic dictionary and flashc
   midad bahar search <query> [--limit <n>]      Words in their dictionary matching an Arabic word (harakat
                                                 and hamza ignored), its root letters, or an English meaning.
                                                 Best match first, ${DEFAULT_LIMIT} by default (at most ${MAX_LIMIT}).
+  midad bahar show <id>                         One word with every field, as Bahar stores it.
   midad bahar add --word <arabic> --translation <meaning> --type <${BAHAR_WORD_TYPES.join("|")}>
                   [--root <letters>] [--definition <text>] [--tags <a,b>]
                   [--example <sentence> [--example-translation <text>] [--from-page <page>] [--context <text>]]
                                                 Add one word, with its flashcards. Only after the reader
                                                 confirmed this exact entry.
+  midad bahar edit <id> [--set <json>] [--add <json>] [--remove <json>]
+                                                Change a saved word. Only after the reader confirmed this
+                                                exact change.
 
 Search before adding, to avoid a duplicate. add always tags the word "midad". An
 --example is the sentence the word was read in; its context is the book's title and
 the page's printed number (--from-page <page> is the page's position, as for midad
 page; the book is this chat's unless --book names another), or --context.
 --root takes the letters with or without spaces: "ف ع ل", "ف-ع-ل" or فعل.
+
+Editing. Each of --set, --add and --remove takes a JSON object keyed by field name.
+The fields: ${EDITABLE_FIELDS.join(", ")}.
+  --set     replaces fields with the values given; null clears an optional field
+            (definition, root, tags, examples, antonyms, morphology).
+  --add     appends items to the list fields (${LIST_FIELDS.join(", ")}). Items the word
+            already has are skipped; a lone item counts as a list of one.
+  --remove  takes items out of the list fields. Every item must be on the word exactly
+            as midad bahar show prints it, or nothing is saved.
+Midad reads the word first and sends Bahar the whole new value of each field it
+changes: Bahar replaces a list it's sent, so adding a tag means sending every tag.
+--remove runs before --add, so removing an item and adding its corrected version
+replaces it. A field can't be in --set and also in --add or --remove. The edit is
+one save, and it syncs to the reader's other devices. Values take Bahar's shapes:
+  root        ["ك","ت","ب"]
+  examples    [{"sentence":"…","translation":"…","context":"…"}] (only sentence is required)
+  antonyms    [{"word":"…"}]
+  morphology  {"ism":{"singular":"…","dual":"…","plurals":[{"word":"…","details":"…"}]}}
+              or {"verb":{…}}; read the word with show and change what's there.
+Examples:
+  midad bahar edit e1 --add '{"tags":["مختارات من أدب العرب"]}'
+  midad bahar edit e1 --set '{"translation":"to fall down, to collapse"}'
+  midad bahar edit e1 --remove '{"tags":["draft"]}' --add '{"examples":[{"sentence":"خَرَّ ساجدًا"}]}'
 `;
 
 export const USAGE = `Usage: midad <command> [options]
@@ -124,6 +152,9 @@ const OPTIONS = {
   "example-translation": { type: "string" },
   "from-page": { type: "string" },
   context: { type: "string" },
+  set: { type: "string" },
+  add: { type: "string" },
+  remove: { type: "string" },
   help: { type: "boolean", short: "h" },
 } as const;
 
@@ -501,6 +532,26 @@ export const runCli = async ({
         if (!query.trim()) throw new UsageError("Say what to search for: midad bahar search <word or meaning>.");
         const found = await bahar.search({ query, ...(opts.limit ? { limit: int(opts.limit, "--limit") } : {}) });
         print({ json: found, text: formatEntries(found) });
+        return 0;
+      }
+      case "bahar show": {
+        if (!bahar) throw new Error("Bahar isn't available here.");
+        if (rest.length !== 2) throw new UsageError("Say which word: midad bahar show <id>. midad bahar search gives each word's id.");
+        const entry = await bahar.show({ id: rest[1] ?? "" });
+        print({ json: entry, text: formatFullEntry(entry) });
+        return 0;
+      }
+      case "bahar edit": {
+        if (!bahar) throw new Error("Bahar isn't available here.");
+        if (rest.length !== 2) throw new UsageError("Say which word: midad bahar edit <id> --set|--add|--remove <json>. midad bahar search gives each word's id.");
+        const fields = (flag: "set" | "add" | "remove") => (opts[flag] === undefined ? undefined : parseFieldsJson({ flag: `--${flag}`, text: opts[flag] }));
+        const [set, add, remove] = [fields("set"), fields("add"), fields("remove")];
+        const result = await bahar.edit({ id: rest[1] ?? "", ...(set && { set }), ...(add && { add }), ...(remove && { remove }) });
+        const skipped = result.alreadyThere.map(({ field, items }) => `Already in ${field}, not added again: ${items.map((i) => JSON.stringify(i)).join(", ")}.`);
+        const text = result.changed
+          ? [`Edited ${result.before.word} in the reader's Bahar dictionary (id ${result.before.id}):`, ...describeChanges({ before: result.before, updates: result.updates }).map((l) => `  ${l}`), ...skipped]
+          : [`Nothing to change: ${result.before.word} (id ${result.before.id}) already has that. Nothing was saved.`, ...skipped];
+        print({ json: result, text: `${text.join("\n")}\n` });
         return 0;
       }
       case "bahar add": {

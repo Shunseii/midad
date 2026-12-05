@@ -358,6 +358,7 @@ describe("bahar", () => {
     const run: BaharRunner = async (input) => {
       calls.push(input);
       if (input.args[0] === "db-info") return { code: 0, stdout: JSON.stringify({ hostname: "h.turso.io", db_name: "h", access_token: TOKEN }), stderr: "" };
+      if (input.args[0] === "edit") return { code: 0, stdout: `Update available.\n${JSON.stringify({ edited: 1, skipped: 0, results: [], missing: [] })}`, stderr: "" };
       const [word] = JSON.parse(input.stdin ?? "[]") as { word: string }[];
       return { code: 0, stdout: `Update available.\n${JSON.stringify({ added: 1, results: [{ id: "new1", word: word?.word }] })}`, stderr: "" };
     };
@@ -419,7 +420,54 @@ describe("bahar", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("has no edit, delete or grade commands", async () => {
-    for (const sub of ["edit", "delete", "grade"]) expect((await runIn({ bahar: fakeBahar().bahar, argv: ["bahar", sub] })).code).toBe(2);
+  it("has no delete or grade commands", async () => {
+    for (const sub of ["delete", "grade"]) expect((await runIn({ bahar: fakeBahar().bahar, argv: ["bahar", sub] })).code).toBe(2);
+  });
+
+  it("shows a whole saved word, without the token", async () => {
+    const { code, stdout } = await runIn({ bahar: fakeBahar().bahar, argv: ["bahar", "show", "e1"] });
+    expect(code).toBe(0);
+    expect(stdout).toBe("اللَّفْظُ — utterance\nid e1\ntype: ism\nroot: ل-ف-ظ\ntags: midad\n");
+    expect(stdout).not.toContain(TOKEN);
+    const json = await runIn({ bahar: fakeBahar().bahar, argv: ["bahar", "show", "e1", "--json"] });
+    expect(JSON.parse(json.stdout)).toMatchObject({ id: "e1", tags: ["midad"], examples: null });
+  });
+
+  it("edits a word with --add, reporting each field before and after", async () => {
+    const { bahar, calls } = fakeBahar();
+    const { code, stdout } = await runIn({ bahar, argv: ["bahar", "edit", "e1", "--add", '{"tags":["مختارات من أدب العرب","midad"]}', "--set", '{"translation":"utterance, word"}'] });
+    expect(code).toBe(0);
+    expect(JSON.parse(calls.find((c) => c.args[0] === "edit")?.stdin ?? "")).toEqual([{ id: "e1", translation: "utterance, word", tags: ["midad", "مختارات من أدب العرب"] }]);
+    expect(stdout).toBe(
+      'Edited اللَّفْظُ in the reader\'s Bahar dictionary (id e1):\n  translation: utterance → utterance, word\n  tags: ["midad"] → ["midad","مختارات من أدب العرب"]\nAlready in tags, not added again: "midad".\n',
+    );
+  });
+
+  it("says when an edit changes nothing, and saves nothing", async () => {
+    const { bahar, calls } = fakeBahar();
+    const { code, stdout } = await runIn({ bahar, argv: ["bahar", "edit", "e1", "--add", '{"tags":["midad"]}'] });
+    expect(code).toBe(0);
+    expect(stdout).toMatch(/^Nothing to change: اللَّفْظُ \(id e1\) already has that. Nothing was saved./);
+    expect(calls.some((c) => c.args[0] === "edit")).toBe(false);
+  });
+
+  it("refuses a malformed edit without running bahar edit", async () => {
+    const { bahar, calls } = fakeBahar();
+    const noId = await runIn({ bahar, argv: ["bahar", "edit", "--add", '{"tags":["x"]}'] });
+    expect(noId.code).toBe(2);
+    expect(noId.stderr).toMatch(/Say which word: midad bahar edit <id>/);
+    const badJson = await runIn({ bahar, argv: ["bahar", "edit", "e1", "--set", "{translation:"] });
+    expect(badJson.code).toBe(1);
+    expect(badJson.stderr).toMatch(/--set takes a JSON object of fields/);
+    const nothing = await runIn({ bahar, argv: ["bahar", "edit", "e1"] });
+    expect(nothing.stderr).toMatch(/Say what to change with --set, --add or --remove/);
+    expect(calls.some((c) => c.args[0] === "edit")).toBe(false);
+  });
+
+  it("documents editing in midad bahar --help", async () => {
+    const { stdout } = await runIn({ argv: ["bahar", "--help"] });
+    expect(stdout).toContain("midad bahar edit <id> [--set <json>] [--add <json>] [--remove <json>]");
+    expect(stdout).toContain("midad bahar show <id>");
+    expect(stdout).toContain("Bahar replaces a list it's sent, so adding a tag means sending every tag.");
   });
 });
