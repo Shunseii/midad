@@ -83,7 +83,7 @@ const createAskSession = ({ bookId, api, model, historyChanged }: { bookId: stri
 
   const onEvent = (requestId: string, event: StreamEvent) => {
     if (event.kind === "delta") update(requestId, (t) => ({ answer: t.answer + event.text, activity: null }));
-    if (event.kind === "tool") update(requestId, (t) => ({ activity: "Reading the page…", answer: t.answer && !t.answer.endsWith("\n\n") ? `${t.answer}\n\n` : t.answer }));
+    if (event.kind === "tool") update(requestId, (t) => ({ activity: event.activity, answer: t.answer && !t.answer.endsWith("\n\n") ? `${t.answer}\n\n` : t.answer }));
   };
 
   const ask = async ({ question, position, quotes = [] }: { question: string; position: number; quotes?: Quote[] }) => {

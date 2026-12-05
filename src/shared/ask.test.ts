@@ -241,11 +241,27 @@ describe("streamEvent", () => {
     });
   });
 
-  it("reports a tool starting", () => {
+  it("reports a tool starting, by its tool alone since its input hasn't arrived", () => {
     expect(streamEvent(line({ type: "stream_event", event: { type: "content_block_start", content_block: { type: "tool_use", name: "Bash" } } }))).toEqual({
       kind: "tool",
-      name: "Bash",
+      activity: "Working…",
     });
+    expect(streamEvent(line({ type: "stream_event", event: { type: "content_block_start", content_block: { type: "tool_use", name: "mcp__corpus__corpus_edit" } } }))).toEqual({
+      kind: "tool",
+      activity: "Fixing the transcription…",
+    });
+  });
+
+  it("names the call from the finished message, which holds its command, using the last call", () => {
+    const message = (content: unknown[]) => line({ type: "assistant", message: { content } });
+    expect(streamEvent(message([{ type: "text", text: "Let me check." }, { type: "tool_use", name: "Bash", input: { command: "midad bahar search كتاب" } }]))).toEqual({
+      kind: "tool",
+      activity: "Searching your Bahar dictionary…",
+    });
+    expect(
+      streamEvent(message([{ type: "tool_use", name: "Bash", input: { command: "midad page x 1" } }, { type: "tool_use", name: "Bash", input: { command: "midad bahar show e1" } }])),
+    ).toEqual({ kind: "tool", activity: "Reading a word in Bahar…" });
+    expect(streamEvent(message([{ type: "text", text: "Here is the answer." }]))).toBeNull();
   });
 
   it("reads the final answer and session id, and errors", () => {

@@ -355,6 +355,19 @@ export const checks = [
     },
   ],
   [
+    "the status line says what Claude is running: Working while the command arrives, then the command's own label",
+    async (page) => {
+      await page.waitFor(`!document.querySelector('[aria-label="Stop"]')`, { timeout: 20_000, message: "an earlier answer never finished" });
+      await page.click(COMPOSER);
+      await page.type("Have I saved this? [tool: midad bahar search كتاب] [12 words]");
+      await page.press("Enter");
+      const status = `[...document.querySelectorAll("p.text-xs")].map((p) => p.textContent.trim()).find((t) => t.endsWith("…")) ?? null`;
+      await page.waitFor(`${status} === "Working…"`, { timeout: 3000, message: "no Working… status when the tool started" });
+      await page.waitFor(`${status} === "Searching your Bahar dictionary…"`, { timeout: 3000, message: "the status didn't name the Bahar search" });
+      await page.waitFor(`!document.querySelector('[aria-label="Stop"]')`, { timeout: 20_000, message: "the answer never finished" });
+    },
+  ],
+  [
     "a question's line breaks show in its bubble",
     async (page) => {
       await page.waitFor(`!document.querySelector('[aria-label="Stop"]')`, { timeout: 20_000, message: "an earlier answer never finished" });

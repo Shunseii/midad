@@ -101,7 +101,14 @@ const tick = () => {
   i += 6;
   setTimeout(tick, 100);
 };
-setTimeout(tick, 200);
+// "[tool: <command>]" in the question: first runs that midad command, as Claude Code reports a
+// tool call (its start, then the whole call), and takes a moment over it, so a check can read the status.
+const tool = /\\[tool: ([^\\]]+)\\]/.exec(prompt.split("</reading-context>").at(-1))?.[1];
+if (tool) {
+  out({ type: "stream_event", event: { type: "content_block_start", content_block: { type: "tool_use", name: "Bash" } } });
+  setTimeout(() => out({ type: "assistant", message: { content: [{ type: "tool_use", name: "Bash", input: { command: tool } }] } }), 1000);
+  setTimeout(tick, 2500);
+} else setTimeout(tick, 200);
 }
 `;
 

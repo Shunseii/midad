@@ -1,4 +1,5 @@
 import { lineText, type Part, type Span, wordsOf } from "./annotations";
+import { activityFor } from "./activity";
 import { locatePhrases, phraseWordCount } from "./find";
 import type { Gloss, Page } from "./page";
 import { foldArabic } from "./arabic";
@@ -231,7 +232,8 @@ export const memoryIndex = ({ memories }: { memories: Pick<Memory, "id" | "type"
 
 export type StreamEvent =
   | { kind: "delta"; text: string }
-  | { kind: "tool"; name: string }
+  /** Claude is using a tool; `activity` says what for, as precisely as is known yet. */
+  | { kind: "tool"; activity: string }
   | { kind: "done"; text: string; sessionId: string }
   | { kind: "error"; message: string };
 
@@ -244,6 +246,8 @@ interface RawEvent {
   /** Set instead of `result` when Claude stops before answering, e.g. "No conversation found with session ID: …". */
   errors?: string[];
   event?: { type?: string; delta?: { type?: string; text?: string }; content_block?: { type?: string; name?: string } };
+  /** A finished assistant message, which holds each tool call with its complete input. */
+  message?: { content?: { type?: string; name?: string; input?: unknown }[] };
 }
 
 /** One line of `claude --output-format stream-json`, reduced to what the panel shows. */
@@ -257,8 +261,14 @@ export const streamEvent = (line: string): StreamEvent | null => {
   if (raw.type === "stream_event") {
     const { event } = raw;
     if (event?.type === "content_block_delta" && event.delta?.type === "text_delta" && event.delta.text) return { kind: "delta", text: event.delta.text };
-    if (event?.type === "content_block_start" && event.content_block?.type === "tool_use") return { kind: "tool", name: event.content_block.name ?? "tool" };
+    // A call's input streams in after it starts, so only its tool is known here.
+    if (event?.type === "content_block_start" && event.content_block?.type === "tool_use") return { kind: "tool", activity: activityFor({ name: event.content_block.name ?? "", input: null }) };
     return null;
+  }
+  if (raw.type === "assistant") {
+    // Sent once the call is complete and just before it runs: its input says what it's for.
+    const call = raw.message?.content?.filter((block) => block.type === "tool_use").at(-1);
+    return call ? { kind: "tool", activity: activityFor({ name: call.name ?? "", input: call.input }) } : null;
   }
   if (raw.type === "result") {
     if (raw.is_error || raw.subtype !== "success") return { kind: "error", message: raw.result || raw.errors?.join(" ") || `Claude stopped (${raw.subtype ?? "unknown"}).` };
