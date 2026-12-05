@@ -63,7 +63,7 @@ export const checks = [
     },
   ],
   [
-    "a noted word waits before showing its peek, as long as Settings says, and passing over it shows nothing",
+    "a noted word waits before showing its peek, as long as Settings says, passing over it shows nothing, and leaving closes it at once",
     async (page) => {
       await chooseDelay(page, "Long");
       await openReader(page, { bookId: LONG_BOOK, position: 40 });
@@ -83,8 +83,13 @@ export const checks = [
       assert.equal(await peekShown(), false, "the peek showed before the long wait was up");
       await page.waitFor(`!!document.querySelector("${PEEK}")`, { timeout: 1500, message: "the peek never showed after the wait" });
 
+      await page.sleep(400);
+      // The wait is only for opening: leaving closes the peek promptly, even with the long wait set.
+      const leftAt = Date.now();
       await page.move(word.cx, word.cy - 200);
       await page.waitFor(`!document.querySelector("${PEEK}")`, { message: "the peek didn't close" });
+      const closedIn = Date.now() - leftAt;
+      assert.ok(closedIn < 400, `the peek took ${closedIn}ms to close after the pointer left`);
       await chooseDelay(page, "None");
       await openReader(page, { bookId: LONG_BOOK, position: 40 });
       await page.ev(`document.querySelector('${WORD}').scrollIntoView({ block: "start" })`);

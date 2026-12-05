@@ -760,13 +760,14 @@ export const ReaderRoute = () => {
     // Words the pointer crosses on its way out reschedule the close; they mustn't drop the "left the popover" reason.
     leftNote.current ||= left;
     clearTimeout(closeTimer.current);
-    // Leaving a word gives the pointer time to cross the glosses under it into the note.
+    // The peek sits right under the word, so leaving it needs only a moment's grace: enough to cross
+    // the gap to the next word of the same note, never as long as the wait to open one.
     closeTimer.current = setTimeout(
       () => {
         if (pointerInNote.current) return;
         if (leftNote.current || !focusInNoteEditor()) setNoteEditor(null);
       },
-      leftNote.current ? 120 : 400,
+      leftNote.current ? 120 : 150,
     );
   };
 
