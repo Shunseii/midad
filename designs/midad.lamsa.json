@@ -115864,17 +115864,6 @@
       },
       "type": "frame"
     },
-    "VjttxydD": {
-      "index": "a041",
-      "name": "Separator",
-      "parentId": "T0neTmfn",
-      "style": {
-        "background": "{color.line}",
-        "height": 1,
-        "margin": "{spacing.1} 0"
-      },
-      "type": "frame"
-    },
     "VjudeDUb": {
       "index": "a3",
       "name": "Rule",

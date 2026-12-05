@@ -136,6 +136,14 @@ export const spansOverlap = (a: Span, b: Span): boolean =>
 export const spanContains = ({ span, part, ref }: { span: Span; part: Part; ref: WordRef }): boolean =>
   span.part === part && compareRefs(span.start, ref) <= 0 && compareRefs(ref, span.end) <= 0;
 
+/** The highlight drawn on a word: the newest wins where two overlap. */
+export const highlightAt = ({ highlights, part, ref }: { highlights: Highlight[]; part: Part; ref: WordRef }): Highlight | null =>
+  highlights.reduce<Highlight | null>((found, h) => (spanContains({ span: h.span, part, ref }) && (!found || h.createdAt > found.createdAt) ? h : found), null);
+
+/** The first of `notes` whose words take in a word. */
+export const noteAt = ({ notes, part, ref }: { notes: Note[]; part: Part; ref: WordRef }): Note | null =>
+  notes.find((n) => spanContains({ span: n.span, part, ref })) ?? null;
+
 /**
  * The words note a new note on `span` should open instead: one whose words take in the whole span,
  * the exact match first. Null when none does, or when several do and none matches exactly.

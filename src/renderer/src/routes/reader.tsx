@@ -1,10 +1,10 @@
 import { DevicesIndicator } from "../components/devices";
-import { ArrowLeft, Bookmark, ChevronLeft, ChevronRight, FileImage, NotebookPen, PanelLeftClose, PanelLeftOpen, Search, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Bookmark, ChevronLeft, ChevronRight, Copy, FileImage, List, NotebookPen, PanelLeftClose, PanelLeftOpen, Search, Sparkles, TextQuote, Trash2, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
-import { existingNoteFor, type Highlight, type LetterRef, lineText, type Note, type NoteTarget, type Part, quoteSpan, type Span, spanContains, spansOverlap, wordsOf } from "../../../shared/annotations";
+import { existingNoteFor, type Highlight, type HighlightColor, type LetterRef, lineText, type Note, type NoteTarget, type Part, quoteSpan, type Span, spanContains, spansOverlap, wordsOf } from "../../../shared/annotations";
 import { isArabicLetter, lettersOf, markFromKey, mergeMarks } from "../../../shared/harakat";
 import type { BookDetail, Bookmark as SavedBookmark, ScrollAnchor, StoredPage } from "../../../shared/library";
 import { DisplayMenu, stepScale, WHEEL_STEP, ZOOM_SHOWN_MS, ZoomLevel } from "../components/display-menu";
@@ -34,8 +34,12 @@ import {
   selectSpan,
   spanFromSelection,
   toWordPoint,
+  wordElement,
   type WordTarget,
 } from "../components/page-view";
+import { HighlighterOff } from "../components/icons";
+import { PageContextMenu, type PageMenuGroup } from "../components/page-context-menu";
+import { hasPageMenu, pageMenuHit, type PageMenuTargets, pageMenuTargets } from "../lib/page-menu";
 import { autoScrollStep, granularityFor } from "../lib/pointer-selection";
 import { IconButton, Segmented, Skeleton, Toast, ToastAction, cx } from "../components/ui";
 import { rememberCopy } from "../lib/copied";
@@ -100,6 +104,13 @@ const ASK_EXTRA = 120;
 type Toolbar =
   | { mode: "selection"; span: Span; rect: DOMRect; text: string }
   | { mode: "highlight"; highlight: Highlight; rect: DOMRect };
+
+/** The page's right-click menu: the selection it was opened on, or the highlight and note under the pointer. */
+interface PageMenuState {
+  point: { x: number; y: number };
+  selection: { span: Span; rect: DOMRect; text: string } | null;
+  targets: PageMenuTargets | null;
+}
 
 interface NoteState {
   note: Note | null;
@@ -487,6 +498,10 @@ export const ReaderRoute = () => {
   const lastToolbar = useRef<Toolbar | null>(null);
   if (toolbar) lastToolbar.current = toolbar;
   const [noteEditor, setNoteEditor] = useState<NoteState | null>(null);
+  const [pageMenu, setPageMenu] = useState<PageMenuState | null>(null);
+  // Kept after closing so the menu can animate out with its items.
+  const lastPageMenu = useRef<PageMenuState | null>(null);
+  if (pageMenu) lastPageMenu.current = pageMenu;
   // Kept after closing so the popover can animate out with its content.
   const lastNote = useRef<NoteState | null>(null);
   if (noteEditor) lastNote.current = noteEditor;
@@ -622,6 +637,7 @@ export const ReaderRoute = () => {
   const dismiss = useCallback(() => {
     setToolbar(null);
     setNoteEditor(null);
+    setPageMenu(null);
     setTarget(null);
     setRemoval(null);
   }, []);
@@ -751,7 +767,7 @@ export const ReaderRoute = () => {
       return;
     }
     clearTimeout(closeTimer.current);
-    if (toolbar || focusInNoteEditor() || noteEditor?.note?.id === note.id) return;
+    if (toolbar || pageMenu || focusInNoteEditor() || noteEditor?.note?.id === note.id) return;
     if (noteEditor?.mode === "edit" && pointerInNote.current) return;
     // Right under the word, over any glosses there, so the pointer has no gap to cross into it.
     setNoteEditor({ note, span: note.span, rect: target.element.getBoundingClientRect(), mode: "peek" });
@@ -1204,12 +1220,159 @@ export const ReaderRoute = () => {
     window.getSelection()?.removeAllRanges();
   };
 
+  /** Opens the note on these words, or starts one: the same note a selection's Note button opens. */
+  const openNoteOn = ({ span, rect }: { span: Span; rect: DOMRect }) => {
+    const existing = existingNoteFor({ notes: annotations.data?.notes ?? [], span });
+    setNoteEditor({ note: existing, span: existing?.span ?? span, rect, mode: "edit" });
+  };
+
   const openNoteFromToolbar = () => {
     if (!toolbar) return;
-    const span = toolbar.mode === "selection" ? toolbar.span : toolbar.highlight.span;
-    const existing = existingNoteFor({ notes: annotations.data?.notes ?? [], span });
-    setNoteEditor({ note: existing, span: existing?.span ?? span, rect: toolbar.rect, mode: "edit" });
+    openNoteOn({ span: toolbar.mode === "selection" ? toolbar.span : toolbar.highlight.span, rect: toolbar.rect });
     finishToolbar();
+  };
+
+  const highlightSpan = ({ span, color }: { span: Span; color: HighlightColor }) => void edits().addHighlight({ span, color }).then(drawIn);
+
+  const copyPassage = ({ span, text }: { span: Span; text: string }) => {
+    void navigator.clipboard.writeText(text);
+    rememberCopy({ text, span, position });
+  };
+
+  const askAbout = ({ span, text }: { span: Span; text: string }) =>
+    openAsk({ id: crypto.randomUUID(), span, text: page.data ? quoteSpan({ page: page.data.page, span }) : text, position });
+
+  /** The words a span covers on this page, or what they were when a sync has since moved them. */
+  const passageOf = ({ span, quote }: { span: Span; quote: string }) => {
+    if (!page.data) return quote;
+    try {
+      return quoteSpan({ page: page.data.page, span });
+    } catch {
+      return quote;
+    }
+  };
+
+  /** Where a note's popover opens for a span: under its last word, or on its line for a line note. */
+  const anchorFor = ({ span, line }: { span: Span; line: boolean }) => {
+    const root = pageRoot.current;
+    const block = line ? root?.querySelector(`[data-line-block="${span.part}-${span.start.line}"]`) : null;
+    if (block) return block.getBoundingClientRect();
+    const word = root && wordElement({ root, part: span.part, ref: span.end });
+    if (word) return rectWithGlosses(word);
+    const point = lastPageMenu.current?.point ?? { x: 0, y: 0 };
+    return new DOMRect(point.x, point.y, 0, 0);
+  };
+
+  const editNote = (note: Note) => setNoteEditor({ note, span: note.span, rect: anchorFor({ span: note.span, line: note.kind === "line" }), mode: "edit" });
+
+  /** Where the last right-button press was, for the context menu it brings. */
+  const rightPress = useRef<{ x: number; y: number; at: number } | null>(null);
+
+  /**
+   * Listened for on the document: a right-click on a selection is aimed at the document, not at the
+   * words under the pointer, so what was clicked is read from the point.
+   */
+  const onPageContextMenu = (e: MouseEvent) => {
+    const root = pageRoot.current;
+    // On a selection the event's own point can be the selection's, not the pointer's.
+    const pressed = rightPress.current;
+    rightPress.current = null;
+    const point = pressed && e.timeStamp - pressed.at < 1000 ? { x: pressed.x, y: pressed.y } : { x: e.clientX, y: e.clientY };
+    const at = document.elementFromPoint(point.x, point.y);
+    if (!root || !at || !root.contains(at)) return;
+    if (e.target instanceof Element && e.target.closest("input, textarea, [contenteditable=true]")) return;
+    const selection = window.getSelection();
+    const picked = selection && !selection.isCollapsed && at.closest("[data-in-selection]") ? spanFromSelection(root) : null;
+    if (picked) {
+      e.preventDefault();
+      setToolbar(null);
+      setPageMenu({ point, selection: { ...picked, text: selection?.toString() ?? "" }, targets: null });
+      return;
+    }
+    const hit = pageMenuHit(at);
+    const targets = hit && annotations.data ? pageMenuTargets({ annotations: annotations.data, hit }) : null;
+    if (!targets || !hasPageMenu(targets)) return;
+    e.preventDefault();
+    window.getSelection()?.removeAllRanges();
+    setPageMenu({ point, selection: null, targets });
+  };
+
+  const latestContextMenu = useRef(onPageContextMenu);
+  latestContextMenu.current = onPageContextMenu;
+  useEffect(() => {
+    const press = (e: MouseEvent) => {
+      rightPress.current = e.button === 2 ? { x: e.clientX, y: e.clientY, at: e.timeStamp } : null;
+    };
+    const open = (e: MouseEvent) => latestContextMenu.current(e);
+    document.addEventListener("mousedown", press, true);
+    document.addEventListener("contextmenu", open);
+    return () => {
+      document.removeEventListener("mousedown", press, true);
+      document.removeEventListener("contextmenu", open);
+    };
+  }, []);
+
+  const pageMenuGroups = ({ selection, targets }: PageMenuState): PageMenuGroup[] => {
+    if (selection) {
+      // As from the selection toolbar, an action puts the selection away.
+      const then = (action: () => void) => () => {
+        action();
+        window.getSelection()?.removeAllRanges();
+      };
+      return [
+        {
+          onHighlight: (color) => then(() => highlightSpan({ span: selection.span, color }))(),
+          items: [
+            { label: "Note", icon: NotebookPen, onSelect: then(() => openNoteOn({ span: selection.span, rect: selection.rect })) },
+            { label: "Ask", icon: Sparkles, onSelect: then(() => askAbout(selection)) },
+            { label: "Copy", icon: Copy, onSelect: then(() => copyPassage(selection)) },
+          ],
+        },
+      ];
+    }
+    if (!targets) return [];
+    const groups: PageMenuGroup[] = [];
+    const { highlight, highlightNote, note, rowNotes } = targets;
+    if (highlight) {
+      const existing = highlightNote?.existing ?? null;
+      const noteItem = {
+        label: existing ? "Edit note" : "Add note",
+        icon: NotebookPen,
+        onSelect: () => (existing ? editNote(existing) : openNoteOn({ span: highlight.span, rect: anchorFor({ span: highlight.span, line: false }) })),
+      };
+      groups.push({
+        label: "Highlight",
+        mark: highlight.color,
+        items: [
+          { label: "Copy passage", icon: Copy, onSelect: () => copyPassage({ span: highlight.span, text: passageOf(highlight) }) },
+          ...(highlightNote ? [noteItem] : []),
+          { label: "Remove highlight", icon: HighlighterOff, danger: true, onSelect: () => removeHighlight(highlight.id) },
+        ],
+      });
+    }
+    if (note)
+      groups.push({
+        label: note.kind === "line" ? "Line note" : "Note",
+        items: [
+          { label: "Edit note", icon: NotebookPen, onSelect: () => editNote(note) },
+          { label: "Copy note text", icon: Copy, onSelect: () => void navigator.clipboard.writeText(note.body) },
+          { label: "Copy passage", icon: TextQuote, onSelect: () => copyPassage({ span: note.span, text: passageOf(note) }) },
+          { label: "Delete note", icon: Trash2, danger: true, onSelect: () => void noteWrites.remove(note.id) },
+        ],
+      });
+    const lastOfRow = rowNotes.at(-1);
+    if (lastOfRow)
+      groups.push({
+        label: `${rowNotes.length} notes`,
+        items: [
+          {
+            label: "Show notes",
+            icon: List,
+            onSelect: () => setNoteEditor({ note: null, span: lastOfRow.span, rect: anchorFor({ span: lastOfRow.span, line: false }), mode: "row", row: rowNotes }),
+          },
+        ],
+      });
+    return groups;
   };
 
   // Saved when the book loads or the page changes, not on every refetch: a refetch after another
@@ -1414,7 +1577,7 @@ export const ReaderRoute = () => {
   const focused = useFocusChrome({
     mode: focusMode.choice,
     held: menuOpen || chrome.pointerIn || chrome.keyboardIn || askShown || (!wide && (contentsOpen || panelOpen)),
-    textHeld: toolbar !== null || noteEditor !== null || selecting,
+    textHeld: toolbar !== null || noteEditor !== null || pageMenu !== null || selecting,
   });
   // A panel toggled while the bars are away waits for them to come back, so nothing moves on screen until then.
   const contentsShown = useSteadyWhileHidden({ value: contentsOpen, hidden: focused });
@@ -1464,6 +1627,7 @@ export const ReaderRoute = () => {
   /** Esc has something else to close first. A menu or popover may already have closed itself on this Esc, before the reader sees it. */
   const escapeTaken = (e: KeyboardEvent) =>
     menuOpen ||
+    pageMenu !== null ||
     toolbar !== null ||
     noteEditor !== null ||
     find.open ||
@@ -1749,7 +1913,7 @@ export const ReaderRoute = () => {
           className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden outline-hidden [scrollbar-gutter:stable_both-edges]"
           onMouseDown={onMouseDown}
           // A click on the selection clears it only after the mouseup handlers, so look once it has.
-          onMouseUp={() => !dragging.current && setTimeout(() => selectionEnd.current())}
+          onMouseUp={(e) => e.button === 0 && !dragging.current && setTimeout(() => selectionEnd.current())}
           onCopy={() => {
             const root = pageRoot.current;
             const picked = root && spanFromSelection(root);
@@ -1761,6 +1925,7 @@ export const ReaderRoute = () => {
             schedulePlaceSave();
             rememberPlace();
             if (toolbar) setToolbar(null);
+            if (pageMenu) setPageMenu(null);
           }}
         >
           {/* Even padding keeps the page centred; it leaves room for the last-read marker in the right margin. The bottom padding lets the last line scroll clear of the scrubber, which overlays the page and slides away in focus mode. */}
@@ -1872,7 +2037,7 @@ export const ReaderRoute = () => {
               mode={shown.mode}
               onDismiss={() => setToolbar(null)}
               onHighlight={(color) => {
-                if (shown.mode === "selection") void edits().addHighlight({ span: shown.span, color }).then(drawIn);
+                if (shown.mode === "selection") highlightSpan({ span: shown.span, color });
                 finishToolbar();
               }}
               onRemoveHighlight={() => {
@@ -1900,19 +2065,25 @@ export const ReaderRoute = () => {
                   : undefined
               }
               onCopy={() => {
-                if (shown.mode === "selection") {
-                  void navigator.clipboard.writeText(shown.text);
-                  rememberCopy({ text: shown.text, span: shown.span, position });
-                }
+                if (shown.mode === "selection") copyPassage(shown);
                 finishToolbar();
               }}
               onAsk={() => {
-                if (shown.mode === "selection") openAsk({ id: crypto.randomUUID(), span: shown.span, text: page.data ? quoteSpan({ page: page.data.page, span: shown.span }) : shown.text, position });
+                if (shown.mode === "selection") askAbout(shown);
                 finishToolbar();
               }}
             />
           );
         })()}
+      {lastPageMenu.current && (
+        <PageContextMenu
+          open={pageMenu !== null}
+          point={lastPageMenu.current.point}
+          groups={pageMenuGroups(lastPageMenu.current)}
+          onOpenChange={(open) => !open && setPageMenu(null)}
+          returnFocus={() => pageRoot.current}
+        />
+      )}
       {lastNote.current && (
         <NoteLayer
           rect={lastNote.current.rect}

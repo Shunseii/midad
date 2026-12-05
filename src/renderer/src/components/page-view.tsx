@@ -2,9 +2,11 @@ import { Bookmark, BookmarkPlus, FilePlus, FileText, MessageSquareText, Plus, Te
 import { type CSSProperties, createContext, Fragment, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type MouseEvent as ReactMouseEvent, type RefObject, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   type Highlight,
+  highlightAt,
   type HighlightColor,
   type LetterRef,
   type Note,
+  noteAt,
   type PageAnnotations,
   type Part,
   type Span,
@@ -219,16 +221,6 @@ interface LineProps {
   onWordClick: (target: WordTarget, highlight: Highlight | null) => void;
 }
 
-/** The newest highlight wins where two overlap. */
-const highlightAt = (highlights: Highlight[], part: Part, ref: WordRef) =>
-  highlights.reduce<Highlight | null>(
-    (found, h) => (spanContains({ span: h.span, part, ref }) && (!found || h.createdAt > found.createdAt) ? h : found),
-    null,
-  );
-
-const noteAt = (notes: Note[], part: Part, ref: WordRef) =>
-  notes.find((n) => spanContains({ span: n.span, part, ref })) ?? null;
-
 const tintedAt = ({ notes, tinted, part, ref }: { notes: Note[]; tinted: ReadonlySet<string>; part: Part; ref: WordRef }) =>
   notes.filter((n) => tinted.has(n.id) && spanContains({ span: n.span, part, ref }));
 
@@ -331,7 +323,7 @@ const Line = ({ part, line, text, glosses, annotations, sweep, display, tinted, 
       const before = wordAt(i - 1);
       const after = wordAt(i + 1);
       const shared =
-        before && after ? highlightAt(annotations.highlights, part, before) : null;
+        before && after ? highlightAt({ highlights: annotations.highlights, part, ref: before }) : null;
       const joins = shared && after && spanContains({ span: shared.span, part, ref: after });
       const at = joins && before ? sweepAt(shared, before) : undefined;
       const tintBefore = before ? tintOf(before) : [];
@@ -346,8 +338,8 @@ const Line = ({ part, line, text, glosses, annotations, sweep, display, tinted, 
       );
     }
     const ref = { line, word: token.word };
-    const highlight = highlightAt(annotations.highlights, part, ref);
-    const note = noteAt(annotations.notes, part, ref);
+    const highlight = highlightAt({ highlights: annotations.highlights, part, ref });
+    const note = noteAt({ notes: annotations.notes, part, ref });
     const tint = tintOf(ref).length > 0;
     const starting = startsHere(token.word);
     const ending = endsHere(token.word);
@@ -620,6 +612,7 @@ const NoteMark = ({
       <button
         type="button"
         data-margin
+        data-note-ids={notes.map((n) => n.id).join(" ")}
         data-active={active ? "" : undefined}
         aria-label={notes.length === 1 ? "Note" : `${notes.length} notes`}
         style={rowStyle(row)}
