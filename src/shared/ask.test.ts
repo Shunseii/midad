@@ -475,6 +475,13 @@ describe("memoryIndex", () => {
     );
   });
 
+  it("leaves out OCR corrections, which are about the text rather than the reader", () => {
+    const index = memoryIndex({ memories: [memory(1), { ...memory(2, "b1"), type: "ocr_correction" as const }] });
+    expect(index).toContain("m1 preference");
+    expect(index).not.toContain("m2");
+    expect(memoryIndex({ memories: [{ ...memory(3, "b1"), type: "ocr_correction" as const }] })).toBe("");
+  });
+
   it("lists every memory, however many there are", () => {
     const index = memoryIndex({ memories: Array.from({ length: 150 }, (_, i) => memory(i)) });
     expect(index).toContain("m0 preference");

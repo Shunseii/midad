@@ -166,6 +166,63 @@ describe("Ask AI memory", () => {
     });
   });
 
+  describe("OCR corrections", () => {
+    const pattern = (bookId: string | null = "b1") => ({
+      ...fact("final-ha", "Final ـه read as ـة at line ends", "OCR writes ـة where the scan has ـه.", "ocr_correction"),
+      bookId,
+    });
+
+    it("need a book, and record the page they were first corrected on", async () => {
+      await expect(memories.add(pattern(null))).rejects.toThrow("ocr_correction memory needs the book");
+      const m = await memories.add({ ...pattern(), fileId: "f1" });
+      expect(m.occurrences).toEqual([{ fileId: "f1", position: 1, seenAt: 1000 }]);
+    });
+
+    it("count each page once, oldest first, and name pages this device doesn't have", async () => {
+      const m = await memories.add({ ...pattern(), fileId: "f1" });
+      clock = 2000;
+      expect((await memories.seen({ id: m.id, fileId: "f9" })).added).toBe(true);
+      clock = 3000;
+      const again = await memories.seen({ id: m.id, fileId: "f1" });
+      expect(again.added).toBe(false);
+      expect(again.memory.occurrences).toEqual([
+        { fileId: "f1", position: 1, seenAt: 1000 },
+        { fileId: "f9", position: null, seenAt: 2000 },
+      ]);
+      expect((await memories.get({ id: m.id }))?.editedAt).toBeNull();
+    });
+
+    it("are the only memories that record pages", async () => {
+      const goal = await memories.add({ ...fact("goal", "A goal", "x", "book"), bookId: "b1" });
+      await expect(memories.seen({ id: goal.id, fileId: "f1" })).rejects.toThrow("Only an ocr_correction");
+      await expect(memories.add({ ...fact("terms", "Transliterate terms"), fileId: "f1" })).rejects.toThrow("Only an ocr_correction");
+      expect(goal.occurrences).toEqual([]);
+    });
+
+    it("are found by a search narrowed to their type", async () => {
+      await memories.add(pattern());
+      await memories.add({ ...fact("final-note", "Final answers short"), bookId: null });
+      expect((await memories.search({ query: "final", type: "ocr_correction" })).map((m) => m.name)).toEqual(["final-ha"]);
+      expect(await memories.search({ query: "final" })).toHaveLength(2);
+    });
+
+    it("can't move to another book once they record pages", async () => {
+      const m = await memories.add({ ...pattern(), fileId: "f1" });
+      await expect(memories.update({ id: m.id, bookId: "b2" })).rejects.toThrow("can't move to another book");
+      await expect(memories.update({ id: m.id, bookId: null })).rejects.toThrow("needs the book");
+    });
+
+    it("take their pages with them when deleted, and bring them back on undo", async () => {
+      const m = await memories.add({ ...pattern(), fileId: "f1" });
+      await memories.remove({ id: m.id });
+      const { user } = open();
+      user.mergeOthers();
+      expect(user.rows({ table: "memoryOccurrences" })).toEqual([]);
+      await memories.restore({ memory: m });
+      expect(await memories.get({ id: m.id })).toEqual(m);
+    });
+  });
+
   describe("search", () => {
     it("ranks the right memory first among hundreds", async () => {
       await distractors(400);

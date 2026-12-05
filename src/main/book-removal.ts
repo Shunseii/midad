@@ -32,6 +32,7 @@ const rowsOf = ({ user, bookId }: { user: UserStore; bookId: string }): Partial<
     conversations: [...conversations],
     turns: store.getRowIds("turns").filter((id) => conversations.has(String(store.getCell("turns", id, "conversationId")))),
     memories: withBook("memories"),
+    memoryOccurrences: withBook("memoryOccurrences"),
   };
 };
 

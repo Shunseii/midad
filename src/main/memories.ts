@@ -2,7 +2,17 @@ import { createHash, randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import type { Row } from "tinybase";
 import { foldArabic } from "../shared/arabic";
-import { isMemoryType, MEMORY_LIMITS, MEMORY_TYPES, type Memory, type MemoryAuthor, type MemoryInput, type MemoryType } from "../shared/memories";
+import {
+  BOOK_MEMORY_TYPES,
+  isMemoryType,
+  MEMORY_LIMITS,
+  MEMORY_TYPES,
+  type Memory,
+  type MemoryAuthor,
+  type MemoryInput,
+  type MemoryOccurrence,
+  type MemoryType,
+} from "../shared/memories";
 import { migrateLegacyTable, openUserStore } from "./user-store";
 
 /**
@@ -10,7 +20,9 @@ import { migrateLegacyTable, openUserStore } from "./user-store";
  * global or tied to a book. Search runs on a local FTS5 index derived from the store and never
  * synced: before each search it is brought in line with the store, whoever changed it (this
  * process, another one, another device). It holds each memory's words folded as Arabic search
- * folds them, so harakat and hamza seats don't matter. Requires the library's schema.
+ * folds them, so harakat and hamza seats don't matter. An ocr_correction memory's pages live in
+ * their own table, one row per page, so two devices recording a page at once both keep theirs.
+ * Requires the library's schema.
  */
 
 const SEARCH_SCHEMA = `
@@ -47,7 +59,7 @@ const checked = ({ name, description, type, body, bookId }: MemoryInput) => {
   if (!clean.description) throw new Error("Give the memory a one-line description, written so a later search finds it.");
   if (!clean.body) throw new Error("The memory is empty.");
   if (!isMemoryType(type)) throw new Error(`The type is one of ${MEMORY_TYPES.join(", ")}.`);
-  if (type === "book" && !clean.bookId) throw new Error("A book memory needs the book it's about (--book).");
+  if (BOOK_MEMORY_TYPES.includes(type) && !clean.bookId) throw new Error(`A ${type} memory needs the book it's about (--book).`);
   if (clean.description.length > MEMORY_LIMITS.description) throw new Error(`Keep the description to one line of at most ${MEMORY_LIMITS.description} characters.`);
   if (clean.body.length > MEMORY_LIMITS.body) throw new Error(`A memory holds one short fact, at most ${MEMORY_LIMITS.body} characters. Don't save page text.`);
   return clean;
@@ -119,6 +131,25 @@ export const createMemories = ({ db, now = Date.now }: { db: DatabaseSync; now?:
     return typeof elsewhere?.title === "string" ? elsewhere.title : null;
   };
 
+  const positionOf = db.prepare("SELECT position FROM pages WHERE book_id = ? AND file_id = ?");
+
+  const occurrenceRows = (memoryId: string) => user.rows({ table: "memoryOccurrences" }).filter(([, row]) => row.memoryId === memoryId);
+
+  const occurrencesOf = ({ memoryId, bookId }: { memoryId: string; bookId: string | null }): MemoryOccurrence[] =>
+    occurrenceRows(memoryId)
+      .map(([, row]) => {
+        const fileId = String(row.fileId);
+        const page = bookId ? (positionOf.get(bookId, fileId) as { position: number } | undefined) : undefined;
+        return { fileId, position: page?.position ?? null, seenAt: Number(row.seenAt) };
+      })
+      .sort((a, b) => a.seenAt - b.seenAt || (a.fileId < b.fileId ? -1 : 1));
+
+  const recordOccurrence = ({ memoryId, bookId, fileId, seenAt }: { memoryId: string; bookId: string; fileId: string; seenAt: number }) => {
+    let id = randomUUID().slice(0, 8);
+    while (user.store.hasRow("memoryOccurrences", id)) id = randomUUID().slice(0, 8);
+    user.rewriteRow({ table: "memoryOccurrences", id, row: { memoryId, bookId, fileId, seenAt } });
+  };
+
   const toMemory = ([id, row]: [string, Row]): Memory => {
     const bookId = typeof row.bookId === "string" ? row.bookId : null;
     return {
@@ -130,6 +161,7 @@ export const createMemories = ({ db, now = Date.now }: { db: DatabaseSync; now?:
       bookId,
       bookTitle: bookId ? bookTitle(bookId) : null,
       author: row.author as MemoryAuthor,
+      occurrences: occurrencesOf({ memoryId: id, bookId }),
       editedAt: typeof row.editedAt === "number" ? row.editedAt : null,
       createdAt: Number(row.createdAt),
       updatedAt: Number(row.updatedAt),
@@ -175,8 +207,8 @@ export const createMemories = ({ db, now = Date.now }: { db: DatabaseSync; now?:
         .sort(newestFirst);
     },
 
-    /** Memories matching the filter and any of the query's words, best match first. */
-    async search({ query, filter, limit = DEFAULT_SEARCH_LIMIT }: { query: string; filter?: MemoryFilter; limit?: number }): Promise<Memory[]> {
+    /** Memories matching the filter (and type, if given) and any of the query's words, best match first. */
+    async search({ query, filter, type, limit = DEFAULT_SEARCH_LIMIT }: { query: string; filter?: MemoryFilter; type?: MemoryType; limit?: number }): Promise<Memory[]> {
       const match = matchQuery(query);
       if (!match) return [];
       user.mergeOthers();
@@ -187,7 +219,7 @@ export const createMemories = ({ db, now = Date.now }: { db: DatabaseSync; now?:
           const row = user.row({ table: "memories", id });
           return row ? [toMemory([id, row])] : [];
         })
-        .filter((m) => inFilter({ bookId: m.bookId, filter }))
+        .filter((m) => inFilter({ bookId: m.bookId, filter }) && (!type || m.type === type))
         .slice(0, limit);
     },
 
@@ -197,17 +229,38 @@ export const createMemories = ({ db, now = Date.now }: { db: DatabaseSync; now?:
       return row ? toMemory([id, row]) : null;
     },
 
-    /** Saves a new memory. A name already used in the same scope is refused, so a fact is updated rather than saved twice. */
-    async add({ author, ...input }: MemoryInput & { author: MemoryAuthor }): Promise<Memory> {
+    /**
+     * Saves a new memory. A name already used in the same scope is refused, so a fact is updated rather than saved twice.
+     * An ocr_correction memory can record the page it was first corrected on.
+     */
+    async add({ author, fileId, ...input }: MemoryInput & { author: MemoryAuthor; fileId?: string }): Promise<Memory> {
       user.mergeOthers();
       const clean = checked(input);
+      if (fileId !== undefined && clean.type !== "ocr_correction") throw new Error("Only an ocr_correction memory records the pages it was seen on.");
       assertNameFree({ name: clean.name, bookId: clean.bookId });
       let id = randomUUID().slice(0, 8);
       while (user.store.hasRow("memories", id)) id = randomUUID().slice(0, 8);
       const at = now();
       const row = { ...clean, author, editedAt: null, createdAt: at, updatedAt: at };
-      user.rewriteRow({ table: "memories", id, row });
+      user.store.transaction(() => {
+        user.rewriteRow({ table: "memories", id, row });
+        if (fileId !== undefined && clean.bookId) recordOccurrence({ memoryId: id, bookId: clean.bookId, fileId, seenAt: at });
+      });
       return toMemory([id, row]);
+    },
+
+    /**
+     * Records that an ocr_correction memory's mistake was corrected on another page of its book.
+     * A page already recorded isn't counted twice. The memory itself is left as it was.
+     */
+    async seen({ id, fileId }: { id: string; fileId: string }): Promise<{ memory: Memory; added: boolean }> {
+      user.mergeOthers();
+      const current = user.row({ table: "memories", id });
+      if (!current) throw new Error(`There is no memory ${id}.`);
+      if (current.type !== "ocr_correction" || typeof current.bookId !== "string") throw new Error("Only an ocr_correction memory records the pages it was seen on.");
+      const added = !occurrenceRows(id).some(([, row]) => row.fileId === fileId);
+      if (added) recordOccurrence({ memoryId: id, bookId: current.bookId, fileId, seenAt: now() });
+      return { memory: toMemory([id, current]), added };
     },
 
     /** Changes some of a memory's fields, or moves it between global and a book; it then shows as edited. */
@@ -223,6 +276,7 @@ export const createMemories = ({ db, now = Date.now }: { db: DatabaseSync; now?:
         bookId: changes.bookId !== undefined ? changes.bookId : typeof current.bookId === "string" ? current.bookId : null,
       });
       assertNameFree({ name: clean.name, bookId: clean.bookId, except: id });
+      if (clean.bookId !== (current.bookId ?? null) && occurrenceRows(id).length > 0) throw new Error("This memory records pages of its book, so it can't move to another book.");
       const at = now();
       user.store.transaction(() => {
         for (const [cell, value] of Object.entries(clean)) if (current[cell] !== value) user.store.setCell("memories", id, cell, value);
@@ -231,18 +285,25 @@ export const createMemories = ({ db, now = Date.now }: { db: DatabaseSync; now?:
       return toMemory([id, user.store.getRow("memories", id)]);
     },
 
-    /** Puts a deleted memory back as it was, for undo. */
+    /** Puts a deleted memory back as it was, with the pages it recorded, for undo. */
     async restore({ memory }: { memory: Memory }): Promise<void> {
       if (user.row({ table: "memories", id: memory.id })) return;
-      const { id, name, description, type, body, bookId, author, editedAt, createdAt, updatedAt } = memory;
+      const { id, name, description, type, body, bookId, author, editedAt, createdAt, updatedAt, occurrences = [] } = memory;
       assertNameFree({ name, bookId });
-      user.rewriteRow({ table: "memories", id, row: { name, description, type, body, bookId, author, editedAt, createdAt, updatedAt } });
+      user.store.transaction(() => {
+        user.rewriteRow({ table: "memories", id, row: { name, description, type, body, bookId, author, editedAt, createdAt, updatedAt } });
+        if (bookId) for (const { fileId, seenAt } of occurrences) recordOccurrence({ memoryId: id, bookId, fileId, seenAt });
+      });
     },
 
+    /** Deletes a memory and the pages it recorded. */
     async remove({ id }: { id: string }): Promise<void> {
       user.mergeOthers();
       if (!user.row({ table: "memories", id })) throw new Error(`There is no memory ${id}.`);
-      user.store.delRow("memories", id);
+      user.store.transaction(() => {
+        user.store.delRow("memories", id);
+        for (const [occurrenceId] of occurrenceRows(id)) user.store.delRow("memoryOccurrences", occurrenceId);
+      });
     },
   };
 };

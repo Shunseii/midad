@@ -17,10 +17,11 @@ import { DEFAULT_LIMIT, formatEntries, MAX_LIMIT } from "./bahar-search";
 export const MEMORY_USAGE = `Memory (what Ask AI remembers about the reader across chats; labelled as written by the agent)
   midad memory list [--type <type>] [--global | --book <book> | --all]
                                                 Newest first: global memories and this book's, unless a flag narrows it
-  midad memory search <query> [--global | --book <book>] [--limit <n>]
+  midad memory search <query> [--type <type>] [--global | --book <book>] [--limit <n>]
                                                 Memories matching any of the words, best match first
-  midad memory get <id>                         One memory in full
-  midad memory add --type <type> --name <slug> --description <line> --body <text> [--book <book>]
+  midad memory get <id>                         One memory in full, with the pages an ocr_correction was seen on
+  midad memory add --type <type> --name <slug> --description <line> --body <text> [--book <book>] [--from-page <page>]
+  midad memory seen <id> <page>                 Record another page an ocr_correction's mistake was corrected on
   midad memory update <id> [--description <line>] [--body <text>] [--name <slug>] [--type <type>] [--book <book> | --global]
   midad memory delete <id>
 
@@ -30,10 +31,22 @@ book's text, its author's terms, or how to read it. "This book" is the book in t
 chat's <reading-context>; --book takes its id as other commands do.
 Memory types: reader (who they are: level, teacher, madhab), preference (how to
 answer: language, transliteration, length), feedback (a correction, with Why: and
-How to apply: lines), book (goals and context for one book; needs --book). One fact
+How to apply: lines), book (goals and context for one book; needs --book),
+ocr_correction (a mistake the OCR makes in one book; needs --book). One fact
 per memory; the description is one line, written so a later search finds it.
-Example:
+
+An ocr_correction memory is one pattern, not one fix: what the OCR wrote, what the
+scan says, and where it happens (a letter, a word, headings, footnote numbers). It
+records the pages it was corrected on (positions, as for midad page; --from-page on
+add records the first), so the patterns that keep coming up can later be turned into
+the book's OCR instructions. After correcting a page, search with --type
+ocr_correction --book <book>; if the pattern is there, run seen with its id and the
+page, otherwise add it. Only ocr_correction memories record pages, and the chat's
+memory list leaves them out: list or search with --type ocr_correction to see them.
+Examples:
   midad memory add --type preference --name transliterate-terms --description "Transliterate Arabic terms, in brackets after the Arabic" --body "Write الاسم (ism), not ism or الاسم alone."
+  midad memory add --type ocr_correction --book sharh-ajurrumiyya --from-page 41 --name final-ha-as-ta-marbuta --description "Final ـه read as ـة at line ends" --body "OCR writes ـة where the scan has ـه on words ending a line (e.g. عليه → علية). Check the scan."
+  midad memory seen 3f9a2c1d 57
 `;
 
 export const BAHAR_USAGE = `Bahar (the reader's own Arabic dictionary and flashcard app)
@@ -255,8 +268,20 @@ const arabicNumber = (n: number) => String(n).replace(/\d/g, (d) => ARABIC_DIGIT
 
 const writtenBy = (m: Memory) => `${m.author === "reader" ? "the reader" : "Ask AI"}${m.editedAt === null ? "" : ", edited"}`;
 
+const seenCount = (m: Memory) => (m.type === "ocr_correction" ? `  (seen on ${m.occurrences.length} page${m.occurrences.length === 1 ? "" : "s"})` : "");
+
 const memoryLine = (m: Memory) =>
-  `${m.id}  ${m.type}  ${m.name}  ${m.description}  [${m.bookId ? `book: ${m.bookTitle ?? m.bookId}` : "global"}]${m.author === "reader" || m.editedAt !== null ? ` (${writtenBy(m)})` : ""}`;
+  `${m.id}  ${m.type}  ${m.name}  ${m.description}  [${m.bookId ? `book: ${m.bookTitle ?? m.bookId}` : "global"}]${seenCount(m)}${m.author === "reader" || m.editedAt !== null ? ` (${writtenBy(m)})` : ""}`;
+
+const dateOf = (at: number) => new Date(at).toISOString().slice(0, 10);
+
+const occurrenceLines = (m: Memory) =>
+  m.type === "ocr_correction"
+    ? [
+        `seen on ${m.occurrences.length} page${m.occurrences.length === 1 ? "" : "s"}:${m.occurrences.length ? "" : " none recorded"}`,
+        ...m.occurrences.map((o) => `  ${o.position === null ? `file ${o.fileId} (not on this device)` : `page ${o.position}`}  ${dateOf(o.seenAt)}`),
+      ]
+    : [];
 
 const formatMemories = ({ found, empty }: { found: Memory[]; empty: string }) => (found.length === 0 ? `${empty}\n` : `${found.map(memoryLine).join("\n")}\n`);
 
@@ -266,8 +291,9 @@ const formatMemory = (m: Memory) =>
     `name: ${m.name}`,
     `type: ${m.type}`,
     `scope: ${m.bookId ? `book ${m.bookId} (${m.bookTitle ?? "?"})` : "global"}`,
-    `written by: ${writtenBy(m)}, updated ${new Date(m.updatedAt).toISOString().slice(0, 10)}`,
+    `written by: ${writtenBy(m)}, updated ${dateOf(m.updatedAt)}`,
     `description: ${m.description}`,
+    ...occurrenceLines(m),
     "",
     m.body,
     "",
@@ -512,7 +538,11 @@ export const runCli = async ({
         const query = rest.slice(1).join(" ");
         if (!query.trim()) throw new UsageError("Say what to search for: midad memory search <words>.");
         const filter = await memoryFilter();
-        const found = await memories.search({ query, ...(filter ? { filter } : {}), ...(opts.limit ? { limit: int(opts.limit, "--limit") } : {}) });
+        const found = await memories.search({
+          query,
+          ...(filter ? { filter } : {}),
+          ...(opts.type ? { type: memoryType(opts.type) } : {}),
+          ...(opts.limit ? { limit: int(opts.limit, "--limit") } : {}) });
         print({ json: found, text: formatMemories({ found, empty: "No memories match." }) });
         return 0;
       }
@@ -529,6 +559,8 @@ export const runCli = async ({
             `${missing.length ? `Missing ${missing.map((f) => `--${f}`).join(", ")}. ` : "Pass every value with its flag. "}Use: midad memory add --type <${MEMORY_TYPES.join("|")}> --name <slug> --description <one line> --body <text>`,
           );
         }
+        if (opts["from-page"] && !opts.book) throw new UsageError("--from-page needs the memory's book: pass --book <book>.");
+        const firstPage = opts["from-page"] ? await findPage({ book: opts.book, position: opts["from-page"] }) : null;
         const m = await memories.add({
           type: memoryType(opts.type),
           name: opts.name ?? "",
@@ -536,8 +568,20 @@ export const runCli = async ({
           body: opts.body ?? "",
           bookId: opts.book ? await bookNamed(opts.book) : null,
           author: "agent",
+          ...(firstPage ? { fileId: firstPage.fileId } : {}),
         });
         done(`Saved memory ${m.id} (${m.name}, ${m.bookId ? `for ${m.bookTitle ?? m.bookId}` : "global"}).`, m);
+        return 0;
+      }
+      case "memory seen": {
+        const memory = await memories.get({ id: b ?? "" });
+        if (!memory) throw new Error(`There is no memory ${b ?? ""}. Run \`midad memory list --type ocr_correction\` to see them.`);
+        if (!memory.bookId) throw new Error("Only an ocr_correction memory records the pages it was seen on.");
+        if (!c) throw new UsageError("Say which page: midad memory seen <id> <page>.");
+        const stored = await findPage({ book: memory.bookId, position: c });
+        const { memory: m, added } = await memories.seen({ id: memory.id, fileId: stored.fileId });
+        const count = `${m.occurrences.length} page${m.occurrences.length === 1 ? "" : "s"}`;
+        done(added ? `Recorded page ${stored.position} on ${m.name}: seen on ${count}.` : `Page ${stored.position} was already recorded on ${m.name} (seen on ${count}).`, m);
         return 0;
       }
       case "memory update": {

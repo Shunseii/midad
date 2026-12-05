@@ -386,7 +386,7 @@ const Devices = () => {
   );
 };
 
-const MEMORY_TYPE_LABELS: Record<MemoryType, string> = { reader: "Reader", preference: "Preference", feedback: "Feedback", book: "Book" };
+const MEMORY_TYPE_LABELS: Record<MemoryType, string> = { reader: "Reader", preference: "Preference", feedback: "Feedback", book: "Book", ocr_correction: "OCR correction" };
 
 const DAY = new Intl.DateTimeFormat("en", { day: "numeric", month: "short" });
 

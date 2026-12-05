@@ -30,6 +30,7 @@ const MIDAD_COMMANDS: Record<string, string> = {
   "memory add": "Remembering this for later…",
   "memory update": "Updating a memory…",
   "memory delete": "Forgetting a memory…",
+  "memory seen": "Noting an OCR mistake…",
   "bahar search": "Searching your Bahar dictionary…",
   "bahar show": "Reading a word in Bahar…",
   "bahar add": "Adding a word to Bahar…",

@@ -63,6 +63,7 @@ const REQUIRED: Record<string, readonly string[]> = {
   conversations: ["bookId", "title", "createdAt", "updatedAt"],
   turns: ["conversationId", "question", "quotes", "position", "selection", "answer", "status", "error", "createdAt", "seq"],
   memories: ["name", "description", "type", "body", "bookId", "author", "editedAt", "createdAt", "updatedAt"],
+  memoryOccurrences: ["memoryId", "bookId", "fileId", "seenAt"],
 };
 
 export type UserTable = keyof typeof REQUIRED;

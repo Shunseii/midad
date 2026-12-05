@@ -185,13 +185,32 @@ describe("memory", () => {
 
   it("documents the memory commands in the help", async () => {
     const { stdout } = await run("--help");
-    for (const command of ["memory list", "memory search", "memory get", "memory add", "memory update", "memory delete"]) expect(stdout).toContain(command);
+    for (const command of ["memory list", "memory search", "memory get", "memory add", "memory seen", "memory update", "memory delete"]) expect(stdout).toContain(command);
+  });
+
+  it("keeps OCR corrections as patterns that record the pages they were corrected on", async () => {
+    const ocr = (...extra: string[]) =>
+      runIn({
+        currentBook: "b1",
+        argv: ["memory", "add", "--type", "ocr_correction", "--name", "final-ha", "--description", "Final ـه read as ـة", "--body", "Check the scan.", ...extra],
+      });
+    expect((await ocr("--from-page", "1")).stderr).toContain("--from-page needs the memory's book");
+    const id = (JSON.parse((await ocr("--book", "b1", "--from-page", "1", "--json")).stdout) as { id: string }).id;
+    expect((await run("memory", "seen", id, "2")).stdout).toBe("Recorded page 2 on final-ha: seen on 2 pages.\n");
+    expect((await run("memory", "seen", id, "2")).stdout).toBe("Page 2 was already recorded on final-ha (seen on 2 pages).\n");
+    expect((await run("memory", "seen", id)).code).toBe(2);
+    expect((await run("memory", "seen", id, "9")).code).toBe(1);
+    const { stdout } = await run("memory", "get", id);
+    expect(stdout).toMatch(/seen on 2 pages:\n  page 1  \d{4}-\d{2}-\d{2}\n  page 2 /);
+    expect((await run("memory", "list", "--type", "ocr_correction")).stdout).toContain("(seen on 2 pages)");
+    await add();
+    expect((await run("memory", "search", "final", "transliterate", "--type", "ocr_correction")).stdout).not.toContain("transliterate");
   });
 
   it("prints just the memory help, with an example, for midad memory --help", async () => {
     const { code, stdout } = await run("memory", "add", "--help");
     expect(code).toBe(0);
-    expect(stdout).toContain("Example:\n  midad memory add --type preference");
+    expect(stdout).toContain("Examples:\n  midad memory add --type preference");
     expect(stdout).not.toContain("midad highlight add");
   });
 
@@ -284,7 +303,7 @@ describe("memory", () => {
     const { code, stderr } = await run("memory", "add", "--type", "reader", "--description", "Second-year student", "The reader is a second-year student.");
     expect(code).toBe(1);
     expect(stderr).toContain("Missing --name, --body.");
-    expect(stderr).toContain("Use: midad memory add --type <reader|preference|feedback|book> --name <slug>");
+    expect(stderr).toContain("Use: midad memory add --type <reader|preference|feedback|book|ocr_correction> --name <slug>");
   });
 });
 
