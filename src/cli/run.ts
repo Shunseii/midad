@@ -121,6 +121,9 @@ Reading
   midad lines <book> <page> --line <n[-m]>      Print some matn lines, words numbered (add --hashiya for footnotes)
   midad lines <book> <page> --line <n> --words <a[-b]>   Print just those words, to check a citation
   midad annotations <book> <page>               List highlights, notes and harakat with their ids
+  midad changed <book> [--since <when>]         Pages whose text was replaced (a sync, an edit) under annotations
+                                                made before it, newest change first. --since: a date, today or 7d
+                                                (the default)
 
 Writing (labelled as written by the agent)
   midad highlight add <book> <page> <span> [--color yellow|green|pink|blue]
@@ -193,6 +196,7 @@ const OPTIONS = {
   add: { type: "string" },
   remove: { type: "string" },
   "added-since": { type: "string" },
+  since: { type: "string" },
   help: { type: "boolean", short: "h" },
 } as const;
 
@@ -249,8 +253,8 @@ const memoryType = (value: string | undefined): MemoryType => {
 /** Root letters from what was typed: "ف ي د", "ف-ي-د" and "فيد" are all three letters. */
 const splitTags = (input: string) => input.split(/[,،]/).map((t) => t.trim()).filter(Boolean);
 
-/** --added-since as Unix seconds: a date (2026-12-05, from the start of that day here), "today", or a number of days back ("7d"). */
-export const addedSince = (input: string, now = new Date()): number => {
+/** A --added-since or --since as Unix seconds: a date (2026-12-05, from the start of that day here), "today", or a number of days back ("7d"). */
+export const sinceSeconds = ({ input, flag, now = new Date() }: { input: string; flag: string; now?: Date }): number => {
   const text = input.trim().toLowerCase();
   const startOfDay = (d: Date) => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000);
   if (text === "today") return startOfDay(now);
@@ -258,7 +262,7 @@ export const addedSince = (input: string, now = new Date()): number => {
   if (days) return startOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - Number(days[1])));
   const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
   if (date) return startOfDay(new Date(Number(date[1]), Number(date[2]) - 1, Number(date[3])));
-  throw new UsageError(`--added-since takes a date (2026-12-05), "today", or days back ("7d"), not "${input}".`);
+  throw new UsageError(`${flag} takes a date (2026-12-05), "today", or days back ("7d"), not "${input}".`);
 };
 
 export const parseRoot = (input: string): string[] => [...input].filter((ch) => /\p{L}/u.test(ch) && !isMark(ch));
@@ -342,6 +346,25 @@ const formatAnnotations = (a: PageAnnotations) => {
     ...a.harakat.map((h) => `harakat ${h.part === "hashiya" ? "ḥ" : ""}${h.line}:${h.word} letter ${h.letter}${by(h.author)}\t${h.base}${h.marks}`),
   ];
   return out.length === 0 ? "No annotations on this page.\n" : `${out.join("\n")}\n`;
+};
+
+interface ChangedPage {
+  position: number;
+  textChangedAt: number;
+  /** Highlights, word and line notes, and harakat made before the text changed. */
+  annotations: number;
+  /** Of those, the ones marked (text changed). */
+  stale: number;
+}
+
+const formatChanged = (pages: ChangedPage[]) => {
+  if (pages.length === 0) return "No page's text changed under its annotations in that time.\n";
+  const when = (ms: number) => {
+    const d = new Date(ms);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  return `${pages.map((p) => `page ${p.position}\ttext changed ${when(p.textChangedAt)}\t${p.annotations} annotation${p.annotations === 1 ? "" : "s"}, ${p.stale} marked (text changed)`).join("\n")}\n`;
 };
 
 export const runCli = async ({
@@ -462,6 +485,23 @@ export const runCli = async ({
         const stored = await findPage({ book: a, position: b });
         const found = await annotations.listForPage({ bookId: stored.bookId, position: stored.position });
         print({ json: found, text: formatAnnotations(found) });
+        return 0;
+      }
+      case "changed": {
+        if (!a) throw new UsageError("Name a book.");
+        const bookId = await bookNamed(a);
+        const since = sinceSeconds({ input: opts.since ?? "7d", flag: "--since" }) * 1000;
+        const rewritten = db
+          .prepare("SELECT position, updated_at FROM pages WHERE book_id = ? AND updated_at >= ? ORDER BY updated_at DESC, position")
+          .all(bookId, since) as { position: number; updated_at: number }[];
+        const changed: ChangedPage[] = [];
+        for (const { position, updated_at: textChangedAt } of rewritten) {
+          const found = await annotations.listForPage({ bookId, position });
+          // A page note isn't on any words, so a new text can't move it off them.
+          const before = [...found.highlights, ...found.notes, ...found.harakat].filter((x) => x.createdAt < textChangedAt);
+          if (before.length > 0) changed.push({ position, textChangedAt, annotations: before.length, stale: before.filter((x) => x.stale).length });
+        }
+        print({ json: changed, text: formatChanged(changed) });
         return 0;
       }
       case "highlight add": {
@@ -629,7 +669,7 @@ export const runCli = async ({
       case "bahar search": {
         if (!bahar) throw new Error("Bahar isn't available here.");
         const query = rest.slice(1).join(" ");
-        const since = opts["added-since"] === undefined ? undefined : addedSince(opts["added-since"]);
+        const since = opts["added-since"] === undefined ? undefined : sinceSeconds({ input: opts["added-since"], flag: "--added-since" });
         const filters = {
           ...(opts.tags && { tags: splitTags(opts.tags) }),
           ...(opts.type && { type: opts.type }),

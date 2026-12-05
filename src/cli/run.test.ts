@@ -6,7 +6,7 @@ import type { CorpusSource } from "../main/corpus";
 import { createLibrary } from "../main/library";
 import { type BaharRunner, createBahar } from "./bahar";
 import { dictionaryDb, sqliteBaharDb } from "./bahar-test-db";
-import { addedSince, runCli } from "./run";
+import { runCli, sinceSeconds } from "./run";
 
 // Page 1: matn line 1 is a heading, line 2 has five words (word 4 carries an
 // interlinear gloss), line 3 has three; one footnote with four words.
@@ -474,10 +474,10 @@ describe("bahar", () => {
   it("reads --added-since as a date, today or days back, and refuses anything else", () => {
     const now = new Date(2026, 11, 5, 15, 30);
     const start = new Date(2026, 11, 5).getTime() / 1000;
-    expect(addedSince("today", now)).toBe(start);
-    expect(addedSince("2026-12-05", now)).toBe(start);
-    expect(addedSince("7d", now)).toBe(new Date(2026, 10, 28).getTime() / 1000);
-    expect(() => addedSince("last week", now)).toThrow(/--added-since takes a date/);
+    expect(sinceSeconds({ input: "today", flag: "--added-since", now })).toBe(start);
+    expect(sinceSeconds({ input: "2026-12-05", flag: "--added-since", now })).toBe(start);
+    expect(sinceSeconds({ input: "7d", flag: "--added-since", now })).toBe(new Date(2026, 10, 28).getTime() / 1000);
+    expect(() => sinceSeconds({ input: "last week", flag: "--added-since", now })).toThrow(/--added-since takes a date/);
   });
 
   it("has no delete or grade commands", async () => {
@@ -529,5 +529,39 @@ describe("bahar", () => {
     expect(stdout).toContain("midad bahar edit <id> [--set <json>] [--add <json>] [--remove <json>]");
     expect(stdout).toContain("midad bahar show <id>");
     expect(stdout).toContain("Bahar replaces a list it's sent, so adding a tag means sending every tag.");
+  });
+});
+
+describe("changed", () => {
+  const syncWith = async ({ text, at }: { text: string; at: number }) => {
+    const changedCorpus: CorpusSource = { ...corpus, exportBook: async () => [page("f1", 1, text), page("f2", 2, "h\n\n---\nصفحة ثانية")] };
+    await createLibrary({ db, corpus: changedCorpus, now: () => at }).syncBook({ bookId: "b1", mode: "overwrite", fileIds: ["f1"] });
+  };
+  const fixedTypo = PAGE_1.replace("ثلاثة", "ثلثة");
+
+  it("lists pages whose text was replaced under earlier annotations, counting the ones marked (text changed)", async () => {
+    await run("highlight", "add", "b1", "1", "--line", "3", "--words", "1");
+    await run("highlight", "add", "b1", "1", "--line", "3", "--words", "3");
+    await run("highlight", "add", "b1", "2", "--line", "1", "--words", "1");
+    await syncWith({ text: fixedTypo, at: Date.now() + 60_000 });
+    const { code, stdout } = await run("changed", "b1");
+    expect(code).toBe(0);
+    expect(stdout).toMatch(/^page 1\ttext changed \d{4}-\d{2}-\d{2} \d{2}:\d{2}\t2 annotations, 1 marked \(text changed\)$/m);
+    expect(stdout).not.toMatch(/^page 2/m);
+  });
+
+  it("leaves out pages whose annotations were all made after the text changed", async () => {
+    await syncWith({ text: fixedTypo, at: Date.now() - 60_000 });
+    await run("highlight", "add", "b1", "1", "--line", "3", "--words", "1");
+    expect((await run("changed", "b1")).stdout).toBe("No page's text changed under its annotations in that time.\n");
+  });
+
+  it("only looks as far back as --since", async () => {
+    await run("highlight", "add", "b1", "1", "--line", "3", "--words", "1");
+    await syncWith({ text: fixedTypo, at: Date.now() + 60_000 });
+    const tomorrow = new Date(Date.now() + 86_400_000);
+    const day = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+    expect((await run("changed", "b1", "--since", day)).stdout).toMatch(/^No page's text changed/);
+    expect((await run("changed", "b1", "--since", "nope")).stderr).toMatch(/--since takes a date/);
   });
 });

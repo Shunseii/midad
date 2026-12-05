@@ -558,5 +558,11 @@ describe("Bahar in the system prompt", () => {
     expect(SYSTEM_PROMPT).toMatch(/Before any corpus_edit, run midad annotations for the page and keep its list/);
     expect(SYSTEM_PROMPT).toMatch(/midad highlight move, midad note move or midad harakat move, which keep the reader as their author; never remove and re-add/);
   });
+
+  it("recovers annotations' words after a change it didn't make from the text before it in corpus_history", () => {
+    expect(SYSTEM_PROMPT).toMatch(/an OCR review or re-run, then a sync that replaces the reader's copy/);
+    expect(SYSTEM_PROMPT).toMatch(/run corpus_history for the page, read the text from before the change with corpus_text and that rev/);
+    expect(SYSTEM_PROMPT).toMatch(/check their annotations after a sync, find the pages with midad changed <book>/);
+  });
 });
 
