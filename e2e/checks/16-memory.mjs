@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { LONG_BOOK } from "../lib/fixture.mjs";
+import { openReader } from "../lib/reader.mjs";
 
 export const name = "Settings memory";
 
@@ -20,13 +21,59 @@ const groups = (page) =>
   })()`);
 
 const openMemory = async (page) => {
-  await page.go("#/settings", `!!document.querySelector("#memory")`);
-  await page.ev(`document.querySelector("#memory").scrollIntoView({ block: "start" })`);
+  await page.go("#/settings/memory", `location.hash.includes("/settings/memory")`);
   await page.waitFor(`document.querySelectorAll(${JSON.stringify(ROW)}).length > 0`, { message: "no memories listed" });
   await page.sleep(300);
 };
 
+const MEMORIES_LINK = `js:[...document.querySelectorAll("button")].find((b) => b.innerText.includes("What Ask AI remembers"))`;
+const CRUMB = `js:[...document.querySelectorAll("header button")].find((b) => b.innerText.trim() === "Settings")`;
+const BACK_TO_BOOK = `js:[...document.querySelectorAll("button")].find((b) => b.innerText.startsWith("Back to"))`;
+
+const openMemoriesLink = async (page) => {
+  await page.waitFor(`!!${MEMORIES_LINK.slice(3)}`, { message: "no Memories row in Settings" });
+  await page.ev(`${MEMORIES_LINK.slice(3)}.scrollIntoView({ block: "center" })`);
+  await page.waitStill(MEMORIES_LINK);
+  await page.click(MEMORIES_LINK);
+};
+
 export const checks = [
+  [
+    "Settings links to Memories with a count, and the Settings crumb comes back",
+    async (page) => {
+      await page.go("#/settings", "!!document.querySelector('h1')");
+      await page.waitFor(`!!${MEMORIES_LINK.slice(3)} && ${MEMORIES_LINK.slice(3)}.innerText.includes("2 memories")`, { message: "no Memories row with its count in Settings" });
+      assert.ok(!(await page.ev(`!!document.querySelector(${JSON.stringify(ROW)})`)), "memories are still listed on the Settings screen itself");
+      await openMemoriesLink(page);
+      await page.waitFor(`location.hash.includes("/settings/memory") && document.querySelectorAll(${JSON.stringify(ROW)}).length === 2`, { message: "the row didn't open Memories" });
+      await page.waitStill(CRUMB);
+      await page.click(CRUMB);
+      await page.waitFor(`location.hash === "#/settings" && !!${MEMORIES_LINK.slice(3)}`, { message: "the crumb didn't go back to Settings" });
+    },
+  ],
+  [
+    "opened from a book, the way back to it stays on Memories and after the crumb",
+    async (page) => {
+      await openReader(page, { bookId: LONG_BOOK, position: 12 });
+      await page.click('[aria-label="Display"]');
+      const allSettings = `js:[...document.querySelectorAll("[data-slot=popover-content] button, [data-slot=popover-content] a")].find((b) => /settings/i.test(b.textContent))`;
+      await page.waitStill(allSettings);
+      await page.click(allSettings);
+      await page.waitFor(`location.hash.includes("settings") && !!${BACK_TO_BOOK.slice(3)}`, { message: "Settings from a book has no way back" });
+      await openMemoriesLink(page);
+      await page.waitFor(`location.hash.includes("/settings/memory") && !!${CRUMB.slice(3)} && !document.querySelector("[data-settings-nav]") && !!${BACK_TO_BOOK.slice(3)}`, { message: "Memories lost the way back to the book" });
+      await page.waitStill(CRUMB);
+      await page.click(CRUMB);
+      await page.waitFor(`location.hash === "#/settings" && !!${BACK_TO_BOOK.slice(3)}`, { message: "the crumb back to Settings lost the way back to the book" });
+      await openMemoriesLink(page);
+      await page.waitFor(`location.hash.includes("/settings/memory")`);
+      await page.waitStill(CRUMB);
+      await page.waitStill(BACK_TO_BOOK);
+      await page.click(BACK_TO_BOOK);
+      await page.waitFor(`location.hash.includes("/read/")`, { message: "Back to the book didn't return to it from Memories" });
+      await page.waitFor(`!!document.querySelector("[data-page-area] [data-w]")`);
+    },
+  ],
   [
     "groups memories under All books, then each book by its title, labelled by who wrote them",
     async (page) => {

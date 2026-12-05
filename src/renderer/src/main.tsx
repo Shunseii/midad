@@ -16,7 +16,7 @@ import { dropFocusFromClickedControls } from "./lib/pointer-focus";
 import { passPressesThroughTransitions } from "./lib/view-transition";
 import { LibraryRoute } from "./routes/library";
 import { ReaderRoute, type ReaderState } from "./routes/reader";
-import { SettingsRoute } from "./routes/settings";
+import { MemoriesRoute, SettingsRoute } from "./routes/settings";
 import "./styles.css";
 
 
@@ -36,6 +36,7 @@ const router = createHashRouter([
     children: [
       { index: true, element: <LibraryRoute /> },
       { path: "settings", element: <SettingsRoute /> },
+      { path: "settings/memory", element: <MemoriesRoute /> },
     ],
   },
   { path: "read/:bookId", element: <ReaderRoute /> },

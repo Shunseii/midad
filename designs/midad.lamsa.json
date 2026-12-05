@@ -1,6 +1,6 @@
 {
   "$schema": "https://lamsa.dev/schema/v1.json",
-  "css": "@keyframes blink {\n  50% {\n    opacity: 0;\n  }\n}\n\n@keyframes reveal {\n  0%, 60% {\n    background: var(--color-accent-soft);\n    box-shadow: 0 0 0 0.75rem var(--color-accent-soft);\n  }\n\n  to {\n    background: transparent;\n    box-shadow: 0 0 0 0.75rem transparent;\n  }\n}\n\n@keyframes marker-sweep {\n  to {\n    background-size: 100% 100%;\n  }\n}\n\n@keyframes marker-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes page-out {\n  to {\n    opacity: 0;\n  }\n}\n\n@keyframes page-in-forward {\n  from {\n    opacity: 0;\n    translate: -1.5rem 0;\n  }\n}\n\n@keyframes page-in-back {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes page-in-from-right {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes page-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes cover-content-in {\n  0%, 30% {\n    opacity: 0;\n  }\n}\n\n::view-transition-group(root) {\n  animation-duration: 180ms;\n  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);\n}\n\n::view-transition-group(reader-page) {\n  animation-duration: 200ms;\n  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);\n}\n\n::view-transition-old(reader-page) {\n  animation-name: page-out;\n  animation-duration: 90ms;\n  animation-fill-mode: both;\n}\n\n:active-view-transition-type(forward)::view-transition-new(reader-page) {\n  animation-name: page-in-forward;\n  animation-delay: 40ms;\n  animation-fill-mode: both;\n}\n\n:active-view-transition-type(back)::view-transition-new(reader-page) {\n  animation-name: page-in-back;\n  animation-delay: 40ms;\n  animation-fill-mode: both;\n}\n\n::view-transition-group(page-counter) {\n  animation-duration: 0s;\n}\n\n::view-transition-old(page-counter) {\n  display: none;\n}\n\n::view-transition-new(page-counter) {\n  animation: none;\n}\n\n::view-transition-group(book-cover) {\n  animation-duration: 420ms;\n  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);\n}\n\n::view-transition-new(book-cover) {\n  animation-name: cover-content-in;\n  animation-duration: 420ms;\n}\n\n::view-transition-group(book-cover.closing) {\n  animation-duration: 360ms;\n}\n/* Opening: the old cover fades quickly so it never looks stretched as it grows. */\n\n::view-transition-old(book-cover) {\n  animation-name: page-out;\n  animation-duration: 160ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-old(book-cover.closing) {\n  animation-name: page-out;\n  animation-duration: 160ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-new(book-cover.closing) {\n  animation-duration: 360ms;\n}\n\n::view-transition-old(page-scrubber.closing) {\n  animation-name: page-out;\n  animation-duration: 120ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-old(page-counter.closing) {\n  display: block;\n  animation-name: page-out;\n  animation-duration: 120ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  :active-view-transition-type(forward)::view-transition-new(reader-page) {\n    animation-name: page-fade-in;\n  }\n\n  :active-view-transition-type(back)::view-transition-new(reader-page) {\n    animation-name: page-fade-in;\n  }\n\n  ::view-transition-group(book-cover) {\n    animation-duration: 0s;\n  }\n\n  ::view-transition-group(book-cover.closing) {\n    animation-duration: 0s;\n  }\n}\n\n@property --fade-top {\n  syntax: \"<length>\";\n  inherits: false;\n  initial-value: 0px;\n}\n\n@property --fade-bottom {\n  syntax: \"<length>\";\n  inherits: false;\n  initial-value: 0px;\n}\n\n@keyframes gloss-fade {\n  from {\n    --fade-top: 0px;\n    --fade-bottom: 1.5rem;\n  }\n\n  to {\n    --fade-top: 1.5rem;\n    --fade-bottom: 0px;\n  }\n}\n\n@keyframes footnote-reveal {\n  0%, 60% {\n    background-color: var(--color-accent-soft);\n  }\n\n  100% {\n    background-color: transparent;\n  }\n}\n\n@keyframes screen-in-forward {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes screen-in-back {\n  from {\n    opacity: 0;\n    translate: -1.5rem 0;\n  }\n}\n\n@keyframes screen-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes bookmark-pop {\n  0% {\n    scale: 1;\n  }\n\n  40% {\n    scale: 1.2;\n  }\n\n  100% {\n    scale: 1;\n  }\n}\n\n@keyframes fade-in {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n@keyframes copied-flash {\n  from {\n    opacity: 0;\n    translate: -50% 3px;\n  }\n}\n\n@keyframes copied-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes answer-stream {\n  from {\n    clip-path: inset(0 0 100% 0);\n  }\n\n  to {\n    clip-path: inset(0);\n  }\n}\n\n@keyframes page-note-settle {\n  from {\n    scale: 0.98;\n    background-color: color-mix(in oklab, var(--color-accent) 22%, transparent);\n  }\n}\n\n@keyframes page-note-wash {\n  from {\n    background-color: color-mix(in oklab, var(--color-accent) 22%, transparent);\n  }\n}\n\n@keyframes pin-set {\n  from {\n    rotate: -45deg;\n    scale: 0.6;\n  }\n}\n\n::view-transition-group(*.book-card) {\n  animation-duration: 280ms;\n  animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);\n}\n\n@keyframes pill-in {\n  from {\n    opacity: 0;\n    scale: 0.9;\n  }\n}\n\n@keyframes pill-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes status-pulse {\n  0%, 100% {\n    opacity: 1;\n    scale: 1;\n  }\n\n  50% {\n    opacity: 0.45;\n    scale: 0.7;\n  }\n}\n\n@keyframes status-shimmer {\n  from {\n    background-position: 100% 0;\n  }\n\n  to {\n    background-position: 0% 0;\n  }\n}",
+  "css": "@keyframes blink {\n  50% {\n    opacity: 0;\n  }\n}\n\n@keyframes reveal {\n  0%, 60% {\n    background: var(--color-accent-soft);\n    box-shadow: 0 0 0 0.75rem var(--color-accent-soft);\n  }\n\n  to {\n    background: transparent;\n    box-shadow: 0 0 0 0.75rem transparent;\n  }\n}\n\n@keyframes marker-sweep {\n  to {\n    background-size: 100% 100%;\n  }\n}\n\n@keyframes marker-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes page-out {\n  to {\n    opacity: 0;\n  }\n}\n\n@keyframes page-in-forward {\n  from {\n    opacity: 0;\n    translate: -1.5rem 0;\n  }\n}\n\n@keyframes page-in-back {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes page-in-from-right {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes page-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes cover-content-in {\n  0%, 30% {\n    opacity: 0;\n  }\n}\n\n::view-transition-group(root) {\n  animation-duration: 180ms;\n  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);\n}\n\n::view-transition-group(reader-page) {\n  animation-duration: 200ms;\n  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);\n}\n\n::view-transition-old(reader-page) {\n  animation-name: page-out;\n  animation-duration: 90ms;\n  animation-fill-mode: both;\n}\n\n:active-view-transition-type(forward)::view-transition-new(reader-page) {\n  animation-name: page-in-forward;\n  animation-delay: 40ms;\n  animation-fill-mode: both;\n}\n\n:active-view-transition-type(back)::view-transition-new(reader-page) {\n  animation-name: page-in-back;\n  animation-delay: 40ms;\n  animation-fill-mode: both;\n}\n\n::view-transition-group(page-counter) {\n  animation-duration: 0s;\n}\n\n::view-transition-old(page-counter) {\n  display: none;\n}\n\n::view-transition-new(page-counter) {\n  animation: none;\n}\n\n::view-transition-group(book-cover) {\n  animation-duration: 420ms;\n  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);\n}\n\n::view-transition-new(book-cover) {\n  animation-name: cover-content-in;\n  animation-duration: 420ms;\n}\n\n::view-transition-group(book-cover.closing) {\n  animation-duration: 360ms;\n}\n/* Opening: the old cover fades quickly so it never looks stretched as it grows. */\n\n::view-transition-old(book-cover) {\n  animation-name: page-out;\n  animation-duration: 160ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-old(book-cover.closing) {\n  animation-name: page-out;\n  animation-duration: 160ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-new(book-cover.closing) {\n  animation-duration: 360ms;\n}\n\n::view-transition-old(page-scrubber.closing) {\n  animation-name: page-out;\n  animation-duration: 120ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n::view-transition-old(page-counter.closing) {\n  display: block;\n  animation-name: page-out;\n  animation-duration: 120ms;\n  animation-timing-function: ease-out;\n  animation-fill-mode: both;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  :active-view-transition-type(forward)::view-transition-new(reader-page) {\n    animation-name: page-fade-in;\n  }\n\n  :active-view-transition-type(back)::view-transition-new(reader-page) {\n    animation-name: page-fade-in;\n  }\n\n  ::view-transition-group(book-cover) {\n    animation-duration: 0s;\n  }\n\n  ::view-transition-group(book-cover.closing) {\n    animation-duration: 0s;\n  }\n}\n\n@property --fade-top {\n  syntax: \"<length>\";\n  inherits: false;\n  initial-value: 0px;\n}\n\n@property --fade-bottom {\n  syntax: \"<length>\";\n  inherits: false;\n  initial-value: 0px;\n}\n\n@keyframes gloss-fade {\n  from {\n    --fade-top: 0px;\n    --fade-bottom: 1.5rem;\n  }\n\n  to {\n    --fade-top: 1.5rem;\n    --fade-bottom: 0px;\n  }\n}\n\n@keyframes footnote-reveal {\n  0%, 60% {\n    background-color: var(--color-accent-soft);\n  }\n\n  100% {\n    background-color: transparent;\n  }\n}\n\n@keyframes screen-in-forward {\n  from {\n    opacity: 0;\n    translate: 1.5rem 0;\n  }\n}\n\n@keyframes screen-in-back {\n  from {\n    opacity: 0;\n    translate: -1.5rem 0;\n  }\n}\n\n@keyframes screen-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes bookmark-pop {\n  0% {\n    scale: 1;\n  }\n\n  40% {\n    scale: 1.2;\n  }\n\n  100% {\n    scale: 1;\n  }\n}\n\n@keyframes fade-in {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n@keyframes copied-flash {\n  from {\n    opacity: 0;\n    translate: -50% 3px;\n  }\n}\n\n@keyframes copied-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes answer-stream {\n  from {\n    clip-path: inset(0 0 100% 0);\n  }\n\n  to {\n    clip-path: inset(0);\n  }\n}\n\n@keyframes page-note-settle {\n  from {\n    scale: 0.98;\n    background-color: color-mix(in oklab, var(--color-accent) 22%, transparent);\n  }\n}\n\n@keyframes page-note-wash {\n  from {\n    background-color: color-mix(in oklab, var(--color-accent) 22%, transparent);\n  }\n}\n\n@keyframes pin-set {\n  from {\n    rotate: -45deg;\n    scale: 0.6;\n  }\n}\n\n::view-transition-group(*.book-card) {\n  animation-duration: 280ms;\n  animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);\n}\n\n@keyframes pill-in {\n  from {\n    opacity: 0;\n    scale: 0.9;\n  }\n}\n\n@keyframes pill-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@keyframes status-pulse {\n  0%, 100% {\n    opacity: 1;\n    scale: 1;\n  }\n\n  50% {\n    opacity: 0.45;\n    scale: 0.7;\n  }\n}\n\n@keyframes status-shimmer {\n  from {\n    background-position: 100% 0;\n  }\n\n  to {\n    background-position: 0% 0;\n  }\n}\n/* Settings ↔ Memories: the screen below the back bar slides a short way, forward to the left, back to the right; the bar stays put. */\n\n::view-transition-group(settings-screen) {\n  animation-duration: 220ms;\n  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);\n  overflow: clip;\n}\n\n::view-transition-old(settings-screen) {\n  animation: settings-out-left 100ms ease-out both;\n}\n\n::view-transition-new(settings-screen) {\n  animation: settings-in-right 220ms cubic-bezier(0.23, 1, 0.32, 1) 40ms both;\n}\n\n:active-view-transition-type(back)::view-transition-old(settings-screen) {\n  animation-name: settings-out-right;\n}\n\n:active-view-transition-type(back)::view-transition-new(settings-screen) {\n  animation-name: settings-in-left;\n}\n\n@keyframes settings-out-left {\n  to {\n    opacity: 0;\n    translate: -12px 0;\n  }\n}\n\n@keyframes settings-out-right {\n  to {\n    opacity: 0;\n    translate: 12px 0;\n  }\n}\n\n@keyframes settings-in-right {\n  from {\n    opacity: 0;\n    translate: 24px 0;\n  }\n}\n\n@keyframes settings-in-left {\n  from {\n    opacity: 0;\n    translate: -24px 0;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  ::view-transition-old(settings-screen), ::view-transition-new(settings-screen) {\n    animation: page-out 120ms ease-out both;\n  }\n\n  ::view-transition-new(settings-screen) {\n    animation-name: none;\n  }\n}",
   "nodes": {
     "00B6kK3O": {
       "index": "a1",
@@ -399,6 +399,23 @@
       },
       "type": "text"
     },
+    "04x0pZeM": {
+      "componentId": "RV1DOgzp",
+      "index": "a1",
+      "name": "IconButton",
+      "overrides": {
+        "YmvmyXk9": {
+          "icon": "trash-2"
+        }
+      },
+      "parentId": "Sta2dqwr",
+      "props": {
+        "label": "Delete memory",
+        "state": "default",
+        "variant": "ghost"
+      },
+      "type": "instance"
+    },
     "05OiGrxG": {
       "css": "/* Switching between Highlights/Notes and Ask AI (header buttons NotebookPen, Sparkles): the panel slides in from the picked button's side (Ask AI from the right), the old one fades out toward the side it leaves. Reduced motion: fade only. */\ntransition:\n  opacity 220ms var(--ease-out) 40ms,\n  translate 220ms var(--ease-out) 40ms,\n  display 100ms allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  translate: 24px 0;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  translate: -12px 0;\n  transition-duration: 100ms;\n  transition-delay: 0ms;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  translate: none;\n\n  @starting-style {\n    translate: none;\n  }\n}",
       "index": "a002",
@@ -658,6 +675,23 @@
         "padding": "12px 20px"
       },
       "type": "frame"
+    },
+    "0AGnFJkD": {
+      "componentId": "RV1DOgzp",
+      "index": "a0",
+      "name": "IconButton",
+      "overrides": {
+        "YmvmyXk9": {
+          "icon": "pencil"
+        }
+      },
+      "parentId": "Up38wWag",
+      "props": {
+        "label": "Edit memory",
+        "state": "default",
+        "variant": "ghost"
+      },
+      "type": "instance"
     },
     "0AKQykPT": {
       "index": "a0",
@@ -3330,6 +3364,17 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "0qgzapoQ": {
+      "componentId": "uJd03iQq",
+      "index": "a0",
+      "name": "Badge",
+      "parentId": "NfuksD6t",
+      "props": {
+        "label": "OCR correction",
+        "withDot": "no"
+      },
+      "type": "instance"
     },
     "0rEVkMuB": {
       "index": "a2",
@@ -7037,6 +7082,19 @@
       },
       "type": "frame"
     },
+    "1vZy1EVK": {
+      "content": "·",
+      "index": "a3",
+      "name": "Dot",
+      "parentId": "XrxvJktm",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "1vkfbjnj": {
       "content": "ص ٩",
       "index": "a0",
@@ -9414,6 +9472,17 @@
       },
       "type": "frame"
     },
+    "2VjZmiRi": {
+      "index": "Zz",
+      "name": "Header",
+      "parentId": "4jjvL1dH",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 4
+      },
+      "type": "frame"
+    },
     "2VlBl9sE": {
       "index": "a0",
       "name": "Text",
@@ -10585,6 +10654,19 @@
       },
       "type": "frame"
     },
+    "2p1A2PRB": {
+      "content": "Ask AI",
+      "index": "a0",
+      "name": "Part",
+      "parentId": "XrxvJktm",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "2pMr1pt3": {
       "content": "بالخفضِ، والتنوينِ، ودخولِ الألفِ واللامِ",
       "index": "a001",
@@ -10866,6 +10948,20 @@
         "width": 20
       },
       "type": "icon"
+    },
+    "2tLjrmJM": {
+      "index": "a0V",
+      "name": "Filter",
+      "parentId": "nisrxdj3",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface-2}",
+        "border-radius": 8,
+        "display": "flex",
+        "gap": 2,
+        "padding": 3
+      },
+      "type": "frame"
     },
     "2tcPXgag": {
       "content": "12 of 96",
@@ -12388,6 +12484,22 @@
       },
       "type": "text"
     },
+    "3GOAnYsz": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n  color: var(--color-ink);\n}\n\n&:focus-visible {\n  outline: 2px solid var(--color-accent);\n  outline-offset: 2px;\n}",
+      "index": "a0",
+      "name": "Back to book",
+      "parentId": "8yJnbxCY",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.lg}",
+        "color": "{color.ink-2}",
+        "display": "flex",
+        "gap": 8,
+        "margin-left": -8,
+        "padding": "6px 8px"
+      },
+      "type": "frame"
+    },
     "3GYi9yW8": {
       "content": "6",
       "index": "a000",
@@ -12779,6 +12891,19 @@
         "position": "absolute",
         "text-indent": 0,
         "top": 0
+      },
+      "type": "text"
+    },
+    "3M6RGwGV": {
+      "content": "Settings",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "bz6ontg4",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px"
       },
       "type": "text"
     },
@@ -14583,6 +14708,17 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "3sqxcc6K": {
+      "componentId": "46QiZLNZ",
+      "index": "a0",
+      "name": "Segment",
+      "parentId": "YzioM4UO",
+      "props": {
+        "label": "About you",
+        "state": "selected"
+      },
+      "type": "instance"
     },
     "3t0ocD8p": {
       "content": "قطر الندى وبل الصدى",
@@ -16427,19 +16563,6 @@
       },
       "type": "frame"
     },
-    "4OBrS7Zy": {
-      "content": "What Ask AI remembers about you between chats: who you are, how you like answers, corrections you gave it, and your goals for a book.",
-      "index": "a1",
-      "name": "Description",
-      "parentId": "WG7c70s5",
-      "style": {
-        "color": "{color.ink-3}",
-        "font-family": "{font.body}",
-        "font-size": 13,
-        "line-height": "20px"
-      },
-      "type": "text"
-    },
     "4OOXdriu": {
       "icon": "message-square-text",
       "index": "a0",
@@ -18219,6 +18342,19 @@
       },
       "type": "text"
     },
+    "4oTRRoRS": {
+      "content": "Settings",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "6vEInR5p",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "4ovM8VRn": {
       "index": "b06",
       "name": "Note dot",
@@ -18714,6 +18850,19 @@
         "font-weight": 400,
         "line-height": "28px",
         "text-align": "right"
+      },
+      "type": "text"
+    },
+    "4woxAidw": {
+      "content": "Settings",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "oATqO1HH",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px"
       },
       "type": "text"
     },
@@ -20403,6 +20552,23 @@
         "line-height": "52px"
       },
       "type": "text"
+    },
+    "5ROM1zAM": {
+      "index": "Zz",
+      "name": "Back bar",
+      "parentId": "hnR63Sox",
+      "style": {
+        "background": "{color.bg}",
+        "border-bottom": "1px solid {color.line}",
+        "display": "flex",
+        "flex-shrink": 0,
+        "justify-content": "center",
+        "padding": "10px 48px",
+        "position": "sticky",
+        "top": 0,
+        "z-index": 1
+      },
+      "type": "frame"
     },
     "5RicV9k4": {
       "index": "a001",
@@ -22873,6 +23039,17 @@
       },
       "type": "instance"
     },
+    "66sEVKyN": {
+      "index": "a0",
+      "name": "Head",
+      "parentId": "yKgrYvdf",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 8
+      },
+      "type": "frame"
+    },
     "676nso0O": {
       "index": "a4V",
       "name": "Row · Open notes",
@@ -23311,6 +23488,19 @@
       "x": 0,
       "y": 12000
     },
+    "6DKxX9Gn": {
+      "content": "What Ask AI remembers between chats: who you are, how you like answers, corrections you gave it, your goals for a book, and the OCR mistakes it has corrected.",
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "qUyxV4at",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "6DtYWAyl": {
       "index": "a001",
       "name": "Spacer",
@@ -23573,6 +23763,18 @@
         "white-space": "pre"
       },
       "type": "frame"
+    },
+    "6I0NfCZr": {
+      "icon": "chevron-left",
+      "index": "a0",
+      "name": "Icon chevron-left",
+      "parentId": "tzKrtBqG",
+      "set": "lucide",
+      "style": {
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
     },
     "6I4VTk7k": {
       "content": "5",
@@ -25704,6 +25906,24 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "6vEInR5p": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "2VjZmiRi",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "color": "{color.ink-3}",
+        "cursor": "pointer",
+        "display": "flex",
+        "gap": 4,
+        "margin-left": -6,
+        "padding": "2px 6px",
+        "width": "fit-content"
+      },
+      "type": "frame"
     },
     "6vS3yavb": {
       "componentId": "RV1DOgzp",
@@ -28348,6 +28568,21 @@
       },
       "type": "instance"
     },
+    "7bIrKM7b": {
+      "content": "3 OCR corrections",
+      "index": "a2",
+      "name": "Count",
+      "parentId": "Rx44OFed",
+      "style": {
+        "color": "{color.ink-3}",
+        "flex": 1,
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px",
+        "text-align": "right"
+      },
+      "type": "text"
+    },
     "7bRCV16k": {
       "componentId": "uJd03iQq",
       "index": "a000",
@@ -28390,6 +28625,17 @@
         "width": 7
       },
       "type": "frame"
+    },
+    "7bgqoHlP": {
+      "content": "Back to",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "Cxw6RpcP",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14
+      },
+      "type": "text"
     },
     "7bl5EN4r": {
       "index": "a0",
@@ -30331,6 +30577,21 @@
       },
       "type": "frame"
     },
+    "87mtS2fA": {
+      "index": "a1",
+      "name": "Nav item",
+      "parentId": "ZstxL4ML",
+      "style": {
+        "align-items": "center",
+        "background": "{color.accent-soft}",
+        "border-radius": "{radius.lg}",
+        "color": "{color.accent}",
+        "display": "flex",
+        "gap": 10,
+        "padding": "8px 10px"
+      },
+      "type": "frame"
+    },
     "87pXIf9W": {
       "content": "الإمام النووي",
       "index": "a001",
@@ -30469,19 +30730,6 @@
       "parentId": "wnuuVZtI",
       "style": {
         "display": "inline"
-      },
-      "type": "text"
-    },
-    "8Alun7Ot": {
-      "content": "Memory",
-      "index": "a0",
-      "name": "Title",
-      "parentId": "jYETD2sc",
-      "style": {
-        "font-family": "{font.body}",
-        "font-size": 17,
-        "font-weight": 600,
-        "line-height": "24px"
       },
       "type": "text"
     },
@@ -32179,6 +32427,19 @@
       },
       "type": "text"
     },
+    "8c0ZVCip": {
+      "content": "Who you are, how you like answers, your corrections, and notes on each book",
+      "index": "a1",
+      "name": "Hint",
+      "parentId": "CVw3Hkuz",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "8cWqwIgP": {
       "index": "a005",
       "name": "Passage",
@@ -32754,6 +33015,20 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "8m6PDig5": {
+      "css": "view-transition-name: settings-screen;",
+      "index": "a1",
+      "name": "Scroll area",
+      "parentId": "hnR63Sox",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "justify-content": "center",
+        "overflow": "hidden",
+        "padding": "40px 48px"
+      },
+      "type": "frame"
     },
     "8mAndcqT": {
       "css": "cursor: pointer;\ntransition:\n  background-color {transition.duration-press} {ease.out},\n  opacity {transition.duration-pop} {ease.out},\n  translate {transition.duration-pop} {ease.out},\n  display {transition.duration-pop} allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  translate: 0 -4px;\n}\n\n&:hover {\n  background-color: color-mix(in oklab, {color.ink} 5%, transparent);\n}\n\n&[data-state=\"removed\"] {\n  display: none;\n  opacity: 0;\n  translate: -8px 0;\n  transition-duration: {transition.duration-pop-exit};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: background-color, opacity, display;\n\n  @starting-style {\n    translate: none;\n  }\n}",
@@ -33479,6 +33754,16 @@
       },
       "type": "frame"
     },
+    "8yJnbxCY": {
+      "index": "a0",
+      "name": "Bar column",
+      "parentId": "5ROM1zAM",
+      "style": {
+        "display": "flex",
+        "width": 720
+      },
+      "type": "frame"
+    },
     "8yqWgQSY": {
       "content": "140 of 1,312",
       "index": "a2",
@@ -33712,6 +33997,18 @@
       },
       "type": "frame"
     },
+    "93ePCOYZ": {
+      "icon": "chevron-left",
+      "index": "a0",
+      "name": "Icon chevron-left",
+      "parentId": "bz6ontg4",
+      "set": "lucide",
+      "style": {
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
+    },
     "93fx4u0T": {
       "index": "a3",
       "name": "Word · صحته",
@@ -33917,6 +34214,17 @@
         "padding": "4px 10px"
       },
       "type": "frame"
+    },
+    "96V1P2ez": {
+      "componentId": "46QiZLNZ",
+      "index": "a0",
+      "name": "Segment",
+      "parentId": "HvbypKN1",
+      "props": {
+        "label": "About you",
+        "state": "selected"
+      },
+      "type": "instance"
     },
     "96ZTvnEF": {
       "css": "transition: transform {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  transform: scaleY(1.6);\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
@@ -34891,6 +35199,19 @@
         "gap": 12
       },
       "type": "frame"
+    },
+    "9Kz1Ei7F": {
+      "content": "Memories",
+      "index": "a1",
+      "name": "Title",
+      "parentId": "qUyxV4at",
+      "style": {
+        "font-family": "{font.display}",
+        "font-size": 32,
+        "font-weight": 600,
+        "line-height": "40px"
+      },
+      "type": "text"
     },
     "9KzdzfX5": {
       "content": "Library",
@@ -36178,6 +36499,24 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "9k2kduk5": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "qUyxV4at",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "color": "{color.ink-3}",
+        "cursor": "pointer",
+        "display": "flex",
+        "gap": 4,
+        "margin-left": -6,
+        "padding": "2px 6px",
+        "width": "fit-content"
+      },
+      "type": "frame"
     },
     "9k4r1V5D": {
       "content": " في",
@@ -37479,6 +37818,17 @@
       },
       "type": "icon"
     },
+    "A4yDJALC": {
+      "componentId": "46QiZLNZ",
+      "index": "a1",
+      "name": "Segment",
+      "parentId": "2tLjrmJM",
+      "props": {
+        "label": "OCR corrections",
+        "state": "default"
+      },
+      "type": "instance"
+    },
     "A5FlepdA": {
       "index": "a1",
       "name": "Field",
@@ -38549,6 +38899,19 @@
       },
       "type": "frame"
     },
+    "AMPWgodO": {
+      "content": "·",
+      "index": "a1",
+      "name": "Dot",
+      "parentId": "dSSoUzdy",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "AMVOlTmR": {
       "index": "a1",
       "name": "Progress",
@@ -39144,6 +39507,7 @@
       "type": "text"
     },
     "AXUpmok3": {
+      "css": "view-transition-name: settings-screen;",
       "index": "a1",
       "name": "Content",
       "parentId": "ODdfXaZv",
@@ -39312,7 +39676,7 @@
     },
     "Ab5kA5WM": {
       "index": "an",
-      "name": "Settings · Memory · Editing",
+      "name": "Settings · Memories · Editing",
       "style": {
         "background": "{color.bg}",
         "color": "{color.ink}",
@@ -39771,6 +40135,20 @@
         "position": "absolute",
         "top": 0,
         "width": 28
+      },
+      "type": "frame"
+    },
+    "Al0ike2b": {
+      "index": "a1",
+      "name": "Filter",
+      "parentId": "Rx44OFed",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface-2}",
+        "border-radius": 8,
+        "display": "flex",
+        "gap": 2,
+        "padding": 3
       },
       "type": "frame"
     },
@@ -42738,6 +43116,19 @@
       },
       "type": "frame"
     },
+    "BUmhGCpN": {
+      "content": "Memories",
+      "index": "a1",
+      "name": "Title",
+      "parentId": "Ccrgbpg8",
+      "style": {
+        "font-family": "{font.display}",
+        "font-size": 32,
+        "font-weight": 600,
+        "line-height": "40px"
+      },
+      "type": "text"
+    },
     "BUtNMl1H": {
       "content": "، وسوف، وتاء التأنيث الساكنة",
       "index": "a00006",
@@ -43147,18 +43538,6 @@
       },
       "type": "text"
     },
-    "Bb6VU5l8": {
-      "index": "a0",
-      "name": "Heading",
-      "parentId": "WsEytTJt",
-      "style": {
-        "display": "flex",
-        "flex-direction": "column",
-        "gap": 2,
-        "padding": "0 4px"
-      },
-      "type": "frame"
-    },
     "BbKJ7xUP": {
       "css": "transition: transform {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  transform: scaleY(1.6);\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
       "index": "a4",
@@ -43238,19 +43617,6 @@
         "justify-content": "flex-start"
       },
       "type": "frame"
-    },
-    "BbaECcsv": {
-      "content": "What Ask AI remembers about you between chats: who you are, how you like answers, corrections you gave it, and your goals for a book.",
-      "index": "a1",
-      "name": "Description",
-      "parentId": "iyKT7Vih",
-      "style": {
-        "color": "{color.ink-3}",
-        "font-family": "{font.body}",
-        "font-size": 13,
-        "line-height": "20px"
-      },
-      "type": "text"
     },
     "Bbd8hKGP": {
       "content": "Midad",
@@ -43360,18 +43726,6 @@
         "line-height": "24px"
       },
       "type": "text"
-    },
-    "Bdj6hQEu": {
-      "index": "a0",
-      "name": "Heading",
-      "parentId": "BUinHvLb",
-      "style": {
-        "display": "flex",
-        "flex-direction": "column",
-        "gap": 2,
-        "padding": "0 4px"
-      },
-      "type": "frame"
     },
     "BeCTcQab": {
       "css": "cursor: pointer;\ntransition:\n  translate {transition.duration-sweep} {ease.out},\n  height {transition.duration-press} {ease.out},\n  opacity {transition.duration-sweep} {ease.out};\n\n@starting-style {\n  translate: 0 -100%;\n}\n\n&:hover, &[data-state=\"hover\"] {\n  height: 64px;\n}\n\n&[data-state=\"removed\"] {\n  translate: 0 -100%;\n  transition-duration: {transition.duration-panel-exit};\n  transition-timing-function: {ease.in};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity;\n\n  @starting-style {\n    translate: none;\n    opacity: 0;\n  }\n\n  &[data-state=\"removed\"] {\n    translate: none;\n    opacity: 0;\n  }\n}",
@@ -43788,11 +44142,16 @@
       "name": "Body",
       "parentId": "ZHxESQPN",
       "style": {
+        "-webkit-box-orient": "vertical",
+        "-webkit-line-clamp": 6,
         "color": "{color.ink}",
+        "display": "-webkit-box",
         "font-family": "{font.body}",
-        "font-size": 14,
-        "line-height": "20px",
-        "white-space": "normal"
+        "font-size": 15,
+        "line-height": "24px",
+        "overflow": "hidden",
+        "overflow-wrap": "break-word",
+        "white-space": "pre-wrap"
       },
       "type": "text"
     },
@@ -46605,6 +46964,18 @@
       },
       "type": "frame"
     },
+    "CVw3Hkuz": {
+      "index": "a0",
+      "name": "Text",
+      "parentId": "ZaGnVJRR",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "flex-direction": "column",
+        "gap": 2
+      },
+      "type": "frame"
+    },
     "CWVA4kHx": {
       "index": "Za000",
       "name": "Bar",
@@ -47034,6 +47405,17 @@
         "display": "block",
         "position": "relative",
         "text-align": "right"
+      },
+      "type": "frame"
+    },
+    "Ccrgbpg8": {
+      "index": "Zz",
+      "name": "Header",
+      "parentId": "yfWvIoPA",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 4
       },
       "type": "frame"
     },
@@ -48201,6 +48583,22 @@
       },
       "type": "frame"
     },
+    "Cxw6RpcP": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n  color: var(--color-ink);\n}\n\n&:focus-visible {\n  outline: 2px solid var(--color-accent);\n  outline-offset: 2px;\n}",
+      "index": "a0",
+      "name": "Back to book",
+      "parentId": "oQwK1WFa",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.lg}",
+        "color": "{color.ink-2}",
+        "display": "flex",
+        "gap": 8,
+        "margin-left": -8,
+        "padding": "6px 8px"
+      },
+      "type": "frame"
+    },
     "CxxW0mrQ": {
       "index": "a0",
       "name": "Page area",
@@ -48684,6 +49082,20 @@
       },
       "type": "frame"
     },
+    "D3clLpcI": {
+      "index": "a0",
+      "name": "Card",
+      "parentId": "FcD2I7NN",
+      "style": {
+        "background": "{color.surface}",
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.2xl}",
+        "display": "flex",
+        "flex-direction": "column",
+        "overflow": "hidden"
+      },
+      "type": "frame"
+    },
     "D42Pb6Rw": {
       "content": "Library",
       "index": "a1",
@@ -48831,7 +49243,7 @@
     "D6bmVdIz": {
       "index": "a0",
       "name": "Column",
-      "parentId": "hnR63Sox",
+      "parentId": "8m6PDig5",
       "style": {
         "display": "flex",
         "flex-direction": "column",
@@ -50035,6 +50447,23 @@
         "width": 18
       },
       "type": "icon"
+    },
+    "DT0lyZqw": {
+      "index": "ay",
+      "name": "Settings · Memories · OCR corrections",
+      "style": {
+        "background": "{color.bg}",
+        "color": "{color.ink}",
+        "display": "flex",
+        "flex-direction": "row",
+        "height": 900,
+        "overflow": "hidden",
+        "position": "relative",
+        "width": 1440
+      },
+      "type": "frame",
+      "x": 13960,
+      "y": 3180
     },
     "DT12bpYE": {
       "css": "transition: transform {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  transform: scaleY(1.6);\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
@@ -55522,18 +55951,6 @@
       },
       "type": "frame"
     },
-    "F2bBNPBo": {
-      "index": "a0",
-      "name": "Heading",
-      "parentId": "VFSd9asH",
-      "style": {
-        "display": "flex",
-        "flex-direction": "column",
-        "gap": 2,
-        "padding": "0 4px"
-      },
-      "type": "frame"
-    },
     "F2kgK8iT": {
       "content": "(١) المرادُ بالوضعِ: القصدُ، فلا يُسمّى كلامًا ما صدرَ من النائمِ والساهي ونحوِهما.",
       "index": "a001",
@@ -56880,6 +57297,19 @@
       },
       "type": "text"
     },
+    "FLQRgRbK": {
+      "content": "Lines merged into paragraphs from the new chapter on",
+      "index": "a1",
+      "name": "Description",
+      "parentId": "NfuksD6t",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "font-weight": 500,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "FLjZQyEo": {
       "content": "بابُ الكلامِ",
       "index": "a001V",
@@ -57779,6 +58209,17 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "FcD2I7NN": {
+      "index": "a1",
+      "name": "Section · Memory",
+      "parentId": "N3UaAbme",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 12
+      },
+      "type": "frame"
     },
     "FcTi5v2A": {
       "componentId": "mUTXOEWB",
@@ -59518,6 +59959,19 @@
       },
       "type": "frame"
     },
+    "G4uJFRDj": {
+      "content": "Today",
+      "index": "a4",
+      "name": "Part",
+      "parentId": "dSSoUzdy",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "G4uORQf0": {
       "content": "ةِ",
       "index": "a00007",
@@ -60560,6 +61014,18 @@
       },
       "type": "frame"
     },
+    "GO8JWjiF": {
+      "icon": "chevron-left",
+      "index": "a0",
+      "name": "Icon chevron-left",
+      "parentId": "6vEInR5p",
+      "set": "lucide",
+      "style": {
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
+    },
     "GOPQagOk": {
       "componentId": "ua9C67i7",
       "index": "a3",
@@ -61371,6 +61837,18 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "GcHdZZx9": {
+      "icon": "chevron-left",
+      "index": "a0",
+      "name": "Icon chevron-left",
+      "parentId": "9k2kduk5",
+      "set": "lucide",
+      "style": {
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
     },
     "GcQ2Ues3": {
       "index": "a1",
@@ -62195,6 +62673,17 @@
       },
       "type": "frame"
     },
+    "GpfGliQQ": {
+      "index": "a0",
+      "name": "Head",
+      "parentId": "lZMuY10s",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 8
+      },
+      "type": "frame"
+    },
     "GpnacEwg": {
       "css": "/* Filled page shape: this page has a page note (it may have word or line notes too). Hollow dots stay word/line notes only. */\ntransition: scale {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  scale: 1.2;\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
       "index": "b0D",
@@ -62294,6 +62783,17 @@
         "text-align": "right",
         "text-overflow": "ellipsis",
         "white-space": "nowrap"
+      },
+      "type": "text"
+    },
+    "GrRb0Gs0": {
+      "content": "Back to",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "3GOAnYsz",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14
       },
       "type": "text"
     },
@@ -65076,6 +65576,17 @@
       },
       "type": "frame"
     },
+    "HdKUiiZc": {
+      "componentId": "46QiZLNZ",
+      "index": "a0",
+      "name": "Segment",
+      "parentId": "jjCBE53r",
+      "props": {
+        "label": "About you",
+        "state": "selected"
+      },
+      "type": "instance"
+    },
     "Hds1KHFA": {
       "index": "a005",
       "name": "Passage",
@@ -65256,6 +65767,17 @@
       "parentId": "HnsoexHW",
       "style": {
         "flex": 1
+      },
+      "type": "frame"
+    },
+    "HgxqyrF5": {
+      "index": "a2V",
+      "name": "Section · Ask AI",
+      "parentId": "hB2dgPNl",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 12
       },
       "type": "frame"
     },
@@ -66006,6 +66528,7 @@
       "type": "frame"
     },
     "HuIQ6pGb": {
+      "css": "view-transition-name: settings-screen;",
       "index": "a1",
       "name": "Scroll area",
       "parentId": "LQawFbYZ",
@@ -66094,6 +66617,20 @@
         "display": "inline"
       },
       "type": "text"
+    },
+    "HvbypKN1": {
+      "index": "a0V",
+      "name": "Filter",
+      "parentId": "Ga0uJz1M",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface-2}",
+        "border-radius": 8,
+        "display": "flex",
+        "gap": 2,
+        "padding": 3
+      },
+      "type": "frame"
     },
     "HwHDmz14": {
       "css": "transition: rotate {transition.duration-pop} {ease.out};\n\n[data-state=\"open\"] & {\n  rotate: 180deg;\n}",
@@ -66265,6 +66802,17 @@
         "top": 14
       },
       "type": "frame"
+    },
+    "HzGDPfWO": {
+      "componentId": "uJd03iQq",
+      "index": "a0",
+      "name": "Badge",
+      "parentId": "GpfGliQQ",
+      "props": {
+        "label": "OCR correction",
+        "withDot": "no"
+      },
+      "type": "instance"
     },
     "HzQqXUJC": {
       "content": "صحته",
@@ -70151,6 +70699,19 @@
       },
       "type": "frame"
     },
+    "J2iDtJrA": {
+      "content": "What Ask AI remembers",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "CVw3Hkuz",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "font-weight": 500,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "J2pkA1N2": {
       "index": "a005",
       "name": "TOC · بابُ الأفعالِ",
@@ -70632,6 +71193,23 @@
       },
       "type": "text"
     },
+    "JAqoqVsx": {
+      "componentId": "RV1DOgzp",
+      "index": "a1",
+      "name": "IconButton",
+      "overrides": {
+        "YmvmyXk9": {
+          "icon": "trash-2"
+        }
+      },
+      "parentId": "Up38wWag",
+      "props": {
+        "label": "Delete memory",
+        "state": "default",
+        "variant": "ghost"
+      },
+      "type": "instance"
+    },
     "JBDug3Ux": {
       "content": "1",
       "index": "a000",
@@ -70955,19 +71533,6 @@
         "font-size": 26,
         "font-weight": 400,
         "line-height": "52px"
-      },
-      "type": "text"
-    },
-    "JFQSqHUs": {
-      "content": "What Ask AI remembers about you between chats: who you are, how you like answers, corrections you gave it, and your goals for a book.",
-      "index": "a1",
-      "name": "Description",
-      "parentId": "Bb6VU5l8",
-      "style": {
-        "color": "{color.ink-3}",
-        "font-family": "{font.body}",
-        "font-size": 13,
-        "line-height": "20px"
       },
       "type": "text"
     },
@@ -71380,6 +71945,21 @@
       },
       "type": "instance"
     },
+    "JLbc8tSO": {
+      "css": "transition: background-color var(--transition-duration-press) ease;\n\n&:hover {\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}\n\n&:hover > :last-child {\n  translate: 2px 0;\n  color: {color.ink-2};\n}",
+      "index": "a0",
+      "name": "Row · Memories link",
+      "parentId": "ijt88amW",
+      "style": {
+        "align-items": "center",
+        "cursor": "pointer",
+        "display": "flex",
+        "gap": 24,
+        "min-height": 64,
+        "padding": "12px 20px"
+      },
+      "type": "frame"
+    },
     "JMHAQSf8": {
       "content": "Appearance, reading and where Midad gets its books.",
       "index": "a1",
@@ -71570,19 +72150,6 @@
         "flex": 1
       },
       "type": "frame"
-    },
-    "JQ6attRu": {
-      "content": "Memory",
-      "index": "a0",
-      "name": "Title",
-      "parentId": "Bdj6hQEu",
-      "style": {
-        "font-family": "{font.body}",
-        "font-size": 17,
-        "font-weight": 600,
-        "line-height": "24px"
-      },
-      "type": "text"
     },
     "JQDIwcDW": {
       "content": "بابُ الإعرابِ",
@@ -76145,6 +76712,20 @@
       },
       "type": "instance"
     },
+    "Kk1hCCt7": {
+      "css": "view-transition-name: settings-screen;",
+      "index": "a1",
+      "name": "Scroll area",
+      "parentId": "lftq7Iyu",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "justify-content": "center",
+        "overflow": "hidden",
+        "padding": "40px 48px"
+      },
+      "type": "frame"
+    },
     "Kk78uCtM": {
       "content": ".",
       "index": "a9",
@@ -76546,6 +77127,20 @@
         "display": "inline"
       },
       "type": "text"
+    },
+    "KqUSydNp": {
+      "css": "transition:\n  translate var(--transition-duration-press) var(--ease-out),\n  color var(--transition-duration-press) ease;",
+      "icon": "chevron-right",
+      "index": "a2",
+      "name": "Icon chevron-right",
+      "parentId": "JLbc8tSO",
+      "set": "lucide",
+      "style": {
+        "color": "{color.ink-3}",
+        "height": 16,
+        "width": 16
+      },
+      "type": "icon"
     },
     "KqdLltTI": {
       "content": "بابُ الإعرابِ",
@@ -77008,6 +77603,19 @@
         "font-weight": 400,
         "line-height": "28px",
         "text-align": "right"
+      },
+      "type": "text"
+    },
+    "KyEyiucT": {
+      "content": "Today",
+      "index": "a4",
+      "name": "Part",
+      "parentId": "XrxvJktm",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
       },
       "type": "text"
     },
@@ -78207,6 +78815,19 @@
       },
       "type": "frame"
     },
+    "LJnWFwSh": {
+      "content": "Settings",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "9k2kduk5",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "LK0v3mya": {
       "css": "view-transition-name: reader-header;",
       "index": "a000",
@@ -79385,6 +80006,21 @@
       },
       "type": "text"
     },
+    "LdNstPjF": {
+      "css": "transition:\n  background-color 150ms var(--ease-out),\n  opacity 200ms var(--ease-out),\n  grid-template-rows 200ms var(--ease-out);\n\n&:hover {\n  background: {color.bg};\n}\n\n&[data-state=\"deleting\"] {\n  opacity: 0;\n}",
+      "index": "a4",
+      "name": "Memory · OCR correction",
+      "parentId": "D3clLpcI",
+      "style": {
+        "align-items": "flex-start",
+        "background": "{color.bg}",
+        "border-bottom": "1px solid {color.line}",
+        "display": "flex",
+        "gap": 16,
+        "padding": "12px 20px"
+      },
+      "type": "frame"
+    },
     "LdVSBDRe": {
       "index": "a008",
       "name": "TOC · بابُ المفعولِ الذي لم يُسمَّ فاعلُه",
@@ -80176,6 +80812,19 @@
         "flex": 1
       },
       "type": "frame"
+    },
+    "LqgdmAOq": {
+      "icon": "arrow-left",
+      "index": "a0",
+      "name": "Icon arrow-left",
+      "parentId": "3GOAnYsz",
+      "set": "lucide",
+      "style": {
+        "flex-shrink": 0,
+        "height": 16,
+        "width": 16
+      },
+      "type": "icon"
     },
     "LqhPDz6V": {
       "index": "a000V",
@@ -81775,7 +82424,7 @@
     },
     "MMdLopA8": {
       "index": "ap",
-      "name": "Settings · Memory · Deleted",
+      "name": "Settings · Memories · Deleted",
       "style": {
         "background": "{color.bg}",
         "color": "{color.ink}",
@@ -82353,6 +83002,19 @@
         "justify-content": "flex-end"
       },
       "type": "frame"
+    },
+    "MX5QdHRx": {
+      "content": "Ask AI",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "tzORqbhJ",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 17,
+        "font-weight": 600,
+        "line-height": "24px"
+      },
+      "type": "text"
     },
     "MXhgDrFR": {
       "index": "a001",
@@ -84229,6 +84891,18 @@
         "width": 18
       },
       "type": "icon"
+    },
+    "N3UaAbme": {
+      "index": "a0",
+      "name": "Column",
+      "parentId": "Kk1hCCt7",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 32,
+        "width": 720
+      },
+      "type": "frame"
     },
     "N3UzC1Pb": {
       "content": "“So what comes from someone asleep or absent-minded is not called kalām.”",
@@ -86762,6 +87436,17 @@
       },
       "type": "frame"
     },
+    "NfuksD6t": {
+      "index": "a0",
+      "name": "Head",
+      "parentId": "d47JoTVO",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 8
+      },
+      "type": "frame"
+    },
     "NgAm1lFK": {
       "index": "a001",
       "name": "Page column",
@@ -86799,6 +87484,18 @@
         "top": 2,
         "translate": "50% 0",
         "width": 5
+      },
+      "type": "frame"
+    },
+    "Nhg7fidK": {
+      "index": "a0",
+      "name": "Text",
+      "parentId": "JLbc8tSO",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "flex-direction": "column",
+        "gap": 2
       },
       "type": "frame"
     },
@@ -87464,6 +88161,20 @@
       },
       "type": "icon"
     },
+    "NrK1BKX6": {
+      "index": "a1",
+      "name": "Card",
+      "parentId": "HgxqyrF5",
+      "style": {
+        "background": "{color.surface}",
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.2xl}",
+        "display": "flex",
+        "flex-direction": "column",
+        "overflow": "hidden"
+      },
+      "type": "frame"
+    },
     "NrKpN931": {
       "index": "b00",
       "name": "Highlight dot",
@@ -87818,6 +88529,19 @@
         "flex": 1
       },
       "type": "frame"
+    },
+    "NyFYy4SN": {
+      "content": "What Ask AI remembers between chats: who you are, how you like answers, corrections you gave it, your goals for a book, and the OCR mistakes it has corrected.",
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "Ccrgbpg8",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "line-height": "20px"
+      },
+      "type": "text"
     },
     "NyKikaIJ": {
       "index": "a4",
@@ -88202,6 +88926,19 @@
         "width": 1
       },
       "type": "frame"
+    },
+    "O5azCiyN": {
+      "content": "متن الآجرومية",
+      "index": "a2",
+      "name": "Book",
+      "parentId": "Cxw6RpcP",
+      "style": {
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 14,
+        "font-weight": 500
+      },
+      "type": "text"
     },
     "O5cAmDl8": {
       "content": "ص ١٢",
@@ -89404,6 +90141,17 @@
       },
       "type": "text"
     },
+    "ONj11zfm": {
+      "componentId": "46QiZLNZ",
+      "index": "a0",
+      "name": "Segment",
+      "parentId": "ZhRJpBaB",
+      "props": {
+        "label": "About you",
+        "state": "selected"
+      },
+      "type": "instance"
+    },
     "OO5HQa2S": {
       "icon": "library-big",
       "index": "a0",
@@ -89982,6 +90730,21 @@
         "display": "block",
         "position": "relative",
         "text-align": "right"
+      },
+      "type": "frame"
+    },
+    "Ob3v3AaB": {
+      "css": "transition:\n  background-color 150ms var(--ease-out),\n  opacity 200ms var(--ease-out),\n  grid-template-rows 200ms var(--ease-out);\n\n&:hover {\n  background: {color.bg};\n}\n\n&[data-state=\"deleting\"] {\n  opacity: 0;\n}",
+      "index": "a2",
+      "name": "Memory · OCR correction",
+      "parentId": "D3clLpcI",
+      "style": {
+        "align-items": "flex-start",
+        "background": "{color.bg}",
+        "border-bottom": "1px solid {color.line}",
+        "display": "flex",
+        "gap": 16,
+        "padding": "12px 20px"
       },
       "type": "frame"
     },
@@ -91679,6 +92442,19 @@
       },
       "type": "icon"
     },
+    "P3FNnoZM": {
+      "content": "Line-final ة often comes out as ه; check the scan before changing it.",
+      "index": "a1",
+      "name": "Body",
+      "parentId": "yKgrYvdf",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "P3Ynpm6Z": {
       "index": "a3V",
       "name": "Note corner · end",
@@ -92632,20 +93408,22 @@
       "type": "frame"
     },
     "PJuzrWmT": {
-      "content": "Ism, fiʿl, ḥarf: every word in the matn is one of these three. Compare Qaṭr al-Nadā p. 11.",
+      "content": "Ism, fiʿl, ḥarf: every word in the matn is one of these three.\nFor each, find the sign that tells you which.",
       "index": "a000",
       "name": "Body",
       "parentId": "zEcCJa4W",
       "style": {
         "-webkit-box-orient": "vertical",
-        "-webkit-line-clamp": 3,
+        "-webkit-line-clamp": 6,
         "color": "{color.ink}",
         "display": "-webkit-box",
         "font-family": "{font.body}",
-        "font-size": 14,
+        "font-size": 15,
         "font-weight": 400,
-        "line-height": "19px",
-        "overflow": "hidden"
+        "line-height": "24px",
+        "overflow": "hidden",
+        "overflow-wrap": "break-word",
+        "white-space": "pre-wrap"
       },
       "type": "text"
     },
@@ -93480,19 +94258,6 @@
         "withDot": "no"
       },
       "type": "instance"
-    },
-    "PbS1Wv80": {
-      "content": "Memory",
-      "index": "a0",
-      "name": "Title",
-      "parentId": "iyKT7Vih",
-      "style": {
-        "font-family": "{font.body}",
-        "font-size": 17,
-        "font-weight": 600,
-        "line-height": "24px"
-      },
-      "type": "text"
     },
     "PbVyao7x": {
       "index": "a001",
@@ -96550,7 +97315,7 @@
     },
     "QN4PkNgn": {
       "index": "ar",
-      "name": "Settings · Memory · No matches",
+      "name": "Settings · Memories · No matches",
       "style": {
         "background": "{color.bg}",
         "color": "{color.ink}",
@@ -96783,6 +97548,18 @@
         "position": "absolute",
         "top": -31,
         "width": 7
+      },
+      "type": "frame"
+    },
+    "QR6D2Pn9": {
+      "index": "a0",
+      "name": "Brand",
+      "parentId": "ZstxL4ML",
+      "style": {
+        "align-items": "baseline",
+        "display": "flex",
+        "gap": 8,
+        "padding": "4px 10px 20px"
       },
       "type": "frame"
     },
@@ -98543,6 +99320,19 @@
         "font-size": 12,
         "font-weight": 400,
         "line-height": "16px"
+      },
+      "type": "text"
+    },
+    "Qxb9adu7": {
+      "content": "What Ask AI remembers between chats: who you are, how you like answers, corrections you gave it, your goals for a book, and the OCR mistakes it has corrected.",
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "2VjZmiRi",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "line-height": "20px"
       },
       "type": "text"
     },
@@ -101296,19 +102086,6 @@
       },
       "type": "frame"
     },
-    "Rht6zLxW": {
-      "content": "What Ask AI remembers about you between chats: who you are, how you like answers, corrections you gave it, and your goals for a book.",
-      "index": "a1",
-      "name": "Description",
-      "parentId": "F2bBNPBo",
-      "style": {
-        "color": "{color.ink-3}",
-        "font-family": "{font.body}",
-        "font-size": 13,
-        "line-height": "20px"
-      },
-      "type": "text"
-    },
     "RhuOCOEf": {
       "content": "فالاسمُ يُعرَفُ: بالخفضِ، والتنوينِ، ودخولِ الألفِ واللامِ، وحروفِ الخفضِ، وهي: مِن، وإلى، وعن، وعلى، وفي، ورُبَّ، والباءُ، والكافُ، واللامُ، وحروفِ القسمِ، وهي: الواوُ، والباءُ، والتاءُ.",
       "index": "a1",
@@ -101599,6 +102376,19 @@
         "font-size": 14,
         "font-weight": 500,
         "line-height": "20px"
+      },
+      "type": "text"
+    },
+    "RmD8TyCB": {
+      "content": "Today",
+      "index": "a4",
+      "name": "Part",
+      "parentId": "oXsaIH9h",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
       },
       "type": "text"
     },
@@ -102224,6 +103014,19 @@
       },
       "type": "icon"
     },
+    "Rx44OFed": {
+      "index": "a0",
+      "name": "Toolbar",
+      "parentId": "D3clLpcI",
+      "style": {
+        "align-items": "center",
+        "border-bottom": "1px solid {color.line}",
+        "display": "flex",
+        "gap": 12,
+        "padding": "12px 20px"
+      },
+      "type": "frame"
+    },
     "RxrZ7yPt": {
       "index": "a001",
       "name": "Body",
@@ -102768,6 +103571,17 @@
         "width": 248
       },
       "type": "frame"
+    },
+    "S9A5Te5e": {
+      "componentId": "46QiZLNZ",
+      "index": "a1",
+      "name": "Segment",
+      "parentId": "Al0ike2b",
+      "props": {
+        "label": "OCR corrections",
+        "state": "selected"
+      },
+      "type": "instance"
     },
     "S9Fr3CU0": {
       "index": "a001VV",
@@ -104677,6 +105491,24 @@
       "x": 280,
       "y": 16680
     },
+    "Sht8GmD4": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "pIeKRgZZ",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "color": "{color.ink-3}",
+        "cursor": "pointer",
+        "display": "flex",
+        "gap": 4,
+        "margin-left": -6,
+        "padding": "2px 6px",
+        "width": "fit-content"
+      },
+      "type": "frame"
+    },
     "SiWQgWlv": {
       "index": "a0",
       "name": "Glyph",
@@ -105276,6 +106108,17 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "Sta2dqwr": {
+      "index": "a1",
+      "name": "Actions",
+      "parentId": "Ob3v3AaB",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 2
+      },
+      "type": "frame"
     },
     "SuJ07dRv": {
       "content": "2",
@@ -106096,6 +106939,23 @@
       },
       "type": "text"
     },
+    "T5R0ISlW": {
+      "componentId": "RV1DOgzp",
+      "index": "a1",
+      "name": "IconButton",
+      "overrides": {
+        "YmvmyXk9": {
+          "icon": "trash-2"
+        }
+      },
+      "parentId": "niQ6GFCE",
+      "props": {
+        "label": "Delete memory",
+        "state": "default",
+        "variant": "ghost"
+      },
+      "type": "instance"
+    },
     "T5mxwMkX": {
       "content": "بابُ الكلامِ",
       "index": "a001",
@@ -106323,6 +107183,17 @@
         "gap": 12
       },
       "type": "frame"
+    },
+    "T7sbLcMG": {
+      "componentId": "uJd03iQq",
+      "index": "a0",
+      "name": "Badge",
+      "parentId": "66sEVKyN",
+      "props": {
+        "label": "OCR correction",
+        "withDot": "no"
+      },
+      "type": "instance"
     },
     "T7xQEopn": {
       "content": "Midad 0.2.0",
@@ -107889,6 +108760,19 @@
       },
       "type": "text"
     },
+    "TXJpbeuK": {
+      "content": "Memories",
+      "index": "a1",
+      "name": "Title",
+      "parentId": "YW9H8XZn",
+      "style": {
+        "font-family": "{font.display}",
+        "font-size": 32,
+        "font-weight": 600,
+        "line-height": "40px"
+      },
+      "type": "text"
+    },
     "TXUjLf98": {
       "content": "والفعلُ يُعرَفُ: ب",
       "index": "a000",
@@ -108401,6 +109285,23 @@
         "line-height": "52px"
       },
       "type": "text"
+    },
+    "Tge6fhR6": {
+      "componentId": "RV1DOgzp",
+      "index": "a0",
+      "name": "IconButton",
+      "overrides": {
+        "YmvmyXk9": {
+          "icon": "pencil"
+        }
+      },
+      "parentId": "niQ6GFCE",
+      "props": {
+        "label": "Edit memory",
+        "state": "default",
+        "variant": "ghost"
+      },
+      "type": "instance"
     },
     "TggSztNA": {
       "css": "/* Drag to resize (200–420px), double-click to reset; the width is remembered. */\ncursor: col-resize;\ntransition: background-color 120ms var(--ease-out);\n\n&:hover {\n  background: {color.accent-soft};\n}",
@@ -109831,6 +110732,19 @@
         "font-size": 12,
         "font-weight": 400,
         "line-height": "16px"
+      },
+      "type": "text"
+    },
+    "U0vI11KF": {
+      "content": "23 memories",
+      "index": "a1",
+      "name": "Count",
+      "parentId": "JLbc8tSO",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
       },
       "type": "text"
     },
@@ -111338,6 +112252,19 @@
       "x": 13960,
       "y": 2120
     },
+    "USi7wJBk": {
+      "content": "Memories",
+      "index": "a1",
+      "name": "Title",
+      "parentId": "2VjZmiRi",
+      "style": {
+        "font-family": "{font.display}",
+        "font-size": 32,
+        "font-weight": 600,
+        "line-height": "40px"
+      },
+      "type": "text"
+    },
     "USxQ7Lrt": {
       "index": "a5",
       "name": "Word · كتطهير الثوب",
@@ -111444,19 +112371,6 @@
         "width": 1
       },
       "type": "frame"
-    },
-    "UUJc7cIX": {
-      "content": "Memory",
-      "index": "a0",
-      "name": "Title",
-      "parentId": "WG7c70s5",
-      "style": {
-        "font-family": "{font.body}",
-        "font-size": 17,
-        "font-weight": 600,
-        "line-height": "24px"
-      },
-      "type": "text"
     },
     "UUMnld06": {
       "index": "a2",
@@ -112189,13 +113103,15 @@
       "parentId": "55Odib0X",
       "style": {
         "-webkit-box-orient": "vertical",
-        "-webkit-line-clamp": 2,
+        "-webkit-line-clamp": 3,
         "color": "{color.ink}",
         "display": "-webkit-box",
         "font-family": "{font.body}",
-        "font-size": 14,
-        "line-height": "19px",
-        "overflow": "hidden"
+        "font-size": 15,
+        "line-height": "24px",
+        "overflow": "hidden",
+        "overflow-wrap": "break-word",
+        "white-space": "pre-wrap"
       },
       "type": "text"
     },
@@ -112635,6 +113551,17 @@
       },
       "type": "frame"
     },
+    "Up38wWag": {
+      "index": "a1",
+      "name": "Actions",
+      "parentId": "x1TNHsEU",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 2
+      },
+      "type": "frame"
+    },
     "UqbtUStd": {
       "index": "a0",
       "name": "Top bar sample",
@@ -112659,6 +113586,17 @@
         "gap": 16,
         "position": "relative",
         "width": 640
+      },
+      "type": "frame"
+    },
+    "UqniNssV": {
+      "index": "a2V",
+      "name": "Section · Ask AI",
+      "parentId": "AwNBttkO",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 12
       },
       "type": "frame"
     },
@@ -117243,6 +118181,19 @@
       },
       "type": "frame"
     },
+    "W5JQASZI": {
+      "content": "·",
+      "index": "a1",
+      "name": "Dot",
+      "parentId": "oXsaIH9h",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "W5XPUi8y": {
       "index": "a004",
       "name": "TOC · بابُ معرفةِ علاماتِ الإعرابِ",
@@ -117717,18 +118668,6 @@
         "line-height": "52px"
       },
       "type": "text"
-    },
-    "WG7c70s5": {
-      "index": "a0",
-      "name": "Heading",
-      "parentId": "7mu2pXB9",
-      "style": {
-        "display": "flex",
-        "flex-direction": "column",
-        "gap": 2,
-        "padding": "0 4px"
-      },
-      "type": "frame"
     },
     "WGMQNlX8": {
       "index": "a003",
@@ -119062,6 +120001,19 @@
       },
       "type": "frame"
     },
+    "WeCuzQCe": {
+      "content": "ة read as ه at the end of a line",
+      "index": "a1",
+      "name": "Description",
+      "parentId": "66sEVKyN",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "font-weight": 500,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "WeKJdJPb": {
       "icon": "panel-left-close",
       "index": "a1",
@@ -119528,7 +120480,7 @@
     },
     "WkuveTbi": {
       "index": "aq",
-      "name": "Settings · Memory · Empty",
+      "name": "Settings · Memories · Empty",
       "style": {
         "background": "{color.bg}",
         "color": "{color.ink}",
@@ -120448,6 +121400,19 @@
       },
       "type": "text"
     },
+    "X0wUa8jF": {
+      "content": "23 memories",
+      "index": "a1",
+      "name": "Count",
+      "parentId": "ZaGnVJRR",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "X13NhyG4": {
       "content": "Library",
       "index": "a1",
@@ -120935,19 +121900,6 @@
         "state": "default"
       },
       "type": "instance"
-    },
-    "X9fIcag2": {
-      "content": "What Ask AI remembers about you between chats: who you are, how you like answers, corrections you gave it, and your goals for a book.",
-      "index": "a1",
-      "name": "Description",
-      "parentId": "jYETD2sc",
-      "style": {
-        "color": "{color.ink-3}",
-        "font-family": "{font.body}",
-        "font-size": 13,
-        "line-height": "20px"
-      },
-      "type": "text"
     },
     "X9mG94I5": {
       "content": "، ",
@@ -122343,6 +123295,19 @@
       },
       "type": "instance"
     },
+    "XWospCeJ": {
+      "content": "Seen on 2 pages · last p. 28",
+      "index": "a2",
+      "name": "Part",
+      "parentId": "oXsaIH9h",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "XWsUfnfp": {
       "content": "5",
       "index": "a000",
@@ -123403,6 +124368,18 @@
       },
       "type": "frame"
     },
+    "XmmRaUE3": {
+      "icon": "chevron-left",
+      "index": "a0",
+      "name": "Icon chevron-left",
+      "parentId": "oATqO1HH",
+      "set": "lucide",
+      "style": {
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
+    },
     "XnTVzOR2": {
       "icon": "check",
       "index": "a0",
@@ -123703,6 +124680,17 @@
         "font-size": 14
       },
       "type": "text"
+    },
+    "XrxvJktm": {
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "yKgrYvdf",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 4
+      },
+      "type": "frame"
     },
     "Xs5c1O5E": {
       "index": "a3",
@@ -126010,6 +126998,17 @@
       },
       "type": "icon"
     },
+    "YW9H8XZn": {
+      "index": "Zz",
+      "name": "Header",
+      "parentId": "FTKmqDXG",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 4
+      },
+      "type": "frame"
+    },
     "YW9XqLUN": {
       "css": "transition: transform {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  transform: scaleY(1.6);\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
       "index": "aU",
@@ -127512,6 +128511,20 @@
       },
       "type": "text"
     },
+    "YzioM4UO": {
+      "index": "a0V",
+      "name": "Filter",
+      "parentId": "Xi3DWfAv",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface-2}",
+        "border-radius": 8,
+        "display": "flex",
+        "gap": 2,
+        "padding": 3
+      },
+      "type": "frame"
+    },
     "YzpSIPBf": {
       "css": "transition:\n  border-color {transition.duration-press} {ease.out},\n  opacity {transition.duration-press} {ease.out};",
       "index": "a0",
@@ -128393,6 +129406,18 @@
       },
       "type": "frame"
     },
+    "ZG5fi0wD": {
+      "icon": "chevron-left",
+      "index": "a0",
+      "name": "Icon chevron-left",
+      "parentId": "g5AjGqSp",
+      "set": "lucide",
+      "style": {
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
+    },
     "ZGGZhv1S": {
       "css": "/* Switching Highlights | Notes: the list slides in from the picked tab's side (Notes from the right), the old one fades out toward the side it leaves. Reduced motion: fade only. Same motion as the sidebar's Contents | Bookmarks. */\ntransition:\n  opacity 220ms var(--ease-out) 40ms,\n  translate 220ms var(--ease-out) 40ms,\n  display 100ms allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  translate: 24px 0;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  translate: -12px 0;\n  transition-duration: 100ms;\n  transition-delay: 0ms;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  translate: none;\n\n  @starting-style {\n    translate: none;\n  }\n}",
       "index": "a001",
@@ -129005,6 +130030,19 @@
       },
       "type": "text"
     },
+    "ZRvSvdu4": {
+      "content": "Settings",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "g5AjGqSp",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "ZSKFxvNC": {
       "index": "a0025",
       "name": "Answer paragraph",
@@ -129481,6 +130519,21 @@
       },
       "type": "frame"
     },
+    "ZaGnVJRR": {
+      "css": "transition: background-color var(--transition-duration-press) ease;\n\n&:hover {\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}\n\n&:hover > :last-child {\n  translate: 2px 0;\n  color: {color.ink-2};\n}",
+      "index": "a0",
+      "name": "Row · Memories link",
+      "parentId": "NrK1BKX6",
+      "style": {
+        "align-items": "center",
+        "cursor": "pointer",
+        "display": "flex",
+        "gap": 24,
+        "min-height": 64,
+        "padding": "12px 20px"
+      },
+      "type": "frame"
+    },
     "ZaJvP0SE": {
       "content": "11",
       "index": "a000",
@@ -129805,6 +130858,19 @@
       },
       "type": "frame"
     },
+    "Zf9AIcMl": {
+      "content": "What Ask AI remembers between chats: who you are, how you like answers, corrections you gave it, your goals for a book, and the OCR mistakes it has corrected.",
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "pIeKRgZZ",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "ZfqWA6bp": {
       "index": "a003",
       "name": "Passage",
@@ -129900,6 +130966,20 @@
         "line-height": "52px"
       },
       "type": "text"
+    },
+    "ZhRJpBaB": {
+      "index": "a0V",
+      "name": "Filter",
+      "parentId": "tcXg81tx",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface-2}",
+        "border-radius": 8,
+        "display": "flex",
+        "gap": 2,
+        "padding": 3
+      },
+      "type": "frame"
     },
     "ZhSdSI1G": {
       "componentId": "RV1DOgzp",
@@ -130609,6 +131689,22 @@
       },
       "type": "text"
     },
+    "ZstxL4ML": {
+      "index": "a0",
+      "name": "Sidebar",
+      "parentId": "DT0lyZqw",
+      "style": {
+        "background": "{color.surface-2}",
+        "border-right": "1px solid {color.line}",
+        "display": "flex",
+        "flex-direction": "column",
+        "flex-shrink": 0,
+        "gap": 4,
+        "padding": "20px 16px",
+        "width": 248
+      },
+      "type": "frame"
+    },
     "Ztd8WEj7": {
       "content": "ةِ",
       "index": "a00007",
@@ -130978,6 +132074,23 @@
         "line-height": "52px"
       },
       "type": "text"
+    },
+    "a1Xfg3v5": {
+      "componentId": "RV1DOgzp",
+      "index": "a0",
+      "name": "IconButton",
+      "overrides": {
+        "YmvmyXk9": {
+          "icon": "pencil"
+        }
+      },
+      "parentId": "Sta2dqwr",
+      "props": {
+        "label": "Edit memory",
+        "state": "hover",
+        "variant": "ghost"
+      },
+      "type": "instance"
     },
     "a1Xjqstl": {
       "content": "، وحروفِ الخفضِ، وهي: مِن، وإلى، وعن، وعلى، وفي، ورُبَّ، والباءُ، والكافُ، واللامُ، وحروفِ القسمِ، وهي: الواوُ، والباءُ، والتاءُ.",
@@ -133200,6 +134313,19 @@
         "width": 1
       },
       "type": "frame"
+    },
+    "afWsbGnI": {
+      "content": "3",
+      "index": "a1",
+      "name": "Count",
+      "parentId": "k3JHiBzL",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
     },
     "afeTChzp": {
       "content": "بابُ الإعرابِ",
@@ -136922,6 +138048,19 @@
       },
       "type": "text"
     },
+    "bh7B3wDs": {
+      "content": "Write footnote markers as (١), Arabic digits in round brackets, as the rest of the book does.",
+      "index": "a1",
+      "name": "Body",
+      "parentId": "lZMuY10s",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "bhNyb3jo": {
       "css": "transition: transform {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  transform: scaleY(1.6);\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
       "index": "aD",
@@ -137865,6 +139004,24 @@
       },
       "type": "text"
     },
+    "bz6ontg4": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "ulxZpUpz",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "color": "{color.ink-3}",
+        "cursor": "pointer",
+        "display": "flex",
+        "gap": 4,
+        "margin-left": -6,
+        "padding": "2px 6px",
+        "width": "fit-content"
+      },
+      "type": "frame"
+    },
     "bzZCAX8k": {
       "index": "a003",
       "name": "Skeleton card",
@@ -138296,6 +139453,19 @@
         "width": "100%"
       },
       "type": "instance"
+    },
+    "c66iqS2D": {
+      "content": "Pages 24–30 came back as paragraphs. Split them back into the printed lines, one per line, checking the scan.",
+      "index": "a1",
+      "name": "Body",
+      "parentId": "d47JoTVO",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
+      },
+      "type": "text"
     },
     "c6D0QgSB": {
       "index": "a3",
@@ -141481,6 +142651,19 @@
       },
       "type": "frame"
     },
+    "d3TOZ0tB": {
+      "content": "What Ask AI remembers between chats: who you are, how you like answers, corrections you gave it, your goals for a book, and the OCR mistakes it has corrected.",
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "YW9H8XZn",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "d44S8IXZ": {
       "index": "a3V",
       "name": "Note corner · end",
@@ -141512,6 +142695,19 @@
         "white-space": "nowrap"
       },
       "type": "text"
+    },
+    "d47JoTVO": {
+      "index": "a0",
+      "name": "Text",
+      "parentId": "Ob3v3AaB",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "flex-direction": "column",
+        "gap": 4,
+        "min-width": 0
+      },
+      "type": "frame"
     },
     "d4hlH2jj": {
       "icon": "sparkles",
@@ -142451,6 +143647,18 @@
       },
       "type": "frame"
     },
+    "dK0a24Rd": {
+      "icon": "chevron-left",
+      "index": "a0",
+      "name": "Icon chevron-left",
+      "parentId": "Sht8GmD4",
+      "set": "lucide",
+      "style": {
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
+    },
     "dKK69BzX": {
       "content": "1",
       "index": "a000",
@@ -142888,6 +144096,17 @@
         "position": "absolute",
         "top": 0,
         "width": 8
+      },
+      "type": "frame"
+    },
+    "dSSoUzdy": {
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "d47JoTVO",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 4
       },
       "type": "frame"
     },
@@ -144493,6 +145712,19 @@
         "font-family": "{font.ar}",
         "font-size": 16,
         "font-weight": 700,
+        "line-height": "24px"
+      },
+      "type": "text"
+    },
+    "dwgN3eKG": {
+      "content": "Ask AI",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "rIbZBLjN",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 17,
+        "font-weight": 600,
         "line-height": "24px"
       },
       "type": "text"
@@ -149334,6 +150566,17 @@
       },
       "type": "instance"
     },
+    "fH3EhnsI": {
+      "componentId": "46QiZLNZ",
+      "index": "a1",
+      "name": "Segment",
+      "parentId": "HvbypKN1",
+      "props": {
+        "label": "OCR corrections",
+        "state": "default"
+      },
+      "type": "instance"
+    },
     "fHOF2fmi": {
       "index": "a1",
       "name": "Line 1",
@@ -152546,6 +153789,24 @@
       },
       "type": "frame"
     },
+    "g5AjGqSp": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "zjl98mw5",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "color": "{color.ink-3}",
+        "cursor": "pointer",
+        "display": "flex",
+        "gap": 4,
+        "margin-left": -6,
+        "padding": "2px 6px",
+        "width": "fit-content"
+      },
+      "type": "frame"
+    },
     "g5lgucaW": {
       "css": "transition:\n  border-color {transition.duration-press} {ease.out},\n  opacity {transition.duration-press} {ease.out};",
       "index": "a0",
@@ -152768,6 +154029,17 @@
         "width": 0
       },
       "type": "frame"
+    },
+    "g8HFPZZi": {
+      "componentId": "46QiZLNZ",
+      "index": "a0",
+      "name": "Segment",
+      "parentId": "Al0ike2b",
+      "props": {
+        "label": "About you",
+        "state": "default"
+      },
+      "type": "instance"
     },
     "g8cnz9tJ": {
       "content": "(١) المرادُ بالوضعِ: القصدُ، فلا يُسمّى كلامًا ما صدرَ من النائمِ والساهي ونحوِهما.",
@@ -154474,6 +155746,19 @@
         "width": 1
       },
       "type": "frame"
+    },
+    "gdaHoZ2N": {
+      "content": "·",
+      "index": "a3",
+      "name": "Dot",
+      "parentId": "oXsaIH9h",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
     },
     "ge6REq6P": {
       "content": "1",
@@ -158724,11 +160009,21 @@
       "style": {
         "display": "flex",
         "flex": 1,
-        "justify-content": "center",
-        "overflow": "hidden",
-        "padding": "40px 48px"
+        "flex-direction": "column",
+        "overflow": "hidden"
       },
       "type": "frame"
+    },
+    "hnf8okmq": {
+      "componentId": "46QiZLNZ",
+      "index": "a1",
+      "name": "Segment",
+      "parentId": "YzioM4UO",
+      "props": {
+        "label": "OCR corrections",
+        "state": "default"
+      },
+      "type": "instance"
     },
     "hng1DM62": {
       "content": "هذا",
@@ -158794,6 +160089,19 @@
         "width": 28
       },
       "type": "frame"
+    },
+    "hpORtx2c": {
+      "content": "Footnote markers written as ⁽¹⁾",
+      "index": "a1",
+      "name": "Description",
+      "parentId": "GpfGliQQ",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "font-weight": 500,
+        "line-height": "20px"
+      },
+      "type": "text"
     },
     "hpmMZqny": {
       "content": "(١) المرادُ بالوضعِ: القصدُ، فلا يُسمّى كلامًا ما صدرَ من النائمِ والساهي ونحوِهما.",
@@ -161774,6 +163082,19 @@
       },
       "type": "text"
     },
+    "ic6ihpnJ": {
+      "content": "·",
+      "index": "a3",
+      "name": "Dot",
+      "parentId": "dSSoUzdy",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "icOE5UtU": {
       "index": "a1",
       "name": "Field",
@@ -162304,6 +163625,17 @@
       },
       "type": "text"
     },
+    "ij6Wia30": {
+      "componentId": "46QiZLNZ",
+      "index": "a1",
+      "name": "Segment",
+      "parentId": "ZhRJpBaB",
+      "props": {
+        "label": "OCR corrections",
+        "state": "default"
+      },
+      "type": "instance"
+    },
     "ijCkEnO4": {
       "index": "a004",
       "name": "Passage",
@@ -162376,6 +163708,20 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "ijt88amW": {
+      "index": "a1",
+      "name": "Card",
+      "parentId": "UqniNssV",
+      "style": {
+        "background": "{color.surface}",
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.2xl}",
+        "display": "flex",
+        "flex-direction": "column",
+        "overflow": "hidden"
+      },
+      "type": "frame"
     },
     "ik31Hfeh": {
       "content": "2 more notes",
@@ -163253,18 +164599,6 @@
       },
       "type": "instance"
     },
-    "iyKT7Vih": {
-      "index": "a0",
-      "name": "Heading",
-      "parentId": "RWaLkh0p",
-      "style": {
-        "display": "flex",
-        "flex-direction": "column",
-        "gap": 2,
-        "padding": "0 4px"
-      },
-      "type": "frame"
-    },
     "iyjk25Vd": {
       "index": "a1",
       "name": "Card",
@@ -163323,6 +164657,19 @@
         "width": 5
       },
       "type": "frame"
+    },
+    "izFVZhy1": {
+      "content": "What Ask AI remembers between chats: who you are, how you like answers, corrections you gave it, your goals for a book, and the OCR mistakes it has corrected.",
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "zjl98mw5",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "line-height": "20px"
+      },
+      "type": "text"
     },
     "izITzcQw": {
       "componentId": "46QiZLNZ",
@@ -163714,6 +165061,19 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "j7cff4Vj": {
+      "content": "Ask AI",
+      "index": "a0",
+      "name": "Part",
+      "parentId": "oXsaIH9h",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
     },
     "j7k7TWxU": {
       "css": "transform-origin: right center;\ntransition: transform {transition.duration-slide} {ease.move};\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
@@ -165025,18 +166385,6 @@
       },
       "type": "frame"
     },
-    "jYETD2sc": {
-      "index": "a0",
-      "name": "Heading",
-      "parentId": "5eTh0njY",
-      "style": {
-        "display": "flex",
-        "flex-direction": "column",
-        "gap": 2,
-        "padding": "0 4px"
-      },
-      "type": "frame"
-    },
     "jYJkqWLQ": {
       "index": "a0",
       "name": "Combo",
@@ -165740,6 +167088,20 @@
         "padding": "24px 16px",
         "position": "relative",
         "width": 248
+      },
+      "type": "frame"
+    },
+    "jjCBE53r": {
+      "index": "a0V",
+      "name": "Filter",
+      "parentId": "u2NUO3Su",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface-2}",
+        "border-radius": 8,
+        "display": "flex",
+        "gap": 2,
+        "padding": 3
       },
       "type": "frame"
     },
@@ -166535,6 +167897,19 @@
       },
       "type": "frame"
     },
+    "jxOco3ld": {
+      "content": "Memories",
+      "index": "a1",
+      "name": "Title",
+      "parentId": "ulxZpUpz",
+      "style": {
+        "font-family": "{font.display}",
+        "font-size": 32,
+        "font-weight": 600,
+        "line-height": "40px"
+      },
+      "type": "text"
+    },
     "jxWp7ajo": {
       "content": "1",
       "index": "a000",
@@ -166827,6 +168202,21 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "k3JHiBzL": {
+      "css": "transition: opacity 200ms var(--ease-out);\n\n@starting-style {\n  opacity: 0;\n}",
+      "index": "a1",
+      "name": "Group · متن الآجرومية",
+      "parentId": "D3clLpcI",
+      "style": {
+        "align-items": "baseline",
+        "background": "{color.surface-2}",
+        "border-bottom": "1px solid {color.line}",
+        "display": "flex",
+        "gap": 8,
+        "padding": "8px 20px"
+      },
+      "type": "frame"
     },
     "k3MSAjDU": {
       "componentId": "RV1DOgzp",
@@ -167252,6 +168642,19 @@
         "flex": 1
       },
       "type": "frame"
+    },
+    "kB5Eu8VU": {
+      "content": "Memories",
+      "index": "a1",
+      "name": "Title",
+      "parentId": "pIeKRgZZ",
+      "style": {
+        "font-family": "{font.display}",
+        "font-size": 32,
+        "font-weight": 600,
+        "line-height": "40px"
+      },
+      "type": "text"
     },
     "kB77zYyO": {
       "index": "a3V",
@@ -171013,19 +172416,6 @@
       },
       "type": "frame"
     },
-    "lBvsD20h": {
-      "content": "Memory",
-      "index": "a0",
-      "name": "Title",
-      "parentId": "Bb6VU5l8",
-      "style": {
-        "font-family": "{font.body}",
-        "font-size": 17,
-        "font-weight": 600,
-        "line-height": "24px"
-      },
-      "type": "text"
-    },
     "lC2kx9pU": {
       "content": "وأقسامُه ثلاثةٌ: اسمٌ، وفعلٌ، وحرفٌ جاءَ لمعنًى.",
       "index": "a1",
@@ -171387,6 +172777,19 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "lIuftbn4": {
+      "content": "What Ask AI keeps between chats.",
+      "index": "a1",
+      "name": "Description",
+      "parentId": "rIbZBLjN",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
+      },
+      "type": "text"
     },
     "lIyNtZrF": {
       "css": "transition: transform {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  transform: scaleY(1.6);\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
@@ -171968,6 +173371,19 @@
       },
       "type": "frame"
     },
+    "lTlXHHT6": {
+      "content": "Who you are, how you like answers, your corrections, and notes on each book",
+      "index": "a1",
+      "name": "Hint",
+      "parentId": "Nhg7fidK",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "lU2HxJL1": {
       "content": "فصلٌ في الفاعلِ المضمرِ",
       "index": "a00",
@@ -172385,6 +173801,19 @@
       },
       "type": "frame"
     },
+    "lZMuY10s": {
+      "index": "a0",
+      "name": "Text",
+      "parentId": "x1TNHsEU",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "flex-direction": "column",
+        "gap": 4,
+        "min-width": 0
+      },
+      "type": "frame"
+    },
     "lZQjRJmD": {
       "index": "a000",
       "name": "Reader",
@@ -172742,6 +174171,18 @@
       },
       "type": "frame"
     },
+    "lftq7Iyu": {
+      "index": "a1",
+      "name": "Content",
+      "parentId": "DT0lyZqw",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "flex-direction": "column",
+        "overflow": "hidden"
+      },
+      "type": "frame"
+    },
     "lfxZgZ2u": {
       "componentId": "RV1DOgzp",
       "index": "a2",
@@ -172925,6 +174366,20 @@
       "type": "frame",
       "x": 13960,
       "y": 1060
+    },
+    "liZVSo47": {
+      "css": "transition:\n  translate var(--transition-duration-press) var(--ease-out),\n  color var(--transition-duration-press) ease;",
+      "icon": "chevron-right",
+      "index": "a2",
+      "name": "Icon chevron-right",
+      "parentId": "ZaGnVJRR",
+      "set": "lucide",
+      "style": {
+        "color": "{color.ink-3}",
+        "height": 16,
+        "width": 16
+      },
+      "type": "icon"
     },
     "lit0FUkJ": {
       "index": "a1",
@@ -173507,6 +174962,20 @@
       },
       "type": "text"
     },
+    "lrGjUaRn": {
+      "content": "مداد",
+      "index": "a0",
+      "name": "Mark",
+      "parentId": "QR6D2Pn9",
+      "style": {
+        "color": "{color.accent}",
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 20,
+        "font-weight": 700
+      },
+      "type": "text"
+    },
     "lrKQ5fLP": {
       "index": "a0",
       "name": "Combo",
@@ -173637,7 +175106,7 @@
     },
     "lsNfxbe5": {
       "index": "am",
-      "name": "Settings · Memory",
+      "name": "Settings · Memories · From a book",
       "style": {
         "background": "{color.bg}",
         "color": "{color.ink}",
@@ -175122,6 +176591,19 @@
       },
       "type": "text"
     },
+    "mIWXBJKi": {
+      "content": "What Ask AI remembers",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "Nhg7fidK",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "font-weight": 500,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "mJeqipfX": {
       "icon": "chevron-left",
       "index": "a0",
@@ -176238,6 +177720,19 @@
       },
       "type": "text"
     },
+    "mcLViAGq": {
+      "content": "Ask AI",
+      "index": "a0",
+      "name": "Part",
+      "parentId": "dSSoUzdy",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "mcVF2UyB": {
       "index": "a0",
       "name": "Text",
@@ -176672,6 +178167,19 @@
       },
       "type": "text"
     },
+    "mk45hivA": {
+      "content": "Seen on 1 page · p. 17",
+      "index": "a2",
+      "name": "Part",
+      "parentId": "XrxvJktm",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "mkLgIevi": {
       "index": "a000V",
       "name": "Heading line",
@@ -177041,14 +178549,16 @@
       "parentId": "C0cFiiq4",
       "style": {
         "-webkit-box-orient": "vertical",
-        "-webkit-line-clamp": 3,
+        "-webkit-line-clamp": 6,
         "color": "{color.ink}",
         "display": "-webkit-box",
         "font-family": "{font.body}",
-        "font-size": 14,
+        "font-size": 15,
         "font-weight": 400,
-        "line-height": "19px",
-        "overflow": "hidden"
+        "line-height": "24px",
+        "overflow": "hidden",
+        "overflow-wrap": "break-word",
+        "white-space": "pre-wrap"
       },
       "type": "text"
     },
@@ -179001,6 +180511,19 @@
       },
       "type": "frame"
     },
+    "nQBdJfZq": {
+      "content": "Memories",
+      "index": "a1",
+      "name": "Title",
+      "parentId": "zjl98mw5",
+      "style": {
+        "font-family": "{font.display}",
+        "font-size": 32,
+        "font-weight": 600,
+        "line-height": "40px"
+      },
+      "type": "text"
+    },
     "nQhxFbns": {
       "index": "a001",
       "name": "Spacer",
@@ -180061,6 +181584,17 @@
         "position": "relative",
         "user-select": "none",
         "width": 0
+      },
+      "type": "frame"
+    },
+    "niQ6GFCE": {
+      "index": "a1",
+      "name": "Actions",
+      "parentId": "LdNstPjF",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 2
       },
       "type": "frame"
     },
@@ -181820,6 +183354,17 @@
       },
       "type": "frame"
     },
+    "o9VWwaiZ": {
+      "componentId": "46QiZLNZ",
+      "index": "a1",
+      "name": "Segment",
+      "parentId": "jjCBE53r",
+      "props": {
+        "label": "OCR corrections",
+        "state": "default"
+      },
+      "type": "instance"
+    },
     "o9cqYwdA": {
       "css": "transition:\n  border-color {transition.duration-press} {ease.out},\n  opacity {transition.duration-press} {ease.out};",
       "index": "a0",
@@ -181883,6 +183428,24 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "oATqO1HH": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "YW9H8XZn",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "color": "{color.ink-3}",
+        "cursor": "pointer",
+        "display": "flex",
+        "gap": 4,
+        "margin-left": -6,
+        "padding": "2px 6px",
+        "width": "fit-content"
+      },
+      "type": "frame"
     },
     "oAyxwT6o": {
       "index": "a0",
@@ -182813,6 +184376,16 @@
       },
       "type": "text"
     },
+    "oQwK1WFa": {
+      "index": "a0",
+      "name": "Bar column",
+      "parentId": "w2QiV06y",
+      "style": {
+        "display": "flex",
+        "width": 720
+      },
+      "type": "frame"
+    },
     "oR1sEZC7": {
       "index": "a001",
       "name": "Title",
@@ -183171,6 +184744,17 @@
         "position": "absolute",
         "top": 8,
         "width": 28
+      },
+      "type": "frame"
+    },
+    "oXsaIH9h": {
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "lZMuY10s",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 4
       },
       "type": "frame"
     },
@@ -185792,6 +187376,17 @@
       },
       "type": "frame"
     },
+    "pIeKRgZZ": {
+      "index": "Zz",
+      "name": "Header",
+      "parentId": "uNWi2ooN",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 4
+      },
+      "type": "frame"
+    },
     "pIoHVzUm": {
       "css": "transition: transform {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  transform: scaleY(1.6);\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
       "index": "aW",
@@ -187098,6 +188693,18 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "pgONau7V": {
+      "content": "Library",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "87mtS2fA",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "font-weight": 500
+      },
+      "type": "text"
     },
     "pgf0BMpu": {
       "componentId": "RV1DOgzp",
@@ -190022,6 +191629,17 @@
         "font-size": 12
       },
       "type": "text"
+    },
+    "qUyxV4at": {
+      "index": "a0",
+      "name": "Header",
+      "parentId": "N3UaAbme",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 4
+      },
+      "type": "frame"
     },
     "qV7ce7pR": {
       "content": "دْ",
@@ -192975,6 +194593,18 @@
         "top": 2,
         "translate": "50% 0",
         "width": 5
+      },
+      "type": "frame"
+    },
+    "rIbZBLjN": {
+      "index": "a0",
+      "name": "Heading",
+      "parentId": "HgxqyrF5",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 2,
+        "padding": "0 4px"
       },
       "type": "frame"
     },
@@ -196028,6 +197658,20 @@
       },
       "type": "frame"
     },
+    "s2NEnFnG": {
+      "icon": "library-big",
+      "index": "a0",
+      "name": "Icon library-big",
+      "parentId": "87mtS2fA",
+      "set": "lucide",
+      "style": {
+        "color": "{color.accent}",
+        "flex-shrink": 0,
+        "height": 18,
+        "width": 18
+      },
+      "type": "icon"
+    },
     "s2WA5G2W": {
       "componentId": "ua9C67i7",
       "index": "a2",
@@ -196375,7 +198019,7 @@
     },
     "s7QrTJIK": {
       "index": "ao",
-      "name": "Settings · Memory · Choosing where it applies",
+      "name": "Settings · Memories · Choosing where it applies",
       "style": {
         "background": "{color.bg}",
         "color": "{color.ink}",
@@ -197371,19 +199015,6 @@
         "z-index": 5
       },
       "type": "frame"
-    },
-    "sN724GMO": {
-      "content": "Memory",
-      "index": "a0",
-      "name": "Title",
-      "parentId": "F2bBNPBo",
-      "style": {
-        "font-family": "{font.body}",
-        "font-size": 17,
-        "font-weight": 600,
-        "line-height": "24px"
-      },
-      "type": "text"
     },
     "sN7Mkeri": {
       "content": "المفيدُ بالوضعِ",
@@ -198951,6 +200582,19 @@
         "width": 10
       },
       "type": "frame"
+    },
+    "sqYsKWti": {
+      "content": "Settings",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "Sht8GmD4",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px"
+      },
+      "type": "text"
     },
     "sqlVxAsw": {
       "content": "2 more notes",
@@ -201285,6 +202929,18 @@
       },
       "type": "text"
     },
+    "tUwScOfp": {
+      "content": "Midad",
+      "index": "a1",
+      "name": "Name",
+      "parentId": "QR6D2Pn9",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 17,
+        "font-weight": 600
+      },
+      "type": "text"
+    },
     "tV4LhQ4D": {
       "index": "a0",
       "name": "Alternative",
@@ -202244,6 +203900,28 @@
       },
       "type": "frame"
     },
+    "tkIbu25Z": {
+      "componentId": "mUTXOEWB",
+      "index": "a0",
+      "name": "Input",
+      "overrides": {
+        "0fjuuwzx": {
+          "icon": "search"
+        },
+        "mUTXOEWB": {
+          "style": {
+            "width": 288
+          }
+        }
+      },
+      "parentId": "Rx44OFed",
+      "props": {
+        "value": "Search memories",
+        "withHelper": "no",
+        "withLabel": "no"
+      },
+      "type": "instance"
+    },
     "tkQeCuDM": {
       "index": "Za000",
       "name": "Line number",
@@ -202272,6 +203950,19 @@
         "font-size": 12,
         "font-weight": 400,
         "line-height": "16px"
+      },
+      "type": "text"
+    },
+    "tkgPGpXL": {
+      "content": "Settings",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "tzKrtBqG",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "font-weight": 500,
+        "line-height": "20px"
       },
       "type": "text"
     },
@@ -202623,6 +204314,19 @@
       },
       "type": "frame"
     },
+    "ttH0Rb4j": {
+      "icon": "arrow-left",
+      "index": "a0",
+      "name": "Icon arrow-left",
+      "parentId": "Cxw6RpcP",
+      "set": "lucide",
+      "style": {
+        "flex-shrink": 0,
+        "height": 16,
+        "width": 16
+      },
+      "type": "icon"
+    },
     "ttflzWPC": {
       "index": "a001VV",
       "name": "Line number",
@@ -202964,6 +204668,36 @@
         "line-height": "52px"
       },
       "type": "text"
+    },
+    "tzKrtBqG": {
+      "css": "transition:\n  color var(--transition-duration-press) ease,\n  background-color var(--transition-duration-press) ease;\n\n&:hover {\n  color: {color.ink};\n  background: color-mix(in oklab, var(--color-ink) 4%, transparent);\n}",
+      "index": "a0",
+      "name": "Crumb · Settings",
+      "parentId": "Ccrgbpg8",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "color": "{color.ink-3}",
+        "cursor": "pointer",
+        "display": "flex",
+        "gap": 4,
+        "margin-left": -6,
+        "padding": "2px 6px",
+        "width": "fit-content"
+      },
+      "type": "frame"
+    },
+    "tzORqbhJ": {
+      "index": "a0",
+      "name": "Heading",
+      "parentId": "UqniNssV",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 2,
+        "padding": "0 4px"
+      },
+      "type": "frame"
     },
     "tzUgT5lc": {
       "index": "Za000",
@@ -203336,6 +205070,19 @@
         "translate": "-31.36% 0"
       },
       "type": "frame"
+    },
+    "u5T4W5cO": {
+      "content": "متن الآجرومية",
+      "index": "a2",
+      "name": "Book",
+      "parentId": "3GOAnYsz",
+      "style": {
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 14,
+        "font-weight": 500
+      },
+      "type": "text"
     },
     "u5vvhxq7": {
       "icon": "message-square-text",
@@ -204568,6 +206315,19 @@
         "width": 720
       },
       "type": "frame"
+    },
+    "uNa1gZRS": {
+      "content": "Seen on 6 pages · last p. 30",
+      "index": "a2",
+      "name": "Part",
+      "parentId": "dSSoUzdy",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
     },
     "uNdU8Se3": {
       "componentId": "mUTXOEWB",
@@ -205963,6 +207723,17 @@
         "right": -5,
         "top": -4,
         "width": 7
+      },
+      "type": "frame"
+    },
+    "ulxZpUpz": {
+      "index": "Zz",
+      "name": "Header",
+      "parentId": "D6bmVdIz",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 4
       },
       "type": "frame"
     },
@@ -210625,6 +212396,23 @@
       },
       "type": "frame"
     },
+    "w2QiV06y": {
+      "index": "a0",
+      "name": "Back bar",
+      "parentId": "lftq7Iyu",
+      "style": {
+        "background": "{color.bg}",
+        "border-bottom": "1px solid {color.line}",
+        "display": "flex",
+        "flex-shrink": 0,
+        "justify-content": "center",
+        "padding": "10px 48px",
+        "position": "sticky",
+        "top": 0,
+        "z-index": 1
+      },
+      "type": "frame"
+    },
     "w2R5xLLx": {
       "index": "a9",
       "name": "Divider",
@@ -214283,6 +216071,21 @@
       },
       "type": "text"
     },
+    "x1TNHsEU": {
+      "css": "transition:\n  background-color 150ms var(--ease-out),\n  opacity 200ms var(--ease-out),\n  grid-template-rows 200ms var(--ease-out);\n\n&:hover {\n  background: {color.bg};\n}\n\n&[data-state=\"deleting\"] {\n  opacity: 0;\n}",
+      "index": "a3",
+      "name": "Memory · OCR correction",
+      "parentId": "D3clLpcI",
+      "style": {
+        "align-items": "flex-start",
+        "background": "{color.bg}",
+        "border-bottom": "1px solid {color.line}",
+        "display": "flex",
+        "gap": 16,
+        "padding": "12px 20px"
+      },
+      "type": "frame"
+    },
     "x1XKOMlM": {
       "index": "a3V",
       "name": "Note corner · end",
@@ -214910,6 +216713,19 @@
       },
       "type": "text"
     },
+    "xAXSDtS6": {
+      "content": "What Ask AI keeps between chats.",
+      "index": "a1",
+      "name": "Description",
+      "parentId": "tzORqbhJ",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "xAggxH3P": {
       "index": "a1",
       "name": "Alternative",
@@ -215106,6 +216922,19 @@
         "width": 14
       },
       "type": "icon"
+    },
+    "xF9xCBI7": {
+      "content": "What Ask AI remembers between chats: who you are, how you like answers, corrections you gave it, your goals for a book, and the OCR mistakes it has corrected.",
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "ulxZpUpz",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "line-height": "20px"
+      },
+      "type": "text"
     },
     "xFBilkzR": {
       "content": "4",
@@ -215846,19 +217675,6 @@
         "font-size": 26,
         "font-weight": 400,
         "line-height": "52px"
-      },
-      "type": "text"
-    },
-    "xPL4xlL1": {
-      "content": "What Ask AI remembers about you between chats: who you are, how you like answers, corrections you gave it, and your goals for a book.",
-      "index": "a1",
-      "name": "Description",
-      "parentId": "Bdj6hQEu",
-      "style": {
-        "color": "{color.ink-3}",
-        "font-family": "{font.body}",
-        "font-size": 13,
-        "line-height": "20px"
       },
       "type": "text"
     },
@@ -218834,6 +220650,21 @@
       },
       "type": "text"
     },
+    "yJEwDBxB": {
+      "content": "متن الآجرومية",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "k3JHiBzL",
+      "style": {
+        "color": "{color.ink-2}",
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 14,
+        "font-weight": 600,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "yJP7jYVJ": {
       "index": "a3V",
       "name": "Note corner · end",
@@ -218920,6 +220751,19 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "yKgrYvdf": {
+      "index": "a0",
+      "name": "Text",
+      "parentId": "LdNstPjF",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "flex-direction": "column",
+        "gap": 4,
+        "min-width": 0
+      },
+      "type": "frame"
     },
     "yKkkpbW2": {
       "componentId": "RV1DOgzp",
@@ -219167,6 +221011,19 @@
       },
       "type": "frame"
     },
+    "yQudXjAB": {
+      "content": "·",
+      "index": "a1",
+      "name": "Dot",
+      "parentId": "XrxvJktm",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
+    },
     "yQxb5dCn": {
       "index": "a007",
       "name": "Footnotes",
@@ -219389,6 +221246,17 @@
         "padding": "4px 10px"
       },
       "type": "frame"
+    },
+    "yVaSA8WL": {
+      "componentId": "46QiZLNZ",
+      "index": "a0",
+      "name": "Segment",
+      "parentId": "2tLjrmJM",
+      "props": {
+        "label": "About you",
+        "state": "selected"
+      },
+      "type": "instance"
     },
     "yWBuiloz": {
       "index": "ao",
@@ -223642,6 +225510,17 @@
         "display": "inline"
       },
       "type": "text"
+    },
+    "zjl98mw5": {
+      "index": "Zz",
+      "name": "Header",
+      "parentId": "uUNyV25X",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 4
+      },
+      "type": "frame"
     },
     "zjtnjom8": {
       "content": "Midad",

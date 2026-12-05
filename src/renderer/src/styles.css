@@ -790,3 +790,38 @@ body {
     transition-property: opacity;
   }
 }
+
+/*
+ * Settings and its nested screens (Memories): the screen below the back bar
+ * slides a short way, forward to the left and back to the right, while the bar
+ * stays put. Only while openSettingsScreen marks the move, so arriving from the
+ * library or a book crossfades as usual.
+ */
+:root[data-settings-nav] [data-settings-screen] {
+  view-transition-name: settings-screen;
+}
+::view-transition-group(settings-screen) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+  overflow: clip;
+}
+::view-transition-old(settings-screen) {
+  animation: list-out-to-left 100ms var(--ease-out) both;
+}
+::view-transition-new(settings-screen) {
+  animation: page-in-from-right 220ms var(--ease-out) 40ms both;
+}
+:root[data-settings-nav="back"]::view-transition-old(settings-screen) {
+  animation-name: list-out-to-right;
+}
+:root[data-settings-nav="back"]::view-transition-new(settings-screen) {
+  animation-name: page-in-from-left;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(settings-screen) {
+    animation: page-out 120ms ease-out both;
+  }
+  ::view-transition-new(settings-screen) {
+    animation: none;
+  }
+}

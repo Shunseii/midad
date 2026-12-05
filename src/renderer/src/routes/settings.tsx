@@ -1,4 +1,4 @@
-import { ArrowLeft, Brain, Check, ChevronsUpDown, ExternalLink, KeyRound, Minus, Pencil, Plug, Plus, RotateCw, Search, Server, Trash2, TriangleAlert, X } from "lucide-react";
+import { ArrowLeft, Brain, Check, ChevronLeft, ChevronRight, ChevronsUpDown, ExternalLink, KeyRound, Minus, Pencil, Plug, Plus, RotateCw, Search, Server, Trash2, TriangleAlert, X } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useId, useState } from "react";
 import { foldArabic } from "../../../shared/arabic";
 import type { Memory, MemoryType } from "../../../shared/memories";
@@ -35,7 +35,7 @@ export interface BookReturn {
 
 /** What a link into Settings can ask for: the section to land on, and the book to offer a way back to. */
 export interface SettingsState {
-  section: "appearance" | "devices" | "memory";
+  section?: "appearance" | "devices" | "memory";
   from?: BookReturn;
 }
 
@@ -437,10 +437,24 @@ const MemoryMeta = ({ memory }: { memory: Memory }) => (
         <span>edited</span>
       </>
     )}
+    {memory.type === "ocr_correction" && memory.occurrences.length > 0 && (
+      <>
+        <span aria-hidden>·</span>
+        <span data-memory-seen>{seenOn(memory)}</span>
+      </>
+    )}
     <span aria-hidden>·</span>
     <span>{memoryDate(memory.updatedAt)}</span>
   </span>
 );
+
+/** "Seen on 6 pages · last p. 30": how often Ask AI has corrected this mistake, and where last. */
+const seenOn = (memory: Memory) => {
+  const pages = plural({ count: memory.occurrences.length, one: "page", many: "pages" });
+  const last = [...memory.occurrences].sort((a, b) => b.seenAt - a.seenAt)[0];
+  if (last?.position == null) return `Seen on ${pages}`;
+  return memory.occurrences.length === 1 ? `Seen on ${pages} · p. ${last.position}` : `Seen on ${pages} · last p. ${last.position}`;
+};
 
 const MemoryEditor = ({ memory, onDone }: { memory: Memory; onDone: () => void }) => {
   const update = useUpdateMemory();
@@ -550,8 +564,16 @@ const GroupHeader = ({ group }: { group: MemoryGroup }) => (
   </div>
 );
 
-const MemorySection = () => {
+type MemoryFilter = "reader" | "ocr";
+
+const MEMORY_FILTERS: { value: MemoryFilter; label: string }[] = [
+  { value: "reader", label: "About you" },
+  { value: "ocr", label: "OCR corrections" },
+];
+
+const MemoryList = () => {
   const memories = useMemories();
+  const [filter, setFilter] = useState<MemoryFilter>("reader");
   const remove = useRemoveMemory();
   const restore = useRestoreMemory();
   const [query, setQuery] = useState("");
@@ -559,8 +581,12 @@ const MemorySection = () => {
   const [leaving, setLeaving] = useState<string | null>(null);
   const [removed, setRemoved] = useState<Memory | null>(null);
 
-  const all = memories.data ?? [];
+  const everything = memories.data ?? [];
+  const hasOcr = everything.some((m) => m.type === "ocr_correction");
+  const showingOcr = hasOcr && filter === "ocr";
+  const all = everything.filter((m) => (m.type === "ocr_correction") === showingOcr);
   const shown = query.trim() ? all.filter((memory) => matchesSearch({ memory, query })) : all;
+  const counted = showingOcr ? { one: "OCR correction", many: "OCR corrections" } : { one: "memory", many: "memories" };
 
   const onDelete = (memory: Memory) => {
     setLeaving(memory.id);
@@ -579,8 +605,8 @@ const MemorySection = () => {
   };
 
   return (
-    <Section title="Memory" description="What Ask AI remembers about you between chats: who you are, how you like answers, corrections you gave it, and your goals for a book.">
-      {all.length === 0 ? (
+    <div className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface">
+      {all.length === 0 && !hasOcr ? (
         memories.isPending ? (
           <div className="h-24" />
         ) : (
@@ -594,14 +620,15 @@ const MemorySection = () => {
         <>
           <div className="flex items-center gap-3 px-5 py-3">
             <TextField icon={Search} aria-label="Search memories" placeholder="Search memories" value={query} onChange={(e) => setQuery(e.target.value)} className="w-72" />
+            {hasOcr && <Segmented<MemoryFilter> label="Show" value={filter} onChange={setFilter} options={MEMORY_FILTERS} />}
             <span className="flex-1 text-right text-xs text-ink-3" aria-live="polite">
-              {query.trim() && shown.length === 0 ? `No memories match “${query.trim()}”` : plural({ count: shown.length, one: "memory", many: "memories" })}
+              {query.trim() && shown.length === 0 ? `No memories match “${query.trim()}”` : plural({ count: shown.length, ...counted })}
             </span>
           </div>
           {shown.length === 0 && (
             <div className="flex flex-col items-center gap-1 px-5 py-8 text-center transition-opacity duration-pop ease-out starting:opacity-0">
-              <span className="text-sm font-medium">No memories match</span>
-              <span className="text-xs text-ink-3">Try other words, or clear the search.</span>
+              <span className="text-sm font-medium">{query.trim() ? "No memories match" : showingOcr ? "No OCR corrections yet" : "Nothing remembered about you yet"}</span>
+              <span className="text-xs text-ink-3">{query.trim() ? "Try other words, or clear the search." : "Ask AI adds them here as it learns."}</span>
             </div>
           )}
           {groupMemories(shown).map((group) => (
@@ -634,8 +661,40 @@ const MemorySection = () => {
           </span>
         </Toast>
       )}
+    </div>
+  );
+};
+
+const AskAi = ({ from }: { from: BookReturn | undefined }) => {
+  const memories = useMemories();
+  const navigate = useNavigate();
+  const count = memories.data?.length;
+  return (
+    <Section title="Ask AI" description="What Ask AI keeps between chats.">
+      <button
+        type="button"
+        onClick={() => openSettingsScreen({ navigate, to: "/settings/memory", from, direction: "forward" })}
+        className="group flex min-h-16 items-center gap-6 rounded-2xl px-5 py-3 text-left transition-colors duration-press hover:bg-ink/4 focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <span className="flex flex-1 flex-col gap-0.5">
+          <span className="text-sm font-medium">What Ask AI remembers</span>
+          <span className="text-xs text-ink-3">Who you are, how you like answers, your corrections, and notes on each book</span>
+        </span>
+        {count !== undefined && <span className="text-small text-ink-3">{plural({ count, one: "memory", many: "memories" })}</span>}
+        <ChevronRight aria-hidden className="size-4 text-ink-3 transition-[translate,color] duration-press ease-out group-hover:translate-x-0.5 group-hover:text-ink-2 motion-reduce:transition-none" />
+      </button>
     </Section>
   );
+};
+
+/** Moves between Settings and its nested screens, keeping the book to go back to; the screen below the back bar slides the way it's going. */
+const openSettingsScreen = ({ navigate, to, from, direction }: { navigate: ReturnType<typeof useNavigate>; to: string; from: BookReturn | undefined; direction: "forward" | "back" }) => {
+  const root = document.documentElement;
+  root.dataset.settingsNav = direction;
+  void navigate(to, { state: (from ? { from } : {}) satisfies Partial<SettingsState>, viewTransition: true });
+  setTimeout(() => {
+    if (root.dataset.settingsNav === direction) delete root.dataset.settingsNav;
+  }, 600);
 };
 
 const Updates = () => {
@@ -723,31 +782,67 @@ const useLandOnSection = () => {
   }, [section]);
 };
 
+/** The sticky bar back to the book Settings was opened from, on Settings and its nested screens. */
+const BackBar = ({ from }: { from: BookReturn | undefined }) =>
+  from ? (
+    // Sticky, so it stays in reach after Settings lands on a section further down.
+    <div className="sticky top-0 z-10 border-b border-line bg-bg/95 backdrop-blur-sm">
+      <div className="mx-auto max-w-3xl px-12 py-2.5">
+        <BackToBook from={from} />
+      </div>
+    </div>
+  ) : null;
+
 export const SettingsRoute = () => {
   useLandOnSection();
-  const from = (useLocation().state as SettingsState | null)?.from;
+  const state = useLocation().state as SettingsState | null;
+  const from = state?.from;
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (state?.section === "memory") void navigate("/settings/memory", { replace: true, state: from ? { from } : {} });
+  }, [state?.section, from, navigate]);
   return (
     <>
-      {from && (
-        // Sticky, so it stays in reach after Settings lands on a section further down.
-        <div className="sticky top-0 z-10 border-b border-line bg-bg/95 backdrop-blur-sm">
-          <div className="mx-auto max-w-3xl px-12 py-2.5">
-            <BackToBook from={from} />
-          </div>
-        </div>
-      )}
-    <div className="mx-auto flex max-w-3xl flex-col gap-10 px-12 py-10">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-display font-semibold">Settings</h1>
-        <p className="text-sm text-ink-2">Appearance, reading, what Ask AI remembers, books and devices.</p>
-      </header>
-      <Appearance />
-      <Reading />
-      <MemorySection />
-      <Corpus />
-      <Devices />
-      <Updates />
-    </div>
+      <BackBar from={from} />
+      <div data-settings-screen className="mx-auto flex max-w-3xl flex-col gap-10 px-12 py-10">
+        <header className="flex flex-col gap-1">
+          <h1 className="font-display text-display font-semibold">Settings</h1>
+          <p className="text-sm text-ink-2">Appearance, reading, what Ask AI remembers, books and devices.</p>
+        </header>
+        <Appearance />
+        <Reading />
+        <AskAi from={from} />
+        <Corpus />
+        <Devices />
+        <Updates />
+      </div>
+    </>
+  );
+};
+
+/** Settings › Memories: everything Ask AI remembers, searchable and editable, with the way back to the book kept. */
+export const MemoriesRoute = () => {
+  const from = (useLocation().state as SettingsState | null)?.from;
+  const navigate = useNavigate();
+  const toSettings = () => openSettingsScreen({ navigate, to: "/settings", from, direction: "back" });
+  return (
+    <>
+      <BackBar from={from} />
+      <div data-settings-screen className="mx-auto flex max-w-3xl flex-col gap-8 px-12 py-10">
+        <header className="flex flex-col gap-1">
+          <button
+            type="button"
+            onClick={toSettings}
+            className="-ml-1.5 flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-small font-medium text-ink-3 transition-colors duration-press hover:bg-ink/4 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <ChevronLeft aria-hidden className="size-3.5" />
+            Settings
+          </button>
+          <h1 className="font-display text-display font-semibold">Memories</h1>
+          <p className="text-sm text-ink-2">What Ask AI remembers between chats: who you are, how you like answers, corrections you gave it, your goals for a book, and the OCR mistakes it has corrected.</p>
+        </header>
+        <MemoryList />
+      </div>
     </>
   );
 };
