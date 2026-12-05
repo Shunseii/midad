@@ -52,7 +52,7 @@ import { BookmarkList, BookmarkRibbon } from "../components/bookmarks";
 import { COVER_TRANSITION_MS, markClosingBook } from "../components/book-cover";
 import { bookmarkFolio } from "../lib/bookmarks";
 import { usePref } from "../lib/prefs";
-import { NOTE_PEEK_DELAY_MS, useFocusMode, useGlossMode, useHighlightStyle, useNoteIcons, useNotePeekDelay, usePageWidth } from "../lib/appearance";
+import { NOTE_PEEK_DELAY_MS, useFocusMode, useGlossMode, useHighlightStyle, useNoteIcons, useNoteOpen, useNotePeekDelay, usePageWidth } from "../lib/appearance";
 import { pageBalance } from "../lib/focus";
 import { useChromeHover } from "../lib/use-chrome-hover";
 import { useFocusChrome, useSteadyWhileHidden } from "../lib/use-focus-chrome";
@@ -491,6 +491,7 @@ export const ReaderRoute = () => {
   const openTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(openTimer.current), []);
   const [notePeekDelay] = useNotePeekDelay();
+  const [noteOpen] = useNoteOpen();
   const toolbarNow = useRef(toolbar);
   toolbarNow.current = toolbar;
   const [removal, setRemoval] = useState<{ id: number; message: string } | null>(null);
@@ -777,6 +778,8 @@ export const ReaderRoute = () => {
     }
     clearTimeout(closeTimer.current);
     if (toolbar || pageMenu || focusInNoteEditor() || noteEditor?.note?.id === note.id) return;
+    // With notes opened by a click, hovering only switches a peek that's already showing.
+    if (noteOpen === "click" && noteEditor?.mode !== "peek") return;
     if (noteEditor?.mode === "edit" && pointerInNote.current) return;
     // Right under the word, over any glosses there, so the pointer has no gap to cross into it.
     const open = () => setNoteEditor({ note, span: note.span, rect: target.element.getBoundingClientRect(), mode: "peek" });
@@ -806,7 +809,7 @@ export const ReaderRoute = () => {
     },
   };
 
-  const onWordClick = (word: WordTarget, highlight: Highlight | null) => {
+  const onWordClick = ({ target: word, highlight, note }: { target: WordTarget; highlight: Highlight | null; note: Note | null }) => {
     if (!window.getSelection()?.isCollapsed) return;
     if (word.letter !== null) {
       const ref = { part: word.part, line: word.ref.line, word: word.ref.word, letter: word.letter };
@@ -817,6 +820,13 @@ export const ReaderRoute = () => {
         document.activeElement.blur();
       }
       setTarget(takes ? ref : null);
+    }
+    if (noteOpen === "click" && note) {
+      if (noteEditor?.note?.id === note.id) return;
+      clearTimeout(closeTimer.current);
+      setToolbar(null);
+      setNoteEditor({ note, span: note.span, rect: word.element.getBoundingClientRect(), mode: "peek" });
+      return;
     }
     if (!highlight) return;
     setNoteEditor(null);

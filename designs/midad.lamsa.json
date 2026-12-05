@@ -22873,6 +22873,19 @@
       },
       "type": "instance"
     },
+    "676nso0O": {
+      "index": "a4V",
+      "name": "Row · Open notes",
+      "parentId": "PdCHNR5c",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 24,
+        "min-height": 64,
+        "padding": "12px 20px"
+      },
+      "type": "frame"
+    },
     "67PcQzyG": {
       "content": "١",
       "index": "a1",
@@ -48914,6 +48927,18 @@
       },
       "type": "frame"
     },
+    "D8D0aSz4": {
+      "index": "a0",
+      "name": "Text",
+      "parentId": "676nso0O",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "flex-direction": "column",
+        "gap": 2
+      },
+      "type": "frame"
+    },
     "D8QReurG": {
       "componentId": "RV1DOgzp",
       "index": "a0",
@@ -71423,6 +71448,18 @@
       },
       "type": "frame"
     },
+    "JNWrmUv8": {
+      "componentId": "46QiZLNZ",
+      "index": "a0",
+      "name": "Segment",
+      "parentId": "yHvrr8SZ",
+      "props": {
+        "label": "On hover",
+        "state": "selected"
+      },
+      "style": {},
+      "type": "instance"
+    },
     "JNkZiPsM": {
       "content": "11",
       "index": "a000",
@@ -81047,6 +81084,19 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "M9rJlzRy": {
+      "content": "Resting the pointer on a noted word shows its note",
+      "index": "a1",
+      "name": "Hint",
+      "parentId": "D8D0aSz4",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "line-height": "16px"
+      },
+      "type": "text"
     },
     "MAJJXxRt": {
       "content": "١",
@@ -99513,6 +99563,19 @@
       },
       "type": "frame"
     },
+    "RGLKR0cC": {
+      "content": "Open notes",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "D8D0aSz4",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "font-weight": 500,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "RGU9Co46": {
       "content": "، ",
       "index": "a00004",
@@ -108239,6 +108302,24 @@
         "line-height": "52px"
       },
       "type": "text"
+    },
+    "Te9fUFTi": {
+      "componentId": "ua9C67i7",
+      "index": "a1",
+      "name": "Button",
+      "overrides": {
+        "O46dZG6P": {
+          "icon": "scan-text"
+        }
+      },
+      "parentId": "tEpC5OeI",
+      "props": {
+        "label": "Check the text against the scan",
+        "size": "sm",
+        "variant": "secondary",
+        "withIcon": "yes"
+      },
+      "type": "instance"
     },
     "TeKdNnFR": {
       "icon": "chevron-left",
@@ -167281,6 +167362,18 @@
       },
       "type": "frame"
     },
+    "kCoh8aEY": {
+      "componentId": "46QiZLNZ",
+      "index": "a1",
+      "name": "Segment",
+      "parentId": "yHvrr8SZ",
+      "props": {
+        "label": "On click",
+        "state": "default"
+      },
+      "style": {},
+      "type": "instance"
+    },
     "kCpEPx6h": {
       "css": "transition: border-color 150ms {ease.out};\n\n&:hover {\n  border-color: {color.ink-3};\n}",
       "index": "a001",
@@ -218617,6 +218710,20 @@
         "width": 18
       },
       "type": "icon"
+    },
+    "yHvrr8SZ": {
+      "index": "a1",
+      "name": "Segmented control",
+      "parentId": "676nso0O",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface-2}",
+        "border-radius": 8,
+        "display": "flex",
+        "gap": 2,
+        "padding": 3
+      },
+      "type": "frame"
     },
     "yHynxlVn": {
       "index": "a000",

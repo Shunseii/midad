@@ -7,7 +7,7 @@ import type { Theme } from "../../../shared/ipc";
 import { LARGEST, SMALLEST, stepScale } from "../components/display-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge, Button, cx, IconButton, Segmented, Switch, TextField, Toast, ToastAction } from "../components/ui";
-import { GLOSS_HINTS, GLOSS_MODES, NOTE_MARK_HINTS, NOTE_MARKS, NOTE_PEEK_DELAY_HINTS, NOTE_PEEK_DELAYS, type GlossMode, type HighlightStyle, type NoteIcons, type NotePeekDelay, type PageWidth, useFocusMode, useGlossMode, useHighlightStyle, useNoteIcons, useNotePeekDelay, usePageWidth, useTheme } from "../lib/appearance";
+import { GLOSS_HINTS, GLOSS_MODES, NOTE_MARK_HINTS, NOTE_MARKS, NOTE_OPEN_HINTS, NOTE_OPENS, NOTE_PEEK_DELAY_HINTS, NOTE_PEEK_DELAYS, type NoteOpen, type GlossMode, type HighlightStyle, type NoteIcons, type NotePeekDelay, type PageWidth, useFocusMode, useGlossMode, useHighlightStyle, useNoteIcons, useNoteOpen, useNotePeekDelay, usePageWidth, useTheme } from "../lib/appearance";
 import type { FocusChoice } from "../lib/focus";
 import { ariaKeyShortcuts } from "../lib/keymap";
 import { ON_LAUNCH_PREF, type OnLaunch } from "../lib/launch";
@@ -138,6 +138,7 @@ const Reading = () => {
   const [hashiyaMarkers, setHashiyaMarkers] = usePref({ key: "reader.hashiyaMarkers", fallback: true });
   const [noteIcons, setNoteIcons] = useNoteIcons();
   const [notePeekDelay, setNotePeekDelay] = useNotePeekDelay();
+  const [noteOpen, setNoteOpen] = useNoteOpen();
   const [onLaunch, setOnLaunch] = usePref(ON_LAUNCH_PREF);
   return (
     <Section title="Reading" description="Where Midad opens, and the page's text. Text size and harakat are also in the reader's Display menu.">
@@ -169,9 +170,14 @@ const Reading = () => {
       <Row title="Note marks" hint={NOTE_MARK_HINTS[noteIcons]}>
         <Segmented<NoteIcons> label="Note marks" value={noteIcons} onChange={setNoteIcons} options={NOTE_MARKS} />
       </Row>
-      <Row title="Note peek delay" hint={NOTE_PEEK_DELAY_HINTS[notePeekDelay]}>
-        <Segmented<NotePeekDelay> label="Note peek delay" value={notePeekDelay} onChange={setNotePeekDelay} options={NOTE_PEEK_DELAYS} />
+      <Row title="Open notes" hint={NOTE_OPEN_HINTS[noteOpen]}>
+        <Segmented<NoteOpen> label="Open notes" value={noteOpen} onChange={setNoteOpen} options={NOTE_OPENS} />
       </Row>
+      {noteOpen === "hover" && (
+        <Row title="Note peek delay" hint={NOTE_PEEK_DELAY_HINTS[notePeekDelay]}>
+          <Segmented<NotePeekDelay> label="Note peek delay" value={notePeekDelay} onChange={setNotePeekDelay} options={NOTE_PEEK_DELAYS} />
+        </Row>
+      )}
     </Section>
   );
 };

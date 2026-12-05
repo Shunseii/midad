@@ -167,7 +167,7 @@ export const NotePeek = ({ note, lineLabel, onEdit }: { note: Note; lineLabel: s
     onClick={onEdit}
     className="group flex w-64 flex-col gap-1.5 rounded-xl bg-surface-3 px-3 py-2.5 text-left shadow-float hover:ring-1 hover:ring-accent"
   >
-    <span dir="auto" className="line-clamp-3 text-sm leading-snug text-ink [unicode-bidi:plaintext]">
+    <span dir="auto" className="line-clamp-6 text-body break-words whitespace-pre-wrap text-ink [unicode-bidi:plaintext]">
       {note.body}
     </span>
     <span className="flex items-center gap-2 text-xs text-ink-3">
@@ -191,7 +191,7 @@ export const NoteRowPeek = ({ notes, onEdit, onTint }: { notes: Note[]; onEdit: 
         onFocus={() => onTint(note.id)}
         className="group flex flex-col gap-1 rounded-lg px-2.5 py-2 text-left transition-colors duration-press ease-out hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <span dir="auto" className="line-clamp-2 text-sm leading-snug text-ink [unicode-bidi:plaintext]">
+        <span dir="auto" className="line-clamp-3 text-body break-words whitespace-pre-wrap text-ink [unicode-bidi:plaintext]">
           {note.body}
         </span>
         <span className="flex items-center gap-2 text-xs text-ink-3">

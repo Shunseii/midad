@@ -54,8 +54,8 @@ export const checks = [
   [
     "page starters coach rather than answer, and Check my understanding waits for the reader",
     async (page) => {
-      const starters = await page.ev(`[...document.querySelectorAll("button")].map((b) => b.textContent.trim()).filter((t) => /Quiz me|Check my|Key terms|Translate|Summarise/.test(t))`);
-      assert.deepEqual(starters, ["Quiz me on this page", "Check my understanding", "Key terms on this page"]);
+      const starters = await page.ev(`[...document.querySelectorAll("button")].map((b) => b.textContent.trim()).filter((t) => /Quiz me|Check my|Check the text|Key terms|Translate|Summarise/.test(t))`);
+      assert.deepEqual(starters, ["Quiz me on this page", "Check my understanding", "Key terms on this page", "Check the text against the scan"]);
       await page.click(buttonByText("Check my understanding"));
       await page.sleep(200);
       assert.equal(await page.ev(`document.querySelector("${COMPOSER}").innerText.trim()`), "My understanding of this page:");

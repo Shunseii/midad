@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowUp, BookA, Check, ChevronDown, Copy, History, LoaderCircle, Sparkles, Lightbulb, MessageCircleQuestion, NotebookPen, Pencil, PenLine, Quote as QuoteIcon, RotateCcw, SendHorizontal, Square, SquarePen, Star, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, BookA, Check, ChevronDown, Copy, History, LoaderCircle, Sparkles, Lightbulb, MessageCircleQuestion, NotebookPen, Pencil, PenLine, Quote as QuoteIcon, RotateCcw, ScanText, SendHorizontal, Square, SquarePen, Star, Trash2, X } from "lucide-react";
 import { useDone } from "../lib/use-done";
 import { type ClipboardEvent, type KeyboardEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -1011,6 +1011,12 @@ const CiteChip = ({
           { icon: MessageCircleQuestion, label: "Quiz me on this page", question: "Quiz me on this page. Ask one question at a time and wait for my answer before the next. Don't give answers unless I ask." },
           { icon: PenLine, label: "Check my understanding", draft: "My understanding of this page: " },
           { icon: BookA, label: "Key terms on this page", question: "List the key technical terms on this page for me to look up. Don't define them." },
+          {
+            icon: ScanText,
+            label: "Check the text against the scan",
+            question:
+              "Check this page's text against its scan. List each place the transcription differs from the scan (a misread word, a missing or extra word, a gloss on the wrong words), quoting the text and what the scan shows. Don't fix anything until I say which to fix.",
+          },
         ];
 
     return (

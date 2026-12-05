@@ -103,3 +103,21 @@ export const ThemeSync = () => {
   }, [theme]);
   return null;
 };
+
+/** What opens a note's peek: resting the pointer on its words, or clicking them. */
+export type NoteOpen = "hover" | "click";
+
+export const NOTE_OPENS: { value: NoteOpen; label: string }[] = [
+  { value: "hover", label: "On hover" },
+  { value: "click", label: "On click" },
+];
+
+export const NOTE_OPEN_HINTS: Record<NoteOpen, string> = {
+  hover: "Resting the pointer on a noted word shows its note",
+  click: "A noted word shows its note only when you click it",
+};
+
+export const useNoteOpen = () => {
+  const [stored, set] = usePref<unknown>({ key: "reader.noteOpen", fallback: "hover" });
+  return [stored === "click" ? "click" : "hover", set as (next: NoteOpen) => void] as const;
+};

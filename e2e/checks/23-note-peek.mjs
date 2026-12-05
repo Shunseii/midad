@@ -7,6 +7,7 @@ export const name = "Note peek";
 const PEEK = "[data-slot=popover-content] [data-note-peek]";
 const ARROW = "[data-slot=popover-arrow]";
 const WORD = `[data-part=matn][data-line="3"][data-w="2"]`;
+const LINED = `[data-part=matn][data-line="4"][data-w="1"]`;
 
 const arrowLook = (page) =>
   page.ev(`(() => {
@@ -21,20 +22,24 @@ const arrowLook = (page) =>
   })()`);
 
 /** Picks the note peek delay in Settings, as the reader would. */
-const chooseDelay = async (page, label) => {
-  await page.go("#/settings", `!!document.querySelector('[aria-label="Note peek delay"]')`);
-  const option = `[...document.querySelectorAll('[aria-label="Note peek delay"] [role=tab]')].find((b) => b.textContent.trim() === ${JSON.stringify(label)})`;
+const choose = async (page, { setting, label, key, value }) => {
+  await page.go("#/settings", `!!document.querySelector('[aria-label="${setting}"]')`);
+  const option = `[...document.querySelectorAll('[aria-label="${setting}"] [role=tab]')].find((b) => b.textContent.trim() === ${JSON.stringify(label)})`;
   await page.ev(`${option}.scrollIntoView({ block: "center" })`);
   await page.sleep(200);
   await page.click(`js:${option}`);
-  await page.waitFor(`localStorage.getItem("midad.reader.notePeekDelay") === ${JSON.stringify(JSON.stringify(label.toLowerCase()))}`, { message: `Settings didn't save ${label}` });
+  await page.waitFor(`localStorage.getItem("midad.reader.${key}") === ${JSON.stringify(JSON.stringify(value))}`, { message: `Settings didn't save ${label}` });
 };
+
+const chooseDelay = (page, label) => choose(page, { setting: "Note peek delay", label, key: "notePeekDelay", value: label.toLowerCase() });
 
 export const checks = [
   [
     "a hovered peek's ring runs round its arrow, which sits in front; unhovered the arrow has no ring",
     async (page) => {
       await page.ev(`window.midad["notes.add"](${JSON.stringify({ bookId: LONG_BOOK, position: 40, span: { part: "matn", start: { line: 3, word: 2 }, end: { line: 3, word: 3 } }, body: "ملاحظة" })})`);
+      await page.ev(`window.midad["notes.add"](${JSON.stringify({ bookId: LONG_BOOK, position: 40, span: { part: "matn", start: { line: 4, word: 1 }, end: { line: 4, word: 1 } }, body: "سطر أول\nسطر ثان" })}).then(() => "ok", (e) => String(e))`).then((r) => assert.equal(r, "ok", "couldn't add the two-line note"));
+      assert.ok(await page.ev(`window.midad["annotations.list"]({ bookId: ${JSON.stringify(LONG_BOOK)}, position: 40 }).then((a) => a.notes.some((n) => n.body.includes("\\n")))`), "the two-line note isn't saved with its line break");
       await openReader(page, { bookId: LONG_BOOK, position: 40 });
       await page.ev(`document.querySelector('${WORD}').scrollIntoView({ block: "start" })`);
       await page.sleep(300);
@@ -89,6 +94,30 @@ export const checks = [
       await page.sleep(120);
       assert.equal(await peekShown(), true, "with no wait the peek didn't show at once");
       await chooseDelay(page, "Short");
+    },
+  ],
+  [
+    "with notes opened on click, hovering shows nothing and a click shows the peek, its lines kept",
+    async (page) => {
+      await choose(page, { setting: "Open notes", label: "On click", key: "noteOpen", value: "click" });
+      assert.equal(await page.ev(`!!document.querySelector('[aria-label="Note peek delay"]')`), false, "the delay still shows with notes opened on click");
+      await openReader(page, { bookId: LONG_BOOK, position: 40 });
+      await page.ev(`document.querySelector('${LINED}').scrollIntoView({ block: "start" })`);
+      await page.sleep(800);
+      const word = await page.rectOf(LINED);
+      await page.move(word.cx, word.cy);
+      await page.sleep(1000);
+      assert.equal(await page.ev(`document.querySelector('${LINED}').matches(":hover")`), true, "the pointer isn't on the noted word");
+      assert.equal(await page.ev(`!!document.querySelector("${PEEK}")`), false, "hovering showed the peek with notes opened on click");
+
+      await page.ev(`document.querySelector('${LINED}').scrollIntoView({ block: "center" })`);
+      await page.sleep(300);
+      await page.click(LINED);
+      await page.waitFor(`!!document.querySelector("${PEEK}")`, { message: "clicking the noted words didn't show the peek" });
+      const lines = await page.ev(`(() => { const s = document.querySelector("${PEEK} span"); return { text: s.innerText, white: getComputedStyle(s).whiteSpace }; })()`);
+      assert.equal(lines.white, "pre-wrap", "the peek doesn't keep the note's line breaks");
+      assert.match(lines.text, /سطر أول\n سطر ثان|سطر أول\nسطر ثان/, `the note's two lines ran together in the peek: ${JSON.stringify(lines.text)}`);
+      await choose(page, { setting: "Open notes", label: "On hover", key: "noteOpen", value: "hover" });
     },
   ],
 ];

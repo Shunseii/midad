@@ -218,7 +218,7 @@ interface LineProps {
   /** Changes when the text may have reflowed, so the glosses are laid out again. */
   layoutKey: string;
   onWordHover: (target: WordTarget, note: Note | null) => void;
-  onWordClick: (target: WordTarget, highlight: Highlight | null) => void;
+  onWordClick: (input: { target: WordTarget; highlight: Highlight | null; note: Note | null }) => void;
 }
 
 const tintedAt = ({ notes, tinted, part, ref }: { notes: Note[]; tinted: ReadonlySet<string>; part: Part; ref: WordRef }) =>
@@ -372,7 +372,7 @@ const Line = ({ part, line, text, glosses, annotations, sweep, display, tinted, 
             if (note) onWordHover(target(e), null);
             hoverWords(token.word, false);
           }}
-          onClick={(e) => onWordClick(target(e), highlight)}
+          onClick={(e) => onWordClick({ target: target(e), highlight, note })}
           style={at !== undefined && sweep ? sweepStyle({ sweep, at }) : undefined}
           className={cx(
             highlight && MARK_BAND[highlight.color],
