@@ -8,6 +8,7 @@ import {
   type Highlight,
   type HighlightColor,
   type LetterRef,
+  type LineRef,
   lineSpan,
   lineText,
   type Note,
@@ -243,7 +244,7 @@ export const createAnnotations = ({ db, now = Date.now }: { db: DatabaseSync; no
   const harakatAtLetter = ({ bookId, fileId, ref }: { bookId: string; fileId: string; ref: LetterRef }) =>
     harakatByLetter({ user, bookId, fileId }).get(letterKey(ref)) ?? [];
 
-  return {
+  const api = {
     /** A page this device doesn't have (a book in the library elsewhere, not imported here) has nothing to list. */
     async listForPage({ bookId, position }: { bookId: string; position: number }): Promise<PageAnnotations> {
       const row = db.prepare("SELECT file_id, position, source FROM pages WHERE book_id = ? AND position = ?").get(bookId, position) as unknown as PageRow | undefined;
@@ -340,6 +341,41 @@ export const createAnnotations = ({ db, now = Date.now }: { db: DatabaseSync; no
     async removeHighlight({ id }: { id: string }): Promise<void> {
       if (!user.row({ table: "highlights", id })) throw new Error(`There is no highlight with id ${id}.`);
       user.store.delRow("highlights", id);
+    },
+
+    /**
+     * Puts a highlight or a note on other words of its page, keeping who made it, its colour or
+     * body, and when: for following words a corpus edit moved that the automatic realignment
+     * couldn't. A line note takes a line and keeps covering all of it.
+     */
+    async moveAnchored({ table, id, target }: { table: "highlights" | "notes"; id: string; target: { span: Span } | { line: LineRef } }): Promise<{ quote: string; span: Span }> {
+      const existing = user.row({ table, id });
+      if (!existing) throw new Error(`There is no ${table === "highlights" ? "highlight" : "note"} with id ${id}.`);
+      if (existing.kind === "page") throw new Error("A page note isn't on any words, so it can't move.");
+      const row = db.prepare("SELECT file_id, position, source FROM pages WHERE book_id = ? AND file_id = ?").get(String(existing.bookId), String(existing.fileId)) as unknown as PageRow | undefined;
+      if (!row) throw new Error("Its page isn't in the library.");
+      const page = toPage(row);
+      const isLine = existing.kind === "line";
+      if (isLine !== "line" in target) throw new Error(isLine ? "A line note moves to a line: give --line <n>." : "Give the words with --line <n> --words <a[-b]>, or --from and --to.");
+      const span = "line" in target ? lineSpan({ page, ...target.line }) : target.span;
+      if (!span) throw new Error(`That line of page ${row.position} has no words.`);
+      const quote = quoteSpan({ page, span });
+      user.rewriteRow({ table, id, row: { ...existing, span: JSON.stringify(span), quote, textRev: textRev(row.source) } });
+      return { quote, span };
+    },
+
+    /** Moves the marks on one letter to another, keeping who put them there. */
+    async moveHarakat({ bookId, position, from, to }: { bookId: string; position: number; from: LetterRef; to: LetterRef }): Promise<void> {
+      const row = pageAt({ bookId, position });
+      const [current] = harakatAtLetter({ bookId, fileId: row.file_id, ref: from });
+      if (!current) throw new Error(`There are no harakat at ${describeRef(from)} on page ${position}.`);
+      if (describeRef(from) === describeRef(to)) return;
+      const [, marks] = current;
+      await api.setHarakat({ bookId, position, ...to, marks: String(marks.marks), author: marks.author as Author });
+      const left = harakatAtLetter({ bookId, fileId: row.file_id, ref: from });
+      user.store.transaction(() => {
+        for (const [id] of left) user.store.delRow("harakat", id);
+      });
     },
 
     /** Adds a note on some words, a whole line, or the page. A page has at most one page note. */
@@ -459,6 +495,7 @@ export const createAnnotations = ({ db, now = Date.now }: { db: DatabaseSync; no
       return inSpan.map((rows) => ({ ref: toLetterRef(rows[0]?.[1] ?? {}), marks: String(rows[0]?.[1].marks) }));
     },
   };
+  return api;
 };
 
 export type Annotations = ReturnType<typeof createAnnotations>;

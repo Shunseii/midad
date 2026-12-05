@@ -139,3 +139,26 @@ export const formatFullEntry = (entry: BaharFullEntry): string => {
   if (entry.morphology) lines.push(`morphology: ${canonical(entry.morphology)}`);
   return `${lines.join("\n")}\n`;
 };
+
+/**
+ * The whole new word for `bahar add`, from the add flags and --set together, so one add can save
+ * every field (morphology, antonyms, several examples). A field given both ways is refused, except
+ * tags, which are merged. Every word Midad adds is tagged "midad".
+ */
+export const planAdd = ({ flags, set = {}, types }: { flags: FieldValues; set?: FieldValues; types: readonly string[] }): FieldValues & { tags: string[] } => {
+  const clash = Object.keys(set).filter((field) => field !== "tags" && field in flags);
+  if (clash.length) throw new BaharEditError(`${clash.join(", ")} given both as a flag and in --set. Give each field once.`);
+  const listOf = (value: unknown, from: string): string[] => {
+    if (value === undefined || value === null) return [];
+    const items = asItems(value);
+    if (!items.every((t): t is string => typeof t === "string")) throw new BaharEditError(`${from} tags are a list of strings, such as ["nahw"].`);
+    return items;
+  };
+  const word: FieldValues = { ...flags, ...set };
+  const missing = (["word", "translation", "type"] as const).filter((field) => typeof word[field] !== "string" || !(word[field] as string).trim());
+  if (missing.length) throw new BaharEditError(`Missing ${missing.map((f) => `--${f}`).join(", ")}. Give each with its flag or in --set.`);
+  if (!types.includes(word.type as string)) throw new BaharEditError(`--type is one of ${types.join(", ")}.`);
+  const tags = [...new Set([...listOf(flags.tags, "--tags"), ...listOf(set.tags, "--set"), "midad"].map((t) => t.trim()).filter(Boolean))];
+  for (const field of Object.keys(word)) if (word[field as EditableField] === null) delete word[field as EditableField];
+  return { ...word, tags };
+};

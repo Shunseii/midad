@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { z } from "zod";
 import { type BaharFullEntry, type EditPlan, type FieldValues, planEdit } from "./bahar-edit";
-import { DEFAULT_LIMIT, MAX_LIMIT, type BaharEntry, searchArgs, searchSql, toEntry, toFullEntry } from "./bahar-search";
+import { DEFAULT_LIMIT, MAX_LIMIT, type BaharEntry, hasFilters, type SearchFilters, searchArgs, searchQuery, toEntry, toFullEntry } from "./bahar-search";
 
 /**
  * The reader's Bahar dictionary (their Arabic vocabulary and flashcard app), for Ask AI: a
@@ -21,16 +21,14 @@ export interface BaharExample {
   translation?: string;
 }
 
-/** One item of the JSON array `bahar add` reads on stdin. */
-export interface BaharWord {
+/** One item of the JSON array `bahar add` reads on stdin: the required fields, and any others Bahar takes. */
+export type BaharWord = FieldValues & {
   word: string;
   translation: string;
   type: BaharWordType;
-  root?: string[];
   tags: string[];
-  definition?: string;
-  examples?: BaharExample[];
-}
+  examples?: unknown[];
+};
 
 export interface BaharRun {
   code: number | null;
@@ -220,12 +218,17 @@ export const createBahar = ({ run, candidates, connect, timeoutMs = TIMEOUT_MS }
     }
   };
 
-  const search = async ({ query, limit = DEFAULT_LIMIT }: { query: string; limit?: number }): Promise<BaharEntry[]> => {
-    const args = searchArgs({ query, limit: Math.min(Math.max(1, limit), MAX_LIMIT) });
-    if (!args) throw new BaharError("Say what to search for: midad bahar search <word or meaning>.");
+  /** Words matching the query, narrowed by the filters; with only filters, the newest that match. */
+  const search = async ({ query = "", filters = {}, limit = DEFAULT_LIMIT }: { query?: string; filters?: SearchFilters; limit?: number }): Promise<BaharEntry[]> => {
+    if (query.trim() ? !searchArgs({ query, limit: 1 }) : !hasFilters(filters)) {
+      throw new BaharError("Say what to search for: midad bahar search <word or meaning>, or filter with --tag, --type, --root or --added-since.");
+    }
     return withDictionary({
       action: "search the dictionary",
-      use: async ({ db, columns }) => (await db.execute({ sql: searchSql(columns), args })).rows.map(toEntry),
+      use: async ({ db, columns }) => {
+        const built = searchQuery({ columns, query, filters, limit: Math.min(Math.max(1, limit), MAX_LIMIT) });
+        return built ? (await db.execute(built)).rows.map(toEntry) : [];
+      },
     });
   };
 

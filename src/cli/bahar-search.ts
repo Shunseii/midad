@@ -48,6 +48,8 @@ export interface BaharEntry {
   root: string[];
   tags: string[];
   definition: string | null;
+  /** The day the word was saved, YYYY-MM-DD, when the dictionary records it. */
+  added?: string;
 }
 
 const OPTIONAL_COLUMNS = ["type", "root", "tags", "definition"] as const;
@@ -59,7 +61,7 @@ type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
  * Ranks exact matches, then prefixes, then substrings; within each, the word before the root
  * and the translation, and strict folding before loose.
  */
-export const searchSql = (columns: ReadonlySet<string>): string => {
+export const searchSql = (columns: ReadonlySet<string>, { where = [] }: { where?: string[] } = {}): string => {
   const has = (c: OptionalColumn) => columns.has(c);
   const strict = normalizedSql("word");
   const loose = normalizedLooseSql("word");
@@ -84,8 +86,81 @@ export const searchSql = (columns: ReadonlySet<string>): string => {
     like(translation, substring(3)),
   ];
   const rank = `CASE ${tiers.map((t, i) => `WHEN ${t} THEN ${i}`).join(" ")} END`;
-  const select = ["id", "word", "translation", ...OPTIONAL_COLUMNS.map((c) => (has(c) ? c : `NULL AS ${c}`))].join(", ");
-  return `SELECT ${select}, rank FROM (SELECT *, ${rank} AS rank FROM dictionary_entries AS entry) WHERE rank IS NOT NULL ORDER BY rank, length(${strict}), word LIMIT ?5`;
+  return `SELECT ${selectList(columns)}, rank FROM (SELECT *, ${rank} AS rank FROM dictionary_entries AS entry) AS entry WHERE ${["rank IS NOT NULL", ...where].join(" AND ")} ORDER BY rank, length(${strict}), word LIMIT ?5`;
+};
+
+/** created_at as Unix seconds, whether Bahar stored seconds, milliseconds or an ISO date. */
+const ADDED_SECONDS =
+  "(CASE typeof(entry.created_at) WHEN 'text' THEN CAST(strftime('%s', entry.created_at) AS INTEGER) ELSE (CASE WHEN entry.created_at > 100000000000 THEN entry.created_at / 1000 ELSE entry.created_at END) END)";
+
+const selectList = (columns: ReadonlySet<string>) =>
+  [
+    "id",
+    "word",
+    "translation",
+    ...OPTIONAL_COLUMNS.map((c) => (columns.has(c) ? c : `NULL AS ${c}`)),
+    columns.has("created_at") ? `date(${ADDED_SECONDS}, 'unixepoch') AS added` : "NULL AS added",
+  ].join(", ");
+
+/** Narrows a search, or lists words without a query. Every filter given must match. */
+export interface SearchFilters {
+  /** Tags the word has, each matched whole and case-insensitively. */
+  tags?: string[];
+  type?: string;
+  /** The root's letters, as parseRoot gives them. */
+  root?: string[];
+  /** Words saved on or after this moment, in Unix seconds. */
+  since?: number;
+}
+
+export const hasFilters = (filters: SearchFilters) => Boolean(filters.tags?.length || filters.type || filters.root?.length || filters.since !== undefined);
+
+/** WHERE clauses for the filters, numbering their parameters from `from`. A filter on a column the table lacks matches nothing. */
+const filterClauses = ({ columns, filters, from }: { columns: ReadonlySet<string>; filters: SearchFilters; from: number }) => {
+  const where: string[] = [];
+  const args: (string | number)[] = [];
+  const param = (value: string | number) => {
+    args.push(value);
+    return `?${from + args.length - 1}`;
+  };
+  const tagName = "lower(CASE WHEN tag.type = 'object' THEN json_extract(tag.value, '$.name') ELSE tag.value END)";
+  for (const tag of filters.tags ?? []) {
+    where.push(
+      columns.has("tags")
+        ? `(json_valid(entry.tags) AND json_type(entry.tags) = 'array' AND EXISTS (SELECT 1 FROM json_each(entry.tags) AS tag WHERE ${tagName} = ${param(tag.toLowerCase())}))`
+        : "0",
+    );
+  }
+  if (filters.type) where.push(columns.has("type") ? `entry.type = ${param(filters.type)}` : "0");
+  if (filters.root?.length) {
+    where.push(
+      columns.has("root")
+        ? `(json_valid(entry.root) AND json_type(entry.root) = 'array' AND (SELECT group_concat(${normalizedSql("value")}, '') FROM json_each(entry.root)) = ${param(normalizeArabic(filters.root.join("")))})`
+        : "0",
+    );
+  }
+  if (filters.since !== undefined) where.push(columns.has("created_at") ? `${ADDED_SECONDS} >= ${param(filters.since)}` : "0");
+  return { where, args };
+};
+
+/**
+ * The SELECT and its parameters for a search: ranked by how well the word matches when there's a
+ * query, newest first when there are only filters. Null when there's neither.
+ */
+export const searchQuery = ({ columns, query = "", filters = {}, limit }: { columns: ReadonlySet<string>; query?: string; filters?: SearchFilters; limit: number }) => {
+  if (query.trim()) {
+    const args = searchArgs({ query, limit });
+    if (!args) return null;
+    const narrowed = filterClauses({ columns, filters, from: args.length + 1 });
+    return { sql: searchSql(columns, { where: narrowed.where }), args: [...args, ...narrowed.args] };
+  }
+  if (!hasFilters(filters)) return null;
+  const narrowed = filterClauses({ columns, filters, from: 1 });
+  const newest = columns.has("created_at") ? `${ADDED_SECONDS} DESC, ` : "";
+  return {
+    sql: `SELECT ${selectList(columns)} FROM dictionary_entries AS entry WHERE ${narrowed.where.join(" AND ")} ORDER BY ${newest}entry.rowid DESC LIMIT ?${narrowed.args.length + 1}`,
+    args: [...narrowed.args, limit],
+  };
 };
 
 /** The parameters for searchSql, or null when the query has nothing to search for. */
@@ -123,6 +198,7 @@ export const toEntry = (row: Record<string, unknown>): BaharEntry => ({
   root: jsonList(row.root),
   tags: jsonList(row.tags),
   definition: text(row.definition),
+  ...(typeof row.added === "string" && { added: row.added }),
 });
 
 /** A JSON column's value, or null when it's empty or not the expected shape. */
@@ -168,6 +244,7 @@ export const formatEntries = (entries: BaharEntry[]): string =>
             ...(e.type ? [e.type] : []),
             ...(e.root.length ? [`root ${e.root.join("-")}`] : []),
             ...(e.tags.length ? [`tags ${e.tags.join(", ")}`] : []),
+            ...(e.added ? [`added ${e.added}`] : []),
             `id ${e.id}`,
           ].join(" · "),
         )

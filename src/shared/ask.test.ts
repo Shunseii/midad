@@ -534,5 +534,16 @@ describe("Bahar in the system prompt", () => {
     expect(SYSTEM_PROMPT).toContain("You can't delete or grade Bahar words.");
     expect(SYSTEM_PROMPT).not.toContain("You can't edit");
   });
+
+  it("saves a whole word in one add, and filters searches instead of guessing", () => {
+    expect(SYSTEM_PROMPT).toContain("Save the whole entry in that one add");
+    expect(SYSTEM_PROMPT).toContain("A verb's word is its past tense alone");
+    expect(SYSTEM_PROMPT).toContain("midad bahar search --tags midad --added-since today");
+  });
+
+  it("records the page's annotations before a corpus edit and moves any that drifted back, keeping their author", () => {
+    expect(SYSTEM_PROMPT).toMatch(/Before any corpus_edit, run midad annotations for the page and keep its list/);
+    expect(SYSTEM_PROMPT).toMatch(/midad highlight move, midad note move or midad harakat move, which keep the reader as their author; never remove and re-add/);
+  });
 });
 

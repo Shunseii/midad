@@ -342,3 +342,43 @@ describe("book marks", () => {
     expect(await annotations.bookMarks({ bookId: "b1" })).toEqual({ highlights: [], notes: [], pageNotes: [] });
   });
 });
+
+describe("moving onto other words", () => {
+  it("puts a stale highlight on the words it belongs to, keeping its maker and colour", async () => {
+    const h = await annotations.addHighlight({ bookId: "b1", position: 1, span: matn(2, 3), color: "pink" });
+    corpus.files[0] = page("f1", 1, PAGE_1.replace("الكلام هو اللفظ", "الكلام هو هنا اللفظ"));
+    await library.syncBook({ bookId: "b1", mode: "overwrite", fileIds: ["f1"] });
+    const moved = await annotations.moveAnchored({ table: "highlights", id: h.id, target: { span: matn(2, 4) } });
+    expect(moved.quote).toBe("اللفظ");
+    expect((await onPage()).highlights).toEqual([expect.objectContaining({ id: h.id, quote: "اللفظ", stale: false, color: "pink", author: "me", createdAt: 1000 })]);
+  });
+
+  it("moves a reader's note without making it the agent's, and a line note by its line", async () => {
+    const n = await annotations.addNote({ bookId: "b1", position: 1, span: matn(2, 3), body: "mine" });
+    await annotations.moveAnchored({ table: "notes", id: n.id, target: { span: matn(3, 1) } });
+    expect((await onPage()).notes[0]).toMatchObject({ id: n.id, quote: "بالوضع", body: "mine", author: "me" });
+
+    const line = await annotations.addNote({ bookId: "b1", position: 1, line: { part: "matn", line: 2 }, body: "line" });
+    await annotations.moveAnchored({ table: "notes", id: line.id, target: { line: { part: "matn", line: 3 } } });
+    expect((await onPage()).notes.find((x) => x.id === line.id)).toMatchObject({ kind: "line", quote: "بالوضع وأقسامه ثلاثة" });
+    await expect(annotations.moveAnchored({ table: "notes", id: line.id, target: { span: matn(2, 1) } })).rejects.toThrow(/line note moves to a line/);
+  });
+
+  it("refuses words that aren't on the page, an unknown id and a page note", async () => {
+    const h = await annotations.addHighlight({ bookId: "b1", position: 1, span: matn(2, 1), color: "yellow" });
+    await expect(annotations.moveAnchored({ table: "highlights", id: h.id, target: { span: matn(3, 9) } })).rejects.toThrow();
+    await expect(annotations.moveAnchored({ table: "highlights", id: "nope", target: { span: matn(2, 1) } })).rejects.toThrow(/no highlight with id nope/);
+    const pageNote = await annotations.addNote({ bookId: "b1", position: 1, page: true, body: "p" });
+    await expect(annotations.moveAnchored({ table: "notes", id: pageNote.id, target: { span: matn(2, 1) } })).rejects.toThrow(/page note/);
+  });
+
+  it("moves the marks on a letter, keeping who put them there", async () => {
+    const FATHA = String.fromCodePoint(0x064e);
+    const from = { part: "matn" as const, line: 2, word: 3, letter: 4 };
+    const to = { part: "matn" as const, line: 2, word: 5, letter: 2 };
+    await annotations.setHarakat({ bookId: "b1", position: 1, ...from, marks: FATHA, author: "me" });
+    await annotations.moveHarakat({ bookId: "b1", position: 1, from, to });
+    expect((await onPage()).harakat).toEqual([expect.objectContaining({ ...to, marks: FATHA, author: "me" })]);
+    await expect(annotations.moveHarakat({ bookId: "b1", position: 1, from, to })).rejects.toThrow(/no harakat/);
+  });
+});

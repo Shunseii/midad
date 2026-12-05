@@ -6,7 +6,7 @@ import type { CorpusSource } from "../main/corpus";
 import { createLibrary } from "../main/library";
 import { type BaharRunner, createBahar } from "./bahar";
 import { dictionaryDb, sqliteBaharDb } from "./bahar-test-db";
-import { runCli } from "./run";
+import { addedSince, runCli } from "./run";
 
 // Page 1: matn line 1 is a heading, line 2 has five words (word 4 carries an
 // interlinear gloss), line 3 has three; one footnote with four words.
@@ -418,6 +418,47 @@ describe("bahar", () => {
     const badType = await runIn({ bahar, argv: ["bahar", "add", "--word", "نور", "--translation", "light", "--type", "noun"] });
     expect(badType.stderr).toMatch(/--type is one of ism, fi'l, harf, expression/);
     expect(calls).toHaveLength(0);
+  });
+
+  it("adds every field in one go with --set, morphology included", async () => {
+    const { bahar, calls } = fakeBahar();
+    const set = JSON.stringify({ morphology: { verb: { present_tense: "يَنْزِعُ" } }, antonyms: [{ word: "غَرَسَ" }], tags: ["أفعال"] });
+    const { code, stdout } = await runIn({ bahar, argv: ["bahar", "add", "--word", "نَزَعَ", "--translation", "to pull out", "--type", "fi'l", "--set", set] });
+    expect(code).toBe(0);
+    expect(stdout).toMatch(/Added نَزَعَ/);
+    const adds = calls.filter((c) => c.args[0] === "add");
+    expect(adds).toHaveLength(1);
+    expect(JSON.parse(adds[0]?.stdin ?? "[]")).toEqual([
+      { word: "نَزَعَ", translation: "to pull out", type: "fi'l", morphology: { verb: { present_tense: "يَنْزِعُ" } }, antonyms: [{ word: "غَرَسَ" }], tags: ["أفعال", "midad"] },
+    ]);
+  });
+
+  it("refuses examples given both by --example and in --set, saving nothing", async () => {
+    const { bahar, calls } = fakeBahar();
+    const result = await runIn({ bahar, argv: ["bahar", "add", "--word", "نور", "--translation", "light", "--type", "ism", "--example", "نور", "--set", '{"examples":[{"sentence":"x"}]}'] });
+    expect(result.code).not.toBe(0);
+    expect(result.stderr).toMatch(/examples once/);
+    expect(calls.filter((c) => c.args[0] === "add")).toHaveLength(0);
+  });
+
+  it("lists words by tag without a query, and asks for something to search by", async () => {
+    const { bahar } = fakeBahar();
+    const { code, stdout } = await runIn({ bahar, argv: ["bahar", "search", "--tags", "midad"] });
+    expect(code).toBe(0);
+    expect(stdout).toContain("id e1");
+    expect((await runIn({ bahar, argv: ["bahar", "search", "--tags", "nahw"] })).stdout).toMatch(/^No matches/);
+    const empty = await runIn({ bahar, argv: ["bahar", "search"] });
+    expect(empty.code).toBe(2);
+    expect(empty.stderr).toMatch(/--tags, --type, --root or --added-since/);
+  });
+
+  it("reads --added-since as a date, today or days back, and refuses anything else", () => {
+    const now = new Date(2026, 11, 5, 15, 30);
+    const start = new Date(2026, 11, 5).getTime() / 1000;
+    expect(addedSince("today", now)).toBe(start);
+    expect(addedSince("2026-12-05", now)).toBe(start);
+    expect(addedSince("7d", now)).toBe(new Date(2026, 10, 28).getTime() / 1000);
+    expect(() => addedSince("last week", now)).toThrow(/--added-since takes a date/);
   });
 
   it("has no delete or grade commands", async () => {

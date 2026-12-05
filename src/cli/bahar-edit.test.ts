@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type BaharFullEntry, BaharEditError, describeChanges, formatFullEntry, parseFieldsJson, planEdit } from "./bahar-edit";
+import { type BaharFullEntry, BaharEditError, describeChanges, formatFullEntry, parseFieldsJson, planAdd, planEdit } from "./bahar-edit";
 
 const KHARRA: BaharFullEntry = {
   id: "e1",
@@ -113,5 +113,40 @@ describe("reports", () => {
     expect(text).toContain('antonyms: [{"word":"قام"}]');
     expect(text).toContain('morphology: {"verb":{"past_tense":"خَرَّ"}}');
     expect(formatFullEntry({ ...KHARRA, tags: null })).toContain("tags: (none)");
+  });
+});
+
+describe("planAdd", () => {
+  const TYPES = ["ism", "fi'l", "harf", "expression"];
+  const flags = { word: "نَزَعَ", translation: "to pull out", type: "fi'l" };
+
+  it("saves every field --set gives along with the flags, in one word", () => {
+    const morphology = { verb: { past_tense: "نَزَعَ", present_tense: "يَنْزِعُ" } };
+    expect(planAdd({ flags, set: { morphology, antonyms: [{ word: "غَرَسَ" }], examples: [{ sentence: "أ" }, { sentence: "ب" }] }, types: TYPES })).toEqual({
+      ...flags,
+      morphology,
+      antonyms: [{ word: "غَرَسَ" }],
+      examples: [{ sentence: "أ" }, { sentence: "ب" }],
+      tags: ["midad"],
+    });
+  });
+
+  it("takes the required fields from --set alone", () => {
+    expect(planAdd({ flags: {}, set: flags, types: TYPES })).toEqual({ ...flags, tags: ["midad"] });
+  });
+
+  it("merges tags from both, once each, always with midad", () => {
+    expect(planAdd({ flags: { ...flags, tags: ["أفعال", "midad"] }, set: { tags: ["قرآن", "أفعال"] }, types: TYPES }).tags).toEqual(["أفعال", "midad", "قرآن"]);
+  });
+
+  it("refuses a field given both ways, a missing field and an unknown type", () => {
+    expect(() => planAdd({ flags, set: { word: "نزع" }, types: TYPES })).toThrow(/word given both as a flag and in --set/);
+    expect(() => planAdd({ flags: { word: "نزع" }, types: TYPES })).toThrow(/Missing --translation, --type/);
+    expect(() => planAdd({ flags: { ...flags, type: "verb" }, types: TYPES })).toThrow(/--type is one of/);
+    expect(() => planAdd({ flags, set: { tags: [1] }, types: TYPES })).toThrow(BaharEditError);
+  });
+
+  it("leaves out fields --set clears", () => {
+    expect(planAdd({ flags, set: { definition: null }, types: TYPES })).not.toHaveProperty("definition");
   });
 });

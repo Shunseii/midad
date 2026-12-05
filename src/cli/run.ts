@@ -11,7 +11,7 @@ import { createMemories } from "../main/memories";
 import { isMemoryType, MEMORY_TYPES, type Memory, type MemoryType } from "../shared/memories";
 import { isMark } from "../shared/harakat";
 import { type Bahar, BAHAR_WORD_TYPES, type BaharWord, isBaharWordType } from "./bahar";
-import { describeChanges, EDITABLE_FIELDS, formatFullEntry, LIST_FIELDS, parseFieldsJson } from "./bahar-edit";
+import { describeChanges, EDITABLE_FIELDS, formatFullEntry, LIST_FIELDS, parseFieldsJson, planAdd } from "./bahar-edit";
 import { DEFAULT_LIMIT, formatEntries, MAX_LIMIT } from "./bahar-search";
 
 export const MEMORY_USAGE = `Memory (what Ask AI remembers about the reader across chats; labelled as written by the agent)
@@ -37,13 +37,17 @@ Example:
 `;
 
 export const BAHAR_USAGE = `Bahar (the reader's own Arabic dictionary and flashcard app)
-  midad bahar search <query> [--limit <n>]      Words in their dictionary matching an Arabic word (harakat
+  midad bahar search [<query>] [--tags <a,b>] [--type <type>] [--root <letters>] [--added-since <when>] [--limit <n>]
+                                                Words in their dictionary matching an Arabic word (harakat
                                                 and hamza ignored), its root letters, or an English meaning.
                                                 Best match first, ${DEFAULT_LIMIT} by default (at most ${MAX_LIMIT}).
+                                                The filters narrow it; with filters alone, it lists the
+                                                newest words that match them all.
   midad bahar show <id>                         One word with every field, as Bahar stores it.
   midad bahar add --word <arabic> --translation <meaning> --type <${BAHAR_WORD_TYPES.join("|")}>
                   [--root <letters>] [--definition <text>] [--tags <a,b>]
                   [--example <sentence> [--example-translation <text>] [--from-page <page>] [--context <text>]]
+                  [--set <json>]
                                                 Add one word, with its flashcards. Only after the reader
                                                 confirmed this exact entry.
   midad bahar edit <id> [--set <json>] [--add <json>] [--remove <json>]
@@ -55,6 +59,18 @@ Search before adding, to avoid a duplicate. add always tags the word "midad". An
 the page's printed number (--from-page <page> is the page's position, as for midad
 page; the book is this chat's unless --book names another), or --context.
 --root takes the letters with or without spaces: "ف ع ل", "ف-ع-ل" or فعل.
+
+Filtering. --tags a,b keeps words with every tag named (whole tags, any case);
+"midad" finds the words added from here. --type is one of ${BAHAR_WORD_TYPES.join(", ")}.
+--root keeps words with exactly that root. --added-since takes a date (2026-12-05),
+"today", or days back ("7d"). Each result shows the day it was added.
+
+Adding every field at once. --set takes the same JSON object as edit's --set, so one
+add can save morphology, antonyms, several examples and the rest; no edit afterwards.
+Flags and --set combine, but a field can't be in both (tags merge). A verb's word is
+its past tense alone; the present tense, masdar and the rest go in morphology.
+Before writing a morphology, find a saved word of the same type that has one
+(midad bahar search --type "fi'l", then show) and use the same shape.
 
 Editing. Each of --set, --add and --remove takes a JSON object keyed by field name.
 The fields: ${EDITABLE_FIELDS.join(", ")}.
@@ -75,6 +91,10 @@ one save, and it syncs to the reader's other devices. Values take Bahar's shapes
   morphology  {"ism":{"singular":"…","dual":"…","plurals":[{"word":"…","details":"…"}]}}
               or {"verb":{…}}; read the word with show and change what's there.
 Examples:
+  midad bahar search --tags midad --added-since today
+  midad bahar search كتب --type "fi'l"
+  midad bahar add --word أَوْفَى --translation "to fulfil" --type "fi'l" --root "و ف ي" \\
+    --set '{"antonyms":[{"word":"نَقَضَ"}],"examples":[{"sentence":"أَوْفَى بِعَهْدِهِ"},{"sentence":"…"}]}'
   midad bahar edit e1 --add '{"tags":["مختارات من أدب العرب"]}'
   midad bahar edit e1 --set '{"translation":"to fall down, to collapse"}'
   midad bahar edit e1 --remove '{"tags":["draft"]}' --add '{"examples":[{"sentence":"خَرَّ ساجدًا"}]}'
@@ -92,14 +112,18 @@ Reading
 Writing (labelled as written by the agent)
   midad highlight add <book> <page> <span> [--color yellow|green|pink|blue]
   midad highlight remove <id>
+  midad highlight move <id> <span>              Put it on other words of its page, keeping who made it
   midad note add <book> <page> <span> --body <text>
   midad note add <book> <page> --line <n> --body <text>     A note on the whole line
   midad note add <book> <page> --page --body <text>         The page's note (one per page)
   midad note update <id> --body <text>
+  midad note move <id> <span>                   Put it on other words (a line note: --line <n>), keeping who wrote it
   midad note delete <id>
   midad harakat set <book> <page> --line <n> --word <n> --letter <n> --marks <names>
   midad harakat remove <book> <page> --line <n> --word <n> --letter <n>
   midad harakat clear <book> <page> <span>      Remove every added mark inside the span
+  midad harakat move <book> <page> --line <n> --word <n> --letter <n> --to <line:word:letter>
+                                                Move the marks on one letter to another, keeping who put them
 
 ${MEMORY_USAGE}
 ${BAHAR_USAGE}
@@ -155,6 +179,7 @@ const OPTIONS = {
   set: { type: "string" },
   add: { type: "string" },
   remove: { type: "string" },
+  "added-since": { type: "string" },
   help: { type: "boolean", short: "h" },
 } as const;
 
@@ -209,6 +234,20 @@ const memoryType = (value: string | undefined): MemoryType => {
 };
 
 /** Root letters from what was typed: "ف ي د", "ف-ي-د" and "فيد" are all three letters. */
+const splitTags = (input: string) => input.split(/[,،]/).map((t) => t.trim()).filter(Boolean);
+
+/** --added-since as Unix seconds: a date (2026-12-05, from the start of that day here), "today", or a number of days back ("7d"). */
+export const addedSince = (input: string, now = new Date()): number => {
+  const text = input.trim().toLowerCase();
+  const startOfDay = (d: Date) => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000);
+  if (text === "today") return startOfDay(now);
+  const days = /^(\d+)d$/.exec(text);
+  if (days) return startOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - Number(days[1])));
+  const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (date) return startOfDay(new Date(Number(date[1]), Number(date[2]) - 1, Number(date[3])));
+  throw new UsageError(`--added-since takes a date (2026-12-05), "today", or days back ("7d"), not "${input}".`);
+};
+
 export const parseRoot = (input: string): string[] => [...input].filter((ch) => /\p{L}/u.test(ch) && !isMark(ch));
 
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
@@ -420,6 +459,14 @@ export const runCli = async ({
         done("quote" in n ? `Added a note on "${n.quote}" (${n.id}).` : `Added a page note (${n.id}).`, n);
         return 0;
       }
+      case "highlight move":
+      case "note move": {
+        const table = command === "highlight" ? "highlights" : "notes";
+        const target = opts.line && opts.words === undefined && !opts.from ? { line: { part: opts.hashiya ? ("hashiya" as const) : ("matn" as const), line: int(opts.line, "--line") } } : { span: spanFrom(opts) };
+        const moved = await annotations.moveAnchored({ table, id: b ?? "", target });
+        done(`Moved the ${command} onto "${moved.quote}".`, moved);
+        return 0;
+      }
       case "note update":
         await annotations.updateNote({ id: b ?? "", body: opts.body ?? "" });
         done("Updated the note.");
@@ -432,6 +479,15 @@ export const runCli = async ({
         const stored = await findPage({ book: b, position: c });
         await annotations.setHarakat({ bookId: stored.bookId, position: stored.position, ...letterRef(), marks: marksFrom(opts.marks), author: "agent" });
         done("Set the harakat.");
+        return 0;
+      }
+      case "harakat move": {
+        const stored = await findPage({ book: b, position: c });
+        const [line, word, letter] = (opts.to ?? "").split(":").map((n) => Number(n));
+        if (![line, word, letter].every((n) => Number.isInteger(n) && (n ?? 0) > 0)) throw new UsageError("Give where the marks go with --to <line:word:letter>.");
+        const to: LetterRef = { part: opts.hashiya ? "hashiya" : "matn", line: line ?? 0, word: word ?? 0, letter: letter ?? 0 };
+        await annotations.moveHarakat({ bookId: stored.bookId, position: stored.position, from: letterRef(), to });
+        done("Moved the harakat.");
         return 0;
       }
       case "harakat remove": {
@@ -529,8 +585,17 @@ export const runCli = async ({
       case "bahar search": {
         if (!bahar) throw new Error("Bahar isn't available here.");
         const query = rest.slice(1).join(" ");
-        if (!query.trim()) throw new UsageError("Say what to search for: midad bahar search <word or meaning>.");
-        const found = await bahar.search({ query, ...(opts.limit ? { limit: int(opts.limit, "--limit") } : {}) });
+        const since = opts["added-since"] === undefined ? undefined : addedSince(opts["added-since"]);
+        const filters = {
+          ...(opts.tags && { tags: splitTags(opts.tags) }),
+          ...(opts.type && { type: opts.type }),
+          ...(opts.root && { root: parseRoot(opts.root) }),
+          ...(since !== undefined && { since }),
+        };
+        if (!query.trim() && Object.keys(filters).length === 0) {
+          throw new UsageError("Say what to search for: midad bahar search <word or meaning>, or filter with --tags, --type, --root or --added-since.");
+        }
+        const found = await bahar.search({ query, filters, ...(opts.limit ? { limit: int(opts.limit, "--limit") } : {}) });
         print({ json: found, text: formatEntries(found) });
         return 0;
       }
@@ -556,14 +621,10 @@ export const runCli = async ({
       }
       case "bahar add": {
         if (!bahar) throw new Error("Bahar isn't available here.");
-        const missing = (["word", "translation", "type"] as const).filter((flag) => !opts[flag]?.trim());
-        if (missing.length || rest.length > 1) {
-          throw new Error(
-            `${missing.length ? `Missing ${missing.map((f) => `--${f}`).join(", ")}. ` : "Pass every value with its flag. "}Use: midad bahar add --word <arabic> --translation <meaning> --type <${BAHAR_WORD_TYPES.join("|")}>`,
-          );
-        }
-        if (!isBaharWordType(opts.type)) throw new Error(`--type is one of ${BAHAR_WORD_TYPES.join(", ")}.`);
+        if (rest.length > 1) throw new UsageError(`Pass every value with its flag. Use: midad bahar add --word <arabic> --translation <meaning> --type <${BAHAR_WORD_TYPES.join("|")}> [--set <json>]`);
+        const set = opts.set === undefined ? undefined : parseFieldsJson({ flag: "--set", text: opts.set });
         const sentence = opts.example?.trim();
+        if (sentence && set && "examples" in set) throw new UsageError("Give the examples once: either --example or examples in --set.");
         const context = async (): Promise<string | undefined> => {
           if (opts.context?.trim()) return opts.context.trim();
           const book = opts.book ?? currentBook;
@@ -577,15 +638,18 @@ export const runCli = async ({
         const exampleTranslation = opts["example-translation"]?.trim();
         const definition = opts.definition?.trim();
         const root = parseRoot(opts.root ?? "");
-        const word: BaharWord = {
-          word: opts.word?.trim() ?? "",
-          translation: opts.translation?.trim() ?? "",
-          type: opts.type,
+        const flags = {
+          ...(opts.word?.trim() && { word: opts.word.trim() }),
+          ...(opts.translation?.trim() && { translation: opts.translation.trim() }),
+          ...(opts.type && { type: opts.type }),
           ...(root.length > 0 && { root }),
-          tags: [...new Set([...(opts.tags ?? "").split(/[,،]/).map((t) => t.trim()).filter(Boolean), "midad"])],
+          ...(opts.tags && { tags: splitTags(opts.tags) }),
           ...(definition && { definition }),
           ...(sentence && { examples: [{ sentence, ...(where && { context: where }), ...(exampleTranslation && { translation: exampleTranslation }) }] }),
         };
+        const planned = planAdd({ flags, ...(set && { set }), types: BAHAR_WORD_TYPES });
+        if (!isBaharWordType(planned.type as string)) throw new Error(`--type is one of ${BAHAR_WORD_TYPES.join(", ")}.`);
+        const word = planned as BaharWord;
         const added = await bahar.add(word);
         done(`Added ${added.word} to the reader's Bahar dictionary (id ${added.id}).`, { added: true, ...added, entry: word });
         return 0;
