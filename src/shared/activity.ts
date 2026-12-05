@@ -13,6 +13,7 @@ const MIDAD_COMMANDS: Record<string, string> = {
   page: "Reading the page…",
   lines: "Reading the page…",
   annotations: "Reading your highlights and notes…",
+  changed: "Checking which pages changed…",
   "highlight add": "Highlighting…",
   "highlight remove": "Removing a highlight…",
   "highlight move": "Moving a highlight…",

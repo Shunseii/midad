@@ -8,6 +8,7 @@ describe("activityFor", () => {
     expect(bash("midad page abc 12 --words")).toBe("Reading the page…");
     expect(bash("midad lines abc 12 --line 3")).toBe("Reading the page…");
     expect(bash("midad annotations abc 12")).toBe("Reading your highlights and notes…");
+    expect(bash("midad changed abc --since 3d")).toBe("Checking which pages changed…");
     expect(bash('midad note add abc 12 --line 2 --body "x"')).toBe("Adding a note…");
     expect(bash("midad harakat set abc 12 --line 1 --word 2 --letter 1 --marks fatha")).toBe("Adding harakat…");
     expect(bash("midad memory search grammar")).toBe("Recalling what it knows about you…");
