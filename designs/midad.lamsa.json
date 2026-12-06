@@ -5302,6 +5302,20 @@
       },
       "type": "frame"
     },
+    "1N7wLlTT": {
+      "content": "Yellow",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "PVgcfRC3",
+      "style": {
+        "color": "{color.ink}",
+        "flex": 1,
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "1NChyIyB": {
       "css": "view-transition-name: app-nav;",
       "index": "a000",
@@ -11013,6 +11027,21 @@
         "gap": 8,
         "justify-content": "flex-end",
         "padding": "4px 10px"
+      },
+      "type": "frame"
+    },
+    "2uBFSdzS": {
+      "index": "a0",
+      "name": "Dot",
+      "parentId": "PVgcfRC3",
+      "style": {
+        "background": "{color.mark-1}",
+        "border-radius": 999,
+        "box-shadow": "0 0 0 1px {color.line}",
+        "flex-shrink": 0,
+        "height": 12,
+        "margin": "0 2px",
+        "width": 12
       },
       "type": "frame"
     },
@@ -26793,6 +26822,20 @@
       },
       "type": "frame"
     },
+    "78WykBkM": {
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover, &[data-state=\"open\"] {\n  background: color-mix(in srgb, {color.ink} 10%, transparent);\n}",
+      "index": "a3",
+      "name": "Colour · Blue",
+      "parentId": "NhqeKhBa",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "gap": 6,
+        "padding": "4px 6px"
+      },
+      "type": "frame"
+    },
     "78cDQMJd": {
       "content": "9",
       "index": "a000",
@@ -32479,6 +32522,21 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "8c2YcOFQ": {
+      "index": "a0",
+      "name": "Dot",
+      "parentId": "wwbav4Qr",
+      "style": {
+        "background": "{color.mark-3}",
+        "border-radius": 999,
+        "box-shadow": "0 0 0 1px {color.line}",
+        "flex-shrink": 0,
+        "height": 12,
+        "margin": "0 2px",
+        "width": 12
+      },
+      "type": "frame"
     },
     "8cWqwIgP": {
       "index": "a005",
@@ -47945,20 +48003,6 @@
         "position": "absolute",
         "text-indent": 0,
         "top": 0
-      },
-      "type": "text"
-    },
-    "Ckvcxgou": {
-      "content": "Highlight",
-      "index": "a034",
-      "name": "Label",
-      "parentId": "NRXZHbLZ",
-      "style": {
-        "color": "{color.ink}",
-        "flex": 1,
-        "font-family": "{font.body}",
-        "font-size": 13,
-        "line-height": "20px"
       },
       "type": "text"
     },
@@ -73466,16 +73510,6 @@
       },
       "type": "frame"
     },
-    "JmEmuYsK": {
-      "componentId": "KLaQXYk7",
-      "index": "a035",
-      "name": "Swatch mark-1",
-      "parentId": "NRXZHbLZ",
-      "props": {
-        "tone": "mark-1"
-      },
-      "type": "instance"
-    },
     "JmMOFSFQ": {
       "css": "transition:\n  border-color {transition.duration-press} {ease.out},\n  opacity {transition.duration-press} {ease.out};",
       "index": "a0",
@@ -78986,6 +79020,20 @@
         "withIcon": "yes"
       },
       "type": "instance"
+    },
+    "LKSQ9QNB": {
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover, &[data-state=\"open\"] {\n  background: color-mix(in srgb, {color.ink} 10%, transparent);\n}",
+      "index": "a1",
+      "name": "Colour · Green",
+      "parentId": "NhqeKhBa",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "gap": 6,
+        "padding": "4px 6px"
+      },
+      "type": "frame"
     },
     "LKU3xa4y": {
       "css": "/* Filled page shape: this page has a page note (it may have word or line notes too). Hollow dots stay word/line notes only. */\ntransition: scale {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  scale: 1.2;\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
@@ -86477,18 +86525,6 @@
       },
       "type": "frame"
     },
-    "NRXZHbLZ": {
-      "index": "a032",
-      "name": "Highlight colours",
-      "parentId": "T0neTmfn",
-      "style": {
-        "align-items": "center",
-        "display": "flex",
-        "gap": 6,
-        "padding": "4px 6px"
-      },
-      "type": "frame"
-    },
     "NRkqFuFd": {
       "componentId": "RV1DOgzp",
       "index": "a00",
@@ -87635,6 +87671,28 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "NhqeKhBa": {
+      "css": "/* shadcn's submenu: opens beside its row, fading and zooming in from 95% while sliding in 8px from the menu, over 100ms. ← or Esc closes it back to the menu; a colour highlights the selection and closes both. */\ntransform-origin: top left;\ntransition:\n  opacity 100ms ease,\n  scale 100ms ease,\n  translate 100ms ease,\n  display 100ms allow-discrete;\n\n@starting-style {\n  opacity: 0;\n  scale: 0.95;\n  translate: -8px 0;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  scale: 0.95;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity, display;\n\n  @starting-style {\n    scale: 1;\n    translate: 0;\n  }\n\n  &[data-state=\"closed\"] {\n    scale: 1;\n  }\n}",
+      "index": "a030V",
+      "name": "Highlight submenu",
+      "parentId": "C3IzrE0k",
+      "style": {
+        "background": "{color.surface-3}",
+        "border-radius": "{radius.lg}",
+        "box-shadow": "{shadow.lg}, 0 0 0 1px color-mix(in oklab, {color.ink} 10%, transparent)",
+        "color": "{color.ink}",
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 0,
+        "left": 574,
+        "padding": "{spacing.1}",
+        "position": "absolute",
+        "top": 166,
+        "width": 144,
+        "z-index": 6
+      },
+      "type": "frame"
     },
     "NhrwGpI8": {
       "index": "a001",
@@ -93931,6 +93989,21 @@
       },
       "type": "frame"
     },
+    "PSq8FUd4": {
+      "css": "/* Opens the colour submenu on hover, click, or → / Enter. Stays tinted while it's open. */\ntransition: background {transition.duration-press} {ease.out};\n\n&:hover, &[data-state=\"open\"] {\n  background: color-mix(in srgb, {color.ink} 10%, transparent);\n}",
+      "index": "a032",
+      "name": "Highlight ›",
+      "parentId": "T0neTmfn",
+      "style": {
+        "align-items": "center",
+        "background": "color-mix(in srgb, {color.ink} 10%, transparent)",
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "gap": 6,
+        "padding": "4px 6px"
+      },
+      "type": "frame"
+    },
     "PTGLhCpF": {
       "content": "ابن هشام الأنصاري",
       "index": "a4",
@@ -94048,6 +94121,21 @@
         "align-items": "center",
         "display": "inline-flex",
         "gap": "{spacing.1}"
+      },
+      "type": "frame"
+    },
+    "PVgcfRC3": {
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover, &[data-state=\"open\"] {\n  background: color-mix(in srgb, {color.ink} 10%, transparent);\n}",
+      "index": "a0",
+      "name": "Colour · Yellow",
+      "parentId": "NhqeKhBa",
+      "style": {
+        "align-items": "center",
+        "background": "color-mix(in srgb, {color.ink} 10%, transparent)",
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "gap": 6,
+        "padding": "4px 6px"
       },
       "type": "frame"
     },
@@ -111378,6 +111466,20 @@
       },
       "type": "frame"
     },
+    "U9IvAGSx": {
+      "icon": "highlighter",
+      "index": "a0",
+      "name": "Icon highlighter",
+      "parentId": "PSq8FUd4",
+      "set": "lucide",
+      "style": {
+        "color": "{color.ink}",
+        "flex-shrink": 0,
+        "height": 16,
+        "width": 16
+      },
+      "type": "icon"
+    },
     "UARfZb56": {
       "css": "transition:\n  translate {transition.duration-pop} {ease.out},\n  box-shadow {transition.duration-pop} {ease.out};\n\n&:hover {\n  translate: 0 -3px;\n  box-shadow: var(--elevation-float);\n}\n\n&:active {\n  scale: 0.98;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  &:hover {\n    translate: none;\n  }\n}",
       "index": "a0",
@@ -122876,6 +122978,20 @@
       },
       "type": "text"
     },
+    "XNd76ZhK": {
+      "icon": "chevron-right",
+      "index": "a2",
+      "name": "Icon chevron-right",
+      "parentId": "PSq8FUd4",
+      "set": "lucide",
+      "style": {
+        "color": "{color.ink}",
+        "flex-shrink": 0,
+        "height": 16,
+        "width": 16
+      },
+      "type": "icon"
+    },
     "XNehHk2z": {
       "css": "transition: transform {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  transform: scaleY(1.6);\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
       "index": "a5",
@@ -132043,20 +132159,6 @@
         "position": "relative"
       },
       "type": "frame"
-    },
-    "Zx00uewr": {
-      "icon": "highlighter",
-      "index": "a033",
-      "name": "Icon highlighter",
-      "parentId": "NRXZHbLZ",
-      "set": "lucide",
-      "style": {
-        "color": "{color.ink}",
-        "flex-shrink": 0,
-        "height": 16,
-        "width": 16
-      },
-      "type": "icon"
     },
     "ZxGeAaws": {
       "content": "ابن عقيل على ألفية ابن مالك",
@@ -142320,6 +142422,20 @@
         "gap": 2
       },
       "type": "frame"
+    },
+    "cus0yfS3": {
+      "content": "Green",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "LKSQ9QNB",
+      "style": {
+        "color": "{color.ink}",
+        "flex": 1,
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
+      },
+      "type": "text"
     },
     "cv3113YC": {
       "componentId": "RV1DOgzp",
@@ -154252,6 +154368,21 @@
         "position": "relative",
         "user-select": "none",
         "width": 0
+      },
+      "type": "frame"
+    },
+    "g8Aek9L2": {
+      "index": "a0",
+      "name": "Dot",
+      "parentId": "78WykBkM",
+      "style": {
+        "background": "{color.mark-4}",
+        "border-radius": 999,
+        "box-shadow": "0 0 0 1px {color.line}",
+        "flex-shrink": 0,
+        "height": 12,
+        "margin": "0 2px",
+        "width": 12
       },
       "type": "frame"
     },
@@ -198519,6 +198650,20 @@
       },
       "type": "frame"
     },
+    "sBB8zM4W": {
+      "content": "Highlight",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "PSq8FUd4",
+      "style": {
+        "color": "{color.ink}",
+        "flex": 1,
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
+      },
+      "type": "text"
+    },
     "sBGuUEQl": {
       "content": "1",
       "index": "a000",
@@ -200377,6 +200522,21 @@
       },
       "type": "text"
     },
+    "shv6f15A": {
+      "index": "a0",
+      "name": "Dot",
+      "parentId": "LKSQ9QNB",
+      "style": {
+        "background": "{color.mark-2}",
+        "border-radius": 999,
+        "box-shadow": "0 0 0 1px {color.line}",
+        "flex-shrink": 0,
+        "height": 12,
+        "margin": "0 2px",
+        "width": 12
+      },
+      "type": "frame"
+    },
     "si3nTZlW": {
       "content": "1",
       "index": "a0",
@@ -201628,16 +201788,6 @@
         "line-height": "52px"
       },
       "type": "text"
-    },
-    "t4Pfqd0m": {
-      "componentId": "KLaQXYk7",
-      "index": "a036",
-      "name": "Swatch mark-2",
-      "parentId": "NRXZHbLZ",
-      "props": {
-        "tone": "mark-2"
-      },
-      "type": "instance"
     },
     "t4WpIDNa": {
       "icon": "bookmark",
@@ -207297,16 +207447,6 @@
       },
       "type": "frame"
     },
-    "uacl5ji7": {
-      "componentId": "KLaQXYk7",
-      "index": "a038",
-      "name": "Swatch mark-4",
-      "parentId": "NRXZHbLZ",
-      "props": {
-        "tone": "mark-4"
-      },
-      "type": "instance"
-    },
     "uadL07BQ": {
       "content": "اسمٌ",
       "css": "border-radius: 4px;\ntransition: background-color {transition.duration-press} {ease.out};\n\n&:hover, &[data-state=\"hover\"] {\n  background-color: {color.accent-soft};\n}",
@@ -207851,16 +207991,6 @@
         "line-height": "52px"
       },
       "type": "text"
-    },
-    "uj8NsyIQ": {
-      "componentId": "KLaQXYk7",
-      "index": "a037",
-      "name": "Swatch mark-3",
-      "parentId": "NRXZHbLZ",
-      "props": {
-        "tone": "mark-3"
-      },
-      "type": "instance"
     },
     "uk0IM1Ak": {
       "content": "والحرفُ ما لا يصلحُ معه دليلُ الاسمِ ولا دليلُ الفعلِ.",
@@ -210604,6 +210734,20 @@
         "flex": 1
       },
       "type": "frame"
+    },
+    "vUE0Qt0t": {
+      "content": "Blue",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "78WykBkM",
+      "style": {
+        "color": "{color.ink}",
+        "flex": 1,
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
+      },
+      "type": "text"
     },
     "vUJ8ifP2": {
       "content": "5",
@@ -215950,6 +216094,20 @@
       },
       "type": "text"
     },
+    "wwbav4Qr": {
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover, &[data-state=\"open\"] {\n  background: color-mix(in srgb, {color.ink} 10%, transparent);\n}",
+      "index": "a2",
+      "name": "Colour · Pink",
+      "parentId": "NhqeKhBa",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "gap": 6,
+        "padding": "4px 6px"
+      },
+      "type": "frame"
+    },
     "wwbnTe8H": {
       "index": "Za000",
       "name": "Line number",
@@ -215982,7 +216140,6 @@
       "parentId": "T0neTmfn",
       "props": {
         "label": "Note",
-        "state": "hover",
         "withHint": "no"
       },
       "style": {
@@ -219115,6 +219272,20 @@
         "gap": "{spacing.3}"
       },
       "type": "frame"
+    },
+    "xjwiKksO": {
+      "content": "Pink",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "wwbav4Qr",
+      "style": {
+        "color": "{color.ink}",
+        "flex": 1,
+        "font-family": "{font.body}",
+        "font-size": 13,
+        "line-height": "20px"
+      },
+      "type": "text"
     },
     "xjyZ48uV": {
       "index": "a3",

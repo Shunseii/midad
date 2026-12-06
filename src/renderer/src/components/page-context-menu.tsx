@@ -1,10 +1,19 @@
-import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
 import { Highlighter, type LucideIcon } from "lucide-react";
 import { Fragment, useMemo } from "react";
 import { HIGHLIGHT_COLORS, type HighlightColor } from "../../../shared/annotations";
 import { MARK_BG } from "./page-view";
 import { cx } from "./ui";
-import { ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from "./ui/context-menu";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+} from "./ui/context-menu";
 
 export interface PageMenuItem {
   label: string;
@@ -18,12 +27,12 @@ export interface PageMenuGroup {
   label?: string;
   /** The highlight's colour, dotted beside the label. */
   mark?: HighlightColor;
-  /** The selection's colour row, as in the selection toolbar. */
+  /** The selection's Highlight submenu, one item per colour. */
   onHighlight?: (color: HighlightColor) => void;
   items: PageMenuItem[];
 }
 
-const COLOR_NAMES: Record<HighlightColor, string> = { yellow: "yellow", green: "green", pink: "pink", blue: "blue" };
+const COLOR_NAMES: Record<HighlightColor, string> = { yellow: "Yellow", green: "Green", pink: "Pink", blue: "Blue" };
 
 /**
  * The page's right-click menu, shadcn's context menu opened at the pointer. The reader decides when
@@ -79,7 +88,7 @@ export const PageContextMenu = ({
                   {group.label}
                 </ContextMenuLabel>
               )}
-              {group.onHighlight && <ColorRow onHighlight={group.onHighlight} />}
+              {group.onHighlight && <HighlightSubmenu onHighlight={group.onHighlight} />}
               {group.items.map((item) => (
                 <ContextMenuItem key={item.label} variant={item.danger ? "destructive" : "default"} onClick={item.onSelect}>
                   <item.icon aria-hidden />
@@ -94,20 +103,19 @@ export const PageContextMenu = ({
   );
 };
 
-const ColorRow = ({ onHighlight }: { onHighlight: (color: HighlightColor) => void }) => (
-  <div className="flex items-center gap-1.5 px-1.5 py-1 text-sm select-none">
-    <Highlighter aria-hidden className="size-4 shrink-0 text-ink-2" />
-    <span className="flex-1">Highlight</span>
-    {HIGHLIGHT_COLORS.map((color) => (
-      <ContextMenuPrimitive.Item
-        key={color}
-        aria-label={`Highlight ${COLOR_NAMES[color]}`}
-        onClick={() => onHighlight(color)}
-        className={cx(
-          "size-5 shrink-0 rounded-full ring-1 ring-line ring-offset-popover outline-hidden transition-[box-shadow] duration-pop ease-out data-highlighted:ring-2 data-highlighted:ring-ink-3 data-highlighted:ring-offset-2",
-          MARK_BG[color],
-        )}
-      />
-    ))}
-  </div>
+const HighlightSubmenu = ({ onHighlight }: { onHighlight: (color: HighlightColor) => void }) => (
+  <ContextMenuSub>
+    <ContextMenuSubTrigger>
+      <Highlighter aria-hidden />
+      Highlight
+    </ContextMenuSubTrigger>
+    <ContextMenuSubContent aria-label="Highlight colours" data-page-submenu alignOffset={-4} collisionPadding={8}>
+      {HIGHLIGHT_COLORS.map((color) => (
+        <ContextMenuItem key={color} onClick={() => onHighlight(color)}>
+          <span aria-hidden className={cx("mx-0.5 size-3 shrink-0 rounded-full ring-1 ring-line", MARK_BG[color])} />
+          {COLOR_NAMES[color]}
+        </ContextMenuItem>
+      ))}
+    </ContextMenuSubContent>
+  </ContextMenuSub>
 );

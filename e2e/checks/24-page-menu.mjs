@@ -6,6 +6,7 @@ export const name = "Page right-click menu";
 
 const POSITION = 30;
 const MENU = "[data-page-menu]";
+const SUBMENU = "[data-page-submenu]";
 const word = (line, w) => `[data-part=matn][data-line="${line}"][data-w="${w}"]`;
 const span = (line, from, to) => ({ part: "matn", start: { line, word: from }, end: { line, word: to } });
 const HIGHLIGHT = span(2, 2, 3);
@@ -220,9 +221,30 @@ export const checks = [
       await page.sleep(300);
       await rightClickOn(page, word(7, 4));
       await page.waitFor(`!!document.querySelector("${MENU}[data-open]")`, { message: "right-clicking the selection opened no menu" });
-      assert.deepEqual(await menuGroups(page), [{ label: null, items: ["Highlight yellow", "Highlight green", "Highlight pink", "Highlight blue", "Note", "Ask", "Copy"] }]);
+      assert.deepEqual(await menuGroups(page), [{ label: null, items: ["Highlight", "Note", "Ask", "Copy"] }]);
       assert.equal(await page.ev(`!!document.querySelector("[role=toolbar][aria-label=Annotate][data-open]")`), false, "the selection toolbar stayed open under the menu");
-      await pick(page, "Highlight green");
+      const colours = `[...document.querySelectorAll("${SUBMENU} [role=menuitem]")].map((i) => i.textContent.trim())`;
+      // Keyboard: → opens the colours with the first one focused, ← goes back to Highlight.
+      await page.ev(`(${item("Highlight").slice(3)}).focus()`);
+      await page.press("ArrowRight");
+      await page.waitFor(`!!document.querySelector("${SUBMENU}[data-open]")`, { message: "→ on Highlight didn't open its colours" });
+      assert.deepEqual(await page.ev(colours), ["Yellow", "Green", "Pink", "Blue"]);
+      await page.waitFor(`document.activeElement?.textContent.trim() === "Yellow"`, { message: "the colours opened without focusing Yellow" });
+      await page.press("ArrowLeft");
+      await page.waitFor(`!document.querySelector("${SUBMENU}")`, { message: "← didn't close the colours" });
+      assert.equal(await menuShown(page), true, "← closed the whole menu, not just the colours");
+      // Pointer: hovering Highlight opens the colours; a colour highlights the selection and closes both menus.
+      const trigger = await page.rectOf(item("Highlight"));
+      await page.move(trigger.cx, trigger.cy);
+      await page.waitFor(`!!document.querySelector("${SUBMENU}[data-open]")`, { message: "hovering Highlight didn't open its colours" });
+      const green = `js:[...document.querySelectorAll("${SUBMENU} [role=menuitem]")].find((i) => i.textContent.trim() === "Green")`;
+      await page.waitStill(green);
+      const g = await page.rectOf(green);
+      await page.move(g.cx, trigger.cy);
+      await page.move(g.cx, g.cy);
+      assert.notEqual(await page.ev(`getComputedStyle(${item("Highlight").slice(3)}).backgroundColor`), "rgba(0, 0, 0, 0)", "Highlight lost its tint while its colours are open");
+      await page.click(green);
+      await waitClosed(page, "picking a colour didn't close the menu");
       await page.waitFor(`window.midad["annotations.list"]({ bookId: ${JSON.stringify(LONG_BOOK)}, position: ${POSITION} }).then((a) => a.highlights.some((h) => h.span.start.line === 7 && h.color === "green"))`, {
         message: "picking green didn't highlight the selection",
       });
