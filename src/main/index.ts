@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, renameSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { app, BrowserWindow, ipcMain, nativeTheme, protocol, shell } from "electron";
+import { app, BrowserWindow, ipcMain, nativeTheme, protocol, session, shell } from "electron";
 import { askModel, cutOffRecap, isLostSession, memoryIndex, readingContext, sessionRecap, titlePrompt } from "../shared/ask";
 import { ASK_EVENT, IMPORT_PROGRESS, type MidadApi, LIBRARY_CHANGED, REMOTE_CHANGES, SYNC_STATUS, type Theme, UPDATE_STATUS } from "../shared/ipc";
 import { createAsk } from "./ask";
@@ -22,6 +22,7 @@ import { openUserStore } from "./user-store";
 import { electronUpdateSource } from "./update-source";
 import { installDesktopEntry } from "./desktop-entry";
 import { createUpdater, updaterMode } from "./updater";
+import { allowYoutubeEmbeds, serveTestPlayer } from "./youtube-embed";
 
 app.setName("midad");
 // A separate profile (settings + library) for development and testing.
@@ -337,6 +338,8 @@ void app.whenReady().then(() => {
       console.error("Couldn't add Midad to the app menu:", err);
     }
   }
+  allowYoutubeEmbeds(session.defaultSession);
+  if (process.env.MIDAD_TEST_YOUTUBE_PLAYER) serveTestPlayer({ session: session.defaultSession, page: process.env.MIDAD_TEST_YOUTUBE_PLAYER });
   protocol.handle("midad-scan", async (request) => {
     const [bookId = "", fileId = ""] = new URL(request.url).pathname.split("/").filter(Boolean).map(decodeURIComponent);
     try {
