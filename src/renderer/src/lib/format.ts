@@ -23,3 +23,18 @@ export const arabicNumber = (n: number): string => String(n).replace(/\d/g, (d) 
 
 export const plural = ({ count, one, many }: { count: number; one: string; many: string }) =>
   `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
+
+/** A video's length: "38 min", "1 h 12 min". */
+export const duration = (ms: number): string => {
+  const minutes = Math.max(1, Math.round(ms / 60_000));
+  const hours = Math.floor(minutes / 60);
+  return hours ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
+};
+
+/** A time in a video as its player shows it: "4:05", "1:02:09". */
+export const clockTime = (ms: number): string => {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const [h, m, s] = [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60];
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+};

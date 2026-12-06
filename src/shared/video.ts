@@ -1,0 +1,104 @@
+import { wordsOf } from "./annotations";
+import type { Page } from "./page";
+
+/**
+ * A lecture video reads like a book: each transcript segment is one page (its file id is the
+ * segment's id, which never changes), so highlights, notes, harakat, Ask AI and Bahar work on it
+ * unchanged. The segment's text is one paragraph, under its chapter's title when a chapter starts
+ * there, and word i of that paragraph is word i of the corpus's text.trim().split(/\s+/), so the
+ * corpus's word timings line up with the page's words.
+ */
+
+/** When a page's words are spoken, kept with the page on this device only. */
+export interface SegmentTiming {
+  startMs: number;
+  endMs: number;
+  /** [start0, end0, start1, end1, ...] in ms from the start of the video. */
+  wordTimes: number[];
+  /** Indexes of words the speech model was unsure of. */
+  uncertain: number[];
+}
+
+/** A chapter title as a heading line: one line, without the markdown that would change its kind. */
+const headingText = (title: string) => title.replace(/\s+/g, " ").replace(/^[#\s]+/, "").trim();
+
+export const segmentSource = ({ text, chapter }: { text: string; chapter: string | null }): string => {
+  const body = wordsOf(text.trim()).join(" ");
+  const heading = chapter === null ? "" : headingText(chapter);
+  return heading ? `## ${heading}\n${body}` : body;
+};
+
+/** The paragraph a segment's words are on, when its words still match the timings one for one. */
+export const spokenLine = ({ page, timing }: { page: Page; timing: SegmentTiming }): number | null => {
+  const paragraphs = page.matn.filter((b) => b.kind === "paragraph");
+  const [only] = paragraphs;
+  if (paragraphs.length !== 1 || !only) return null;
+  return wordsOf(only.text).length * 2 === timing.wordTimes.length ? only.line : null;
+};
+
+/** Index of the last word whose start is at or before `ms`, or null before the first word. */
+export const wordAt = ({ wordTimes, ms }: { wordTimes: number[]; ms: number }): number | null => {
+  let lo = 0;
+  let hi = wordTimes.length / 2 - 1;
+  let found: number | null = null;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if ((wordTimes[mid * 2] ?? Infinity) <= ms) {
+      found = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  return found;
+};
+
+export interface SegmentSpan {
+  position: number;
+  startMs: number;
+  endMs: number;
+}
+
+/** The page being spoken at `ms`: the last one started by then, so a gap between segments keeps the one before. */
+export const segmentAt = ({ segments, ms }: { segments: SegmentSpan[]; ms: number }): SegmentSpan | null => {
+  let found: SegmentSpan | null = null;
+  for (const s of segments) {
+    if (s.startMs > ms) break;
+    found = s;
+  }
+  return found;
+};
+
+export interface PlayerSample {
+  /** Seconds into the video, as the player last reported. */
+  time: number;
+  playing: boolean;
+  rate: number;
+  /** When the sample arrived, in the same clock as `now` (performance.now()). */
+  at: number;
+}
+
+/** The video's time now, in ms: the last sample, moved on by how long it has played since at its rate. */
+export const mediaTimeAt = ({ sample, now }: { sample: PlayerSample; now: number }): number =>
+  sample.time * 1000 + (sample.playing ? Math.max(0, now - sample.at) * sample.rate : 0);
+
+/** How far a reported time may sit from the interpolated one before it counts as a seek. */
+export const SEEK_JUMP_MS = 700;
+
+/**
+ * Folds a new report from the player into the clock: every report restarts it, so drift never
+ * builds up. A time far from where the clock says it should be is a seek.
+ */
+export const nextSample = ({ previous, report }: { previous: PlayerSample | null; report: PlayerSample }): { sample: PlayerSample; seeked: boolean } => {
+  if (!previous || previous.playing !== report.playing || previous.rate !== report.rate) return { sample: report, seeked: false };
+  return { sample: report, seeked: Math.abs(report.time * 1000 - mediaTimeAt({ sample: previous, now: report.at })) > SEEK_JUMP_MS };
+};
+
+/** How far back a report may pull the shown time without a seek before the highlight follows it. */
+export const JITTER_MS = 250;
+
+/**
+ * The time to show: a report a little behind what was already shown (the clock ran slightly
+ * ahead) holds the shown time, so the highlight never flickers back a word. A seek, or a step back
+ * beyond the jitter, shows the new time at once.
+ */
+export const steadyTime = ({ shown, ms, seeked }: { shown: number | null; ms: number; seeked: boolean }): number =>
+  shown !== null && !seeked && ms < shown && shown - ms < JITTER_MS ? shown : ms;

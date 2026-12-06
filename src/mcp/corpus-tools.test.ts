@@ -3,7 +3,7 @@ import type { TextEditResult } from "../shared/corpus";
 import type { StoredPage } from "../shared/library";
 import { type CorpusTextApi, createCorpusTools, midadNote, ToolError, validateEdits } from "./corpus-tools";
 
-const stored: StoredPage = { bookId: "wiqaya-1", position: 21, number: 40, fileId: "file-21", page: { header: null, matn: [], hashiya: [], glosses: [] } };
+const stored: StoredPage = { bookId: "wiqaya-1", position: 21, number: 40, fileId: "file-21", page: { header: null, matn: [], hashiya: [], glosses: [] }, timing: null };
 
 let corpus: { [K in keyof CorpusTextApi]: ReturnType<typeof vi.fn<CorpusTextApi[K]>> };
 let syncPage: ReturnType<typeof vi.fn<(input: { bookId: string; fileId: string; edits: { old: string; new: string }[] | null }) => Promise<void>>>;

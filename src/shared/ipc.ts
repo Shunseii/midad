@@ -1,10 +1,11 @@
 import type { BookMarks, Highlight, HighlightColor, LetterRef, Note, NoteTarget, PageAnnotations, PageNote, Part, Span } from "./annotations";
 import type { StreamEvent } from "./ask";
 import type { Conversation, ConversationSummary, StoredTurn } from "./conversations";
-import type { CorpusBookListing, TextEdit } from "./corpus";
+import type { CorpusBookListing, CorpusVideoListing, TextEdit } from "./corpus";
 import type { Memory } from "./memories";
 import type {
   BookDetail,
+  BookKind,
   BookRemoval,
   Bookmark,
   ImportProgress,
@@ -41,12 +42,13 @@ export interface MidadApi {
   "settings.save": (input: { endpoint: string; key?: string }) => Promise<PublicSettings>;
   "settings.test": (input: { endpoint: string; key?: string }) => Promise<{ ok: true } | { ok: false; message: string }>;
   "corpus.listBooks": () => Promise<CorpusBookListing[]>;
+  "corpus.listVideos": () => Promise<CorpusVideoListing[]>;
   "library.list": () => Promise<LibraryBook[]>;
   /** Books in the library on other devices that aren't on this one yet. */
   "library.elsewhere": () => Promise<WaitingBook[]>;
   "library.get": (bookId: string) => Promise<BookDetail | null>;
   "library.page": (input: { bookId: string; position: number }) => Promise<StoredPage | null>;
-  "library.import": (input: { corpusBookId: string }) => Promise<ImportResult>;
+  "library.import": (input: { corpusBookId: string; kind?: BookKind }) => Promise<ImportResult>;
   "library.previewSync": (input: { bookId: string }) => Promise<SyncPreview>;
   "library.sync": (input: SyncInput) => Promise<SyncResult>;
   "library.setProgress": (input: { bookId: string; position: number; anchor?: ScrollAnchor }) => Promise<void>;
@@ -135,6 +137,7 @@ export const CHANNELS = [
   "settings.save",
   "settings.test",
   "corpus.listBooks",
+  "corpus.listVideos",
   "library.list",
   "library.elsewhere",
   "library.get",

@@ -4,6 +4,8 @@ import { launchPlace, screenOf } from "./launch";
 
 const book = ({ bookId, progress }: { bookId: string; progress: ReadingProgress | null }): LibraryBook => ({
   bookId,
+  kind: "book",
+  youtubeId: null,
   title: bookId,
   author: null,
   edition: null,

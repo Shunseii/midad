@@ -82,3 +82,55 @@ export interface TextHistory {
   /** Newest first. */
   revisions: TextRevision[];
 }
+
+export type VideoStatus = "transcribing" | "processing" | "done" | "failed";
+
+/** A lecture video in the corpus, as GET /api/videos lists it. */
+export interface CorpusVideo {
+  id: string;
+  youtube_id: string;
+  url: string;
+  title: string;
+  channel: string | null;
+  duration_ms: number;
+  published_at: number | null;
+  status: VideoStatus;
+  error: string | null;
+  work_id: string | null;
+  segment_count: number;
+  word_count: number;
+  created_at: number;
+  updated_at: number;
+}
+
+/** GET /api/videos/:id: the video with its chapters (from timestamped lines in its description). */
+export interface CorpusVideoDetail extends CorpusVideo {
+  chapters: { start_ms: number; title: string }[] | null;
+}
+
+/**
+ * One segment of a video's transcript, a run of whole sentences. Its id never changes, even
+ * after edits and reviews. `word_times` is [start0, end0, start1, end1, ...] in ms from the start
+ * of the video; word i of text.trim().split(/\s+/) is pair i.
+ */
+export interface CorpusSegment {
+  id: string;
+  idx: number;
+  start_ms: number;
+  end_ms: number;
+  chapter_idx: number | null;
+  text: string;
+  word_times: number[];
+  uncertain: number[];
+}
+
+export interface CorpusVideoListing {
+  id: string;
+  youtubeId: string;
+  title: string;
+  channel: string | null;
+  durationMs: number;
+  status: VideoStatus;
+  error: string | null;
+  segmentCount: number;
+}

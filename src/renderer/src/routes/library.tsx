@@ -140,8 +140,8 @@ const BookCard = ({ book, leaving, onTogglePin, onSync, onRemove }: BookActions 
       <BookMenu book={book} onTogglePin={onTogglePin} onSync={onSync} onRemove={onRemove} />
       <Progress value={book.pageCount ? position / book.pageCount : 0} />
       <span className="flex justify-between text-xs text-ink-3">
-        <span>{position ? `Page ${position} of ${book.pageCount}` : "Not started"}</span>
-        <span>{plural({ count: book.pageCount, one: "page", many: "pages" })}</span>
+        <span>{position ? `${book.kind === "video" ? "Segment" : "Page"} ${position} of ${book.pageCount}` : "Not started"}</span>
+        <span>{book.kind === "video" ? `Lecture · ${plural({ count: book.pageCount, one: "segment", many: "segments" })}` : plural({ count: book.pageCount, one: "page", many: "pages" })}</span>
       </span>
     </div>
   );
@@ -176,7 +176,7 @@ const ContinueCard = ({ book }: { book: LibraryBook }) => {
             Resume reading
           </Button>
           <span className="text-sm text-ink-2">
-            Page {position} of {book.pageCount}
+            {book.kind === "video" ? "Segment" : "Page"} {position} of {book.pageCount}
             {book.progress && ` · last read ${timeAgo(book.progress.updatedAt)}`}
           </span>
         </div>

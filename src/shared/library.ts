@@ -1,6 +1,10 @@
 import type { IndexEntry } from "./fihris";
 import type { Part } from "./annotations";
 import type { Page } from "./page";
+import type { SegmentTiming } from "./video";
+
+/** A corpus book (scanned pages) or a lecture video (transcript segments as pages). */
+export type BookKind = "book" | "video";
 
 /** A word on the page and how far below the top of the reader's view it sat, so the place survives re-layout. */
 export interface ScrollAnchor {
@@ -13,6 +17,7 @@ export interface ScrollAnchor {
 /** A book in the library on another device whose text this device hasn't imported yet. Older entries carry no title. */
 export interface WaitingBook {
   bookId: string;
+  kind: BookKind;
   title: string | null;
   author: string | null;
   addedAt: number;
@@ -26,6 +31,9 @@ export interface ReadingProgress {
 
 export interface LibraryBook {
   bookId: string;
+  kind: BookKind;
+  /** The video's YouTube id, for a lecture video; null for a book. */
+  youtubeId: string | null;
   /** The work's name when the corpus book belongs to a work, else the book's own title. */
   title: string;
   author: string | null;
@@ -45,6 +53,9 @@ export interface PageSummary {
   fileId: string;
   header: string | null;
   headings: { text: string; level: number }[];
+  /** When a video's segment starts and ends, in ms from the start of the video; null for a book's page. */
+  startMs: number | null;
+  endMs: number | null;
 }
 
 export interface BookDetail extends LibraryBook {
@@ -59,6 +70,8 @@ export interface StoredPage {
   number: number | null;
   fileId: string;
   page: Page;
+  /** When a video segment's words are spoken; null for a book's page. */
+  timing: SegmentTiming | null;
 }
 
 export interface SyncPreview {

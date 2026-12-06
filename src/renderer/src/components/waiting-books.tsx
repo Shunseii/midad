@@ -43,7 +43,7 @@ export const WaitingBooks = ({ books, configured, onImported }: { books: Waiting
     setQueue(rest);
     setImporting(next);
     const book = books.find((b) => b.bookId === next);
-    importBook.mutate(next, {
+    importBook.mutate({ corpusBookId: next, kind: book?.kind }, {
       onSuccess: (result) => {
         if (book) {
           setLeaving((list) => [...list, book]);

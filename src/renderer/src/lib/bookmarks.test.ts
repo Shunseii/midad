@@ -3,7 +3,7 @@ import type { PageSummary } from "../../../shared/library";
 import type { Page } from "../../../shared/page";
 import { bookmarkFolio, openingLines } from "./bookmarks";
 
-const summary = (position: number, number: number | null): PageSummary => ({ position, number, fileId: `f${position}`, header: null, headings: [] });
+const summary = (position: number, number: number | null): PageSummary => ({ position, number, fileId: `f${position}`, header: null, headings: [], startMs: null, endMs: null });
 
 describe("bookmarkFolio", () => {
   it("names the page by its printed number", () => {

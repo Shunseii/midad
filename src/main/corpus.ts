@@ -1,4 +1,18 @@
-import type { BookWithStatus, CorpusBookDetails, CorpusBookListing, ExportFile, TextEdit, TextEditResult, TextHistory, Work } from "../shared/corpus";
+import type {
+  BookWithStatus,
+  CorpusBookDetails,
+  CorpusBookListing,
+  CorpusSegment,
+  CorpusVideo,
+  CorpusVideoDetail,
+  CorpusVideoListing,
+  ExportFile,
+  TextEdit,
+  TextEditResult,
+  TextHistory,
+  Work,
+} from "../shared/corpus";
+import { segmentSource, type SegmentTiming } from "../shared/video";
 
 /** Files fetched so far out of the book's latest file count. */
 export interface ExportProgress {
@@ -6,11 +20,42 @@ export interface ExportProgress {
   total: number;
 }
 
+/** A video segment as a page to store: its text laid out as a page, and when its words are spoken. */
+export type VideoFile = ExportFile & { text: string; timing: SegmentTiming };
+
+export interface VideoExport {
+  video: CorpusVideoDetail;
+  files: VideoFile[];
+}
+
 /** What the library needs from a book source. The corpus is the only one today. */
 export interface CorpusSource {
   getBook(id: string): Promise<{ id: string; title: string; work: { name: string; author: string | null } | null }>;
   exportBook(id: string, options?: { onProgress?: (progress: ExportProgress) => void }): Promise<ExportFile[]>;
+  /** Sources without lecture videos (the CLI, tests) leave it out. */
+  exportVideo?(id: string, options?: { onProgress?: (progress: ExportProgress) => void }): Promise<VideoExport>;
 }
+
+/** Segments per request: the most the API gives at once. */
+export const SEGMENT_BATCH = 100;
+
+/** Each segment as a page, with its chapter's title above the first segment of each chapter. */
+export const videoFiles = ({ video, segments }: { video: CorpusVideoDetail; segments: CorpusSegment[] }): VideoFile[] => {
+  const ordered = [...segments].sort((a, b) => a.idx - b.idx);
+  return ordered.map((s, i) => {
+    const startsChapter = s.chapter_idx !== null && s.chapter_idx !== (ordered[i - 1]?.chapter_idx ?? null);
+    const chapter = startsChapter ? (video.chapters?.[s.chapter_idx ?? -1]?.title ?? null) : null;
+    return {
+      file_id: s.id,
+      page_number: s.idx + 1,
+      role: null,
+      order_hint: s.start_ms,
+      state: "done",
+      text: segmentSource({ text: s.text, chapter }),
+      timing: { startMs: s.start_ms, endMs: s.end_ms, wordTimes: s.word_times, uncertain: s.uncertain },
+    };
+  });
+};
 
 /** Files per export request; each batch reports progress. */
 export const EXPORT_BATCH = 50;
@@ -156,6 +201,36 @@ export const createCorpusClient = ({ endpoint, key }: { endpoint: string; key: s
         textEditedAt: body.text_edited_at,
         revisions: body.revisions.map((r) => ({ id: String(r.id), change: r.change, model: r.model ?? null, note: r.note ?? null, createdAt: r.created_at })),
       };
+    },
+
+    async listVideos(): Promise<CorpusVideoListing[]> {
+      const { videos } = await get<{ videos: CorpusVideo[] }>("/api/videos");
+      return videos.map((v) => ({
+        id: v.id,
+        youtubeId: v.youtube_id,
+        title: v.title,
+        channel: v.channel,
+        durationMs: v.duration_ms,
+        status: v.status,
+        error: v.error,
+        segmentCount: v.segment_count,
+      }));
+    },
+
+    /** The video and every segment with its word timings, a page of segments at a time. */
+    async exportVideo(id: string, { onProgress }: { onProgress?: (progress: ExportProgress) => void } = {}): Promise<VideoExport> {
+      const path = `/api/videos/${encodeURIComponent(id)}`;
+      const { video } = await get<{ video: CorpusVideoDetail }>(path);
+      if (video.status !== "done") throw new Error(`"${video.title}" isn't transcribed yet (${video.status}).`);
+      const segments = new Map<string, CorpusSegment>();
+      let from: number | null = 0;
+      while (from !== null) {
+        const batch: { segments: CorpusSegment[]; next_from: number | null } = await get(`${path}/segments?from=${from}&limit=${SEGMENT_BATCH}`);
+        for (const s of batch.segments) segments.set(s.id, s);
+        from = batch.next_from;
+        onProgress?.({ done: segments.size, total: Math.max(video.segment_count, segments.size) });
+      }
+      return { video, files: videoFiles({ video, segments: [...segments.values()] }) };
     },
 
     async ping(): Promise<void> {

@@ -240,7 +240,7 @@ describe("books in the library on another device only", () => {
     other.user.store.setRow("library", "elsewhere", { addedAt: 5, title: "قطر الندى", author: "ابن هشام" });
     other.user.store.setRow("highlights", "h-elsewhere", { bookId: "elsewhere", fileId: "e1", span: JSON.stringify(matn(1, 1)), quote: "x", color: "green", author: "me", createdAt: 5 });
     app.user.mergeOthers();
-    expect(await app.library.waitingBooks()).toEqual([{ bookId: "elsewhere", title: "قطر الندى", author: "ابن هشام", addedAt: 5 }]);
+    expect(await app.library.waitingBooks()).toEqual([{ bookId: "elsewhere", kind: "book", title: "قطر الندى", author: "ابن هشام", addedAt: 5 }]);
     expect(await app.annotations.listForPage({ bookId: "elsewhere", position: 1 })).toEqual({ highlights: [], notes: [], pageNote: null, harakat: [] });
   });
 });

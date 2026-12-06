@@ -62,6 +62,7 @@ const corpusClient = () => {
 const corpus: CorpusSource = {
   getBook: (id) => corpusClient().getBook(id),
   exportBook: (id, options) => corpusClient().exportBook(id, options),
+  exportVideo: (id, options) => corpusClient().exportVideo(id, options),
 };
 
 const dbPath = join(userData, "midad.db");
@@ -139,6 +140,7 @@ const handlers: MidadApi = {
     }
   },
   "corpus.listBooks": async () => corpusClient().listBooks(),
+  "corpus.listVideos": async () => corpusClient().listVideos(),
   "library.list": () => library.listBooks(),
   "library.elsewhere": () => library.waitingBooks(),
   "library.get": (bookId) => library.getBook(bookId),

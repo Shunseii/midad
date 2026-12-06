@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { HighlightColor, LetterRef, NoteTarget, PageAnnotations, Part, Span } from "../../../shared/annotations";
 import type { MidadApi, MidadEvents, SyncInput } from "../../../shared/ipc";
+import type { BookKind } from "../../../shared/library";
 import type { Memory } from "../../../shared/memories";
 import type { BookmarkState } from "./undo";
 
@@ -19,6 +20,7 @@ export const keys = {
   syncStatus: ["sync", "status"] as const,
   updateStatus: ["update", "status"] as const,
   corpusBooks: ["corpus", "books"] as const,
+  corpusVideos: ["corpus", "videos"] as const,
   library: ["library"] as const,
   waiting: ["library", "elsewhere"] as const,
   book: (bookId: string) => ["library", bookId] as const,
@@ -89,10 +91,13 @@ export const useSyncPreview = ({ bookId, enabled }: { bookId: string; enabled: b
     gcTime: 0,
   });
 
+export const useCorpusVideos = ({ enabled }: { enabled: boolean }) =>
+  useQuery({ queryKey: keys.corpusVideos, queryFn: () => midad["corpus.listVideos"](), enabled, retry: false });
+
 export const useImportBook = () => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (corpusBookId: string) => midad["library.import"]({ corpusBookId }),
+    mutationFn: ({ corpusBookId, kind = "book" }: { corpusBookId: string; kind?: BookKind }) => midad["library.import"]({ corpusBookId, kind }),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.library }),
   });
 };
@@ -233,6 +238,7 @@ export const useSaveSettings = () => {
     onSuccess: (settings) => {
       client.setQueryData(keys.settings, settings);
       void client.invalidateQueries({ queryKey: keys.corpusBooks });
+      void client.invalidateQueries({ queryKey: keys.corpusVideos });
     },
   });
 };

@@ -2,6 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { ExportFile, FileState } from "../shared/corpus";
 import type {
   BookDetail,
+  BookKind,
   ImportProgress,
   ImportResult,
   LibraryBook,
@@ -18,6 +19,7 @@ import type { SyncInput } from "../shared/ipc";
 import { realignPage, type WordAt } from "../shared/realign";
 import { parsePage } from "../shared/page";
 import type { CorpusSource } from "./corpus";
+import type { SegmentTiming } from "../shared/video";
 import { tidyHarakat } from "./annotations";
 import { dropRemovedBook } from "./book-removal";
 import { migrateLegacyTable, openUserStore, textRev, type UserStore } from "./user-store";
@@ -59,6 +61,34 @@ CREATE TABLE IF NOT EXISTS pages (
 );
 CREATE INDEX IF NOT EXISTS pages_by_position ON pages (book_id, position);
 `;
+
+/** Adds a column an older library file lacks. Another process (the CLI) may add it at the same moment. */
+const addColumn = ({ db, table, column, definition }: { db: DatabaseSync; table: string; column: string; definition: string }) => {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (columns.some((c) => c.name === column)) return;
+  try {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  } catch (err) {
+    if (!(err instanceof Error && err.message.includes("duplicate column"))) throw err;
+  }
+};
+
+/** Lecture videos live in the same tables as books: a kind, the YouTube id, and each segment's word timings with its page. */
+const addVideoColumns = (db: DatabaseSync) => {
+  addColumn({ db, table: "books", column: "kind", definition: "TEXT NOT NULL DEFAULT 'book'" });
+  addColumn({ db, table: "books", column: "youtube_id", definition: "TEXT" });
+  addColumn({ db, table: "pages", column: "timing", definition: "TEXT" });
+};
+
+const parseTiming = (raw: string | null): SegmentTiming | null => {
+  if (raw === null) return null;
+  try {
+    const value = JSON.parse(raw) as SegmentTiming;
+    return Array.isArray(value.wordTimes) ? value : null;
+  } catch {
+    return null;
+  }
+};
 
 const addProgressAnchor = (db: DatabaseSync) => {
   const columns = db.prepare("PRAGMA table_info(progress)").all() as { name: string }[];
@@ -129,10 +159,13 @@ interface PageRow {
   matn: string;
   hashiya: string;
   source: string;
+  timing: string | null;
 }
 
 interface BookRow {
   book_id: string;
+  kind: BookKind;
+  youtube_id: string | null;
   title: string;
   author: string | null;
   edition: string | null;
@@ -224,6 +257,7 @@ export const createLibrary = ({
   const user = openUserStore({ db });
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
+  addVideoColumns(db);
   migrateLegacyTable({ user, db, table: "progress", rows: () => legacyProgress(db) });
   migrateLegacyTable({ user, db, table: "books", rows: () => legacyMembership(db) });
   nameUnnamedEntries({ db, user });
@@ -268,17 +302,17 @@ export const createLibrary = ({
   };
 
   const insertPage = db.prepare(
-    `INSERT INTO pages (book_id, file_id, position, number, order_hint, header, matn, hashiya, source, updated_at)
-     VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO pages (book_id, file_id, position, number, order_hint, header, matn, hashiya, source, updated_at, timing)
+     VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   const updatePage = db.prepare(
-    `UPDATE pages SET number = ?, order_hint = ?, header = ?, matn = ?, hashiya = ?, source = ?, updated_at = ?
+    `UPDATE pages SET number = ?, order_hint = ?, header = ?, matn = ?, hashiya = ?, source = ?, updated_at = ?, timing = ?
      WHERE book_id = ? AND file_id = ?`,
   );
 
-  const writePage = (bookId: string, f: ExportFile & { text: string }, mode: "insert" | "update") => {
+  const writePage = (bookId: string, f: ExportFile & { text: string; timing?: SegmentTiming }, mode: "insert" | "update") => {
     const page = parsePage(f.text);
-    const fields = [JSON.stringify(page.matn), JSON.stringify(page.hashiya), f.text, now()] as const;
+    const fields = [JSON.stringify(page.matn), JSON.stringify(page.hashiya), f.text, now(), f.timing ? JSON.stringify(f.timing) : null] as const;
     if (mode === "insert") {
       insertPage.run(bookId, f.file_id, f.page_number, f.order_hint, page.header, ...fields);
     } else {
@@ -376,6 +410,8 @@ export const createLibrary = ({
 
   const toBook = (r: BookRow): LibraryBook => ({
     bookId: r.book_id,
+    kind: r.kind === "video" ? "video" : "book",
+    youtubeId: r.youtube_id,
     title: r.title,
     author: r.author,
     edition: r.edition,
@@ -403,15 +439,42 @@ export const createLibrary = ({
     };
   };
 
+  const exportVideo = (bookId: string, options?: { onProgress?: (progress: { done: number; total: number }) => void }) => {
+    if (!corpus.exportVideo) throw new Error("Lecture videos come from the corpus, which isn't reachable from here.");
+    return corpus.exportVideo(bookId, options);
+  };
+
+  const kindOf = (bookId: string): BookKind =>
+    (db.prepare("SELECT kind FROM books WHERE book_id = ?").get(bookId) as { kind: string } | undefined)?.kind === "video" ? "video" : "book";
+
+  /** The corpus's latest pages of a book, or segments of a video as pages. */
+  const exportOf = async (bookId: string): Promise<(ExportFile & { timing?: SegmentTiming })[]> =>
+    kindOf(bookId) === "video" ? (await exportVideo(bookId)).files : corpus.exportBook(bookId);
+
+  /** What an import fetches: the entry's names, and the pages to store. */
+  const fetchForImport = async ({ corpusBookId, kind, onProgress }: { corpusBookId: string; kind: BookKind; onProgress?: (progress: ImportProgress) => void }) => {
+    const downloading = (p: { done: number; total: number }) => onProgress?.({ phase: "downloading", ...p });
+    if (kind === "video") {
+      const { video, files } = await exportVideo(corpusBookId, { onProgress: downloading });
+      return { title: video.title, author: video.channel, edition: null, youtubeId: video.youtube_id, files };
+    }
+    const [meta, files] = await Promise.all([corpus.getBook(corpusBookId), corpus.exportBook(corpusBookId, { onProgress: downloading })]);
+    return {
+      title: meta.work?.name ?? meta.title,
+      author: meta.work?.author ?? null,
+      edition: meta.work && meta.work.name !== meta.title ? meta.title : null,
+      youtubeId: null,
+      files,
+    };
+  };
+
   return {
-    async importBook({ corpusBookId, onProgress }: { corpusBookId: string; onProgress?: (progress: ImportProgress) => void }): Promise<ImportResult> {
+    async importBook({ corpusBookId, kind = "book", onProgress }: { corpusBookId: string; kind?: BookKind; onProgress?: (progress: ImportProgress) => void }): Promise<ImportResult> {
       if (bookExists(corpusBookId)) {
         throw new Error(`Book ${corpusBookId} is already imported. Sync it to pull changes from the corpus.`);
       }
-      const [meta, files] = await Promise.all([
-        corpus.getBook(corpusBookId),
-        corpus.exportBook(corpusBookId, { onProgress: (p) => onProgress?.({ phase: "downloading", ...p }) }),
-      ]);
+      const meta = await fetchForImport({ corpusBookId, kind, onProgress });
+      const files: (ExportFile & { timing?: SegmentTiming })[] = meta.files;
       onProgress?.({ phase: "saving" });
       // Lets the saving step reach the window before the write holds the main process.
       await new Promise((resolve) => setImmediate(resolve));
@@ -419,19 +482,13 @@ export const createLibrary = ({
       transaction(() => {
         const at = now();
         db.prepare(
-          "INSERT INTO books (book_id, title, author, edition, imported_at, synced_at) VALUES (?, ?, ?, ?, ?, ?)",
-        ).run(
-          corpusBookId,
-          meta.work?.name ?? meta.title,
-          meta.work?.author ?? null,
-          meta.work && meta.work.name !== meta.title ? meta.title : null,
-          at,
-          at,
-        );
+          "INSERT INTO books (book_id, title, author, edition, imported_at, synced_at, kind, youtube_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        ).run(corpusBookId, meta.title, meta.author, meta.edition, at, at, kind, meta.youtubeId);
         for (const f of ready) writePage(corpusBookId, f, "insert");
         renumber(corpusBookId);
       });
-      const entry = { addedAt: now(), title: meta.work?.name ?? meta.title, author: meta.work?.author ?? null };
+      // Other devices import a waiting video as a video.
+      const entry = { addedAt: now(), title: meta.title, author: meta.author, ...(kind === "video" ? { kind } : {}) };
       // A book waiting from another device keeps its other cells (its pin): only these are restamped.
       // One removed earlier, or never listed, is freshly stamped whole so every cell comes back.
       if (user.row({ table: "library", id: corpusBookId })) user.store.setPartialRow("library", corpusBookId, entry);
@@ -440,13 +497,13 @@ export const createLibrary = ({
     },
 
     async previewSync({ bookId }: { bookId: string }): Promise<SyncPreview> {
-      return previewFrom(bookId, await corpus.exportBook(bookId));
+      return previewFrom(bookId, await exportOf(bookId));
     },
 
     async syncBook(input: SyncInput): Promise<SyncResult> {
       const { bookId } = input;
       if (!bookExists(bookId)) throw new Error(`Book ${bookId} is not in the library.`);
-      const files = await corpus.exportBook(bookId);
+      const files = await exportOf(bookId);
       const preview = previewFrom(bookId, files);
       const byId = new Map(files.filter(isReady).map((f) => [f.file_id, f]));
 
@@ -497,6 +554,7 @@ export const createLibrary = ({
         .filter(([bookId]) => !bookExists(bookId))
         .map(([bookId, row]) => ({
           bookId,
+          kind: row.kind === "video" ? ("video" as const) : ("book" as const),
           title: typeof row.title === "string" ? row.title : null,
           author: typeof row.author === "string" ? row.author : null,
           addedAt: Number(row.addedAt),
@@ -522,8 +580,10 @@ export const createLibrary = ({
       const row = db.prepare(`${BOOK_SELECT} WHERE b.book_id = ?`).get(bookId) as unknown as BookRow | undefined;
       if (!row) return null;
       const pages = db
-        .prepare("SELECT file_id, position, number, source FROM pages WHERE book_id = ? ORDER BY position")
-        .all(bookId) as unknown as Pick<PageRow, "file_id" | "position" | "number" | "source">[];
+        .prepare(
+          "SELECT file_id, position, number, source, json_extract(timing, '$.startMs') AS start_ms, json_extract(timing, '$.endMs') AS end_ms FROM pages WHERE book_id = ? ORDER BY position",
+        )
+        .all(bookId) as unknown as (Pick<PageRow, "file_id" | "position" | "number" | "source"> & { start_ms: number | null; end_ms: number | null })[];
       const parsed = pages.map((p) => ({ row: p, page: parsePage(p.source) }));
       return {
         ...toBook(row),
@@ -533,6 +593,8 @@ export const createLibrary = ({
           fileId: p.file_id,
           header: page.header,
           headings: page.matn.flatMap((b) => (b.kind === "heading" ? [{ text: b.text, level: b.level }] : [])),
+          startMs: p.start_ms,
+          endMs: p.end_ms,
         })),
         index: bookIndex(
           parsed.map(({ row: p, page }) => ({
@@ -557,6 +619,7 @@ export const createLibrary = ({
         number: row.number,
         fileId: row.file_id,
         page: parsePage(row.source),
+        timing: parseTiming(row.timing),
       };
     },
 

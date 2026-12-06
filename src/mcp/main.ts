@@ -34,7 +34,7 @@ db.exec("PRAGMA busy_timeout = 5000;");
 openUserStore({ db, clientId: "corpus" });
 const library = createLibrary({
   db,
-  corpus: { getBook: (id) => client().getBook(id), exportBook: (id) => client().exportBook(id) },
+  corpus: { getBook: (id) => client().getBook(id), exportBook: (id) => client().exportBook(id), exportVideo: (id) => client().exportVideo(id) },
 });
 
 const scans = scansDir ? createScans({ dir: scansDir, fetchScan: (input) => client().fetchScan(input) }) : null;
