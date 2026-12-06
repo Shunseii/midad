@@ -163,7 +163,7 @@ export const ScanPane = ({ bookId, fileId, onClose }: { bookId: string; fileId: 
  * width from nothing while the pane slides in from its edge, and stays mounted
  * through the reverse on close, so the text column settles instead of jumping.
  */
-export const ScanSlot = ({ open, children }: { open: boolean; children: ReactNode }) => {
+export const ScanSlot = ({ open, children, fillWhenNarrow = true }: { open: boolean; children: ReactNode; fillWhenNarrow?: boolean }) => {
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
   if (!mounted) return null;
@@ -176,7 +176,12 @@ export const ScanSlot = ({ open, children }: { open: boolean; children: ReactNod
       }}
       className="group/scan flex min-w-0 grow basis-0 justify-end overflow-hidden transition-[flex-grow] duration-panel ease-sheet starting:grow-0 data-[state=closed]:grow-0 data-[state=closed]:duration-panel-exit motion-reduce:transition-none"
     >
-      <div className="flex w-[50cqw] shrink-0 transition-[translate,opacity] duration-panel ease-sheet starting:translate-x-8 starting:opacity-0 group-data-[state=closed]/scan:translate-x-8 group-data-[state=closed]/scan:opacity-0 group-data-[state=closed]/scan:duration-panel-exit motion-reduce:transition-opacity motion-reduce:starting:translate-x-0 @max-2xl:w-[100cqw]">
+      <div
+        className={cx(
+          "flex w-[50cqw] shrink-0 transition-[translate,opacity] duration-panel ease-sheet starting:translate-x-8 starting:opacity-0 group-data-[state=closed]/scan:translate-x-8 group-data-[state=closed]/scan:opacity-0 group-data-[state=closed]/scan:duration-panel-exit motion-reduce:transition-opacity motion-reduce:starting:translate-x-0",
+          fillWhenNarrow && "@max-2xl:w-[100cqw]",
+        )}
+      >
         {children}
       </div>
     </div>

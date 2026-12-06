@@ -1,5 +1,5 @@
 import { DevicesIndicator } from "../components/devices";
-import { ArrowLeft, Bookmark, ChevronLeft, ChevronRight, Copy, FileImage, List, NotebookPen, PanelLeftClose, PanelLeftOpen, Search, Sparkles, TextQuote, Trash2, X } from "lucide-react";
+import { ArrowLeft, Bookmark, ChevronLeft, ChevronRight, Copy, ExternalLink, FileImage, List, MonitorPlay, NotebookPen, PanelLeftClose, PanelLeftOpen, Play, Search, Sparkles, TextQuote, Trash2, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -19,6 +19,11 @@ import { CLOSED_FIND, FindBar, type FindState, revealMatch, useFindHighlights } 
 import { findOnPage } from "../../../shared/find";
 import { citeSpans } from "../../../shared/ask";
 import { ScanPane, ScanSlot } from "../components/scan-pane";
+import { VideoPane } from "../components/video-pane";
+import { useReadAlong } from "../lib/read-along";
+import type { PlayerControls, PlayerReport } from "../lib/youtube-player";
+import { wordStart } from "../../../shared/video";
+import { watchUrl } from "../../../shared/youtube";
 import {
   caretNear,
   letterAtSelectionStart,
@@ -113,6 +118,8 @@ interface PageMenuState {
   point: { x: number; y: number };
   selection: { span: Span; rect: DOMRect; text: string } | null;
   targets: PageMenuTargets | null;
+  /** On a lecture video, when the word under the pointer (or the selection's first word) is spoken, in ms. */
+  spokenAt: number | null;
 }
 
 interface NoteState {
@@ -459,6 +466,12 @@ export const ReaderRoute = () => {
   const [noteIcons] = useNoteIcons();
   const [textScale, setTextScale] = usePref({ key: "reader.textScale", fallback: 1 });
   const [showScan, setShowScan] = usePref({ key: "reader.showScan", fallback: false });
+  const [showVideo, setShowVideo] = usePref({ key: "reader.showVideo", fallback: true });
+  const [followVideo, setFollowVideo] = usePref({ key: "reader.followVideo", fallback: true });
+  const latestReport = useRef<PlayerReport | null>(null);
+  const player = useRef<PlayerControls | null>(null);
+  /** A word to play from once the player has loaded, when it was hidden as "Play from here" was picked. */
+  const pendingPlay = useRef<number | null>(null);
   const [target, setTarget] = useState<LetterRef | null>(null);
   useEffect(() => {
     if (!showHarakat || !showMine) setTarget(null);
@@ -567,6 +580,10 @@ export const ReaderRoute = () => {
   const actions = useAnnotationActions({ bookId, position });
   const bookMarks = useBookMarks(bookId);
   const toc = useMemo(() => (book.data ? tableOfContents(book.data) : []), [book.data]);
+  const youtubeId = book.data?.kind === "video" ? book.data.youtubeId : null;
+  const videoShown = youtubeId !== null && showVideo;
+  const scanShown = youtubeId === null && showScan && !!page.data;
+  const segment = book.data?.pages[position - 1];
   // Load the pages either side ahead of time, so a page turn's snapshot never catches a loading page.
   useEffect(() => {
     for (const p of neighbourPages({ position, total: book.data?.pageCount ?? 0 })) {
@@ -642,6 +659,40 @@ export const ReaderRoute = () => {
     },
     [total, position, setSearch],
   );
+
+  useReadAlong({
+    active: videoShown,
+    latest: latestReport,
+    pages: book.data?.pages ?? [],
+    stored: page.data ?? null,
+    root: pageRoot,
+    position,
+    follow: followVideo,
+    go,
+  });
+
+  const onPlayerReport = (report: PlayerReport) => {
+    latestReport.current = report;
+    const at = pendingPlay.current;
+    if (at === null || !player.current) return;
+    pendingPlay.current = null;
+    player.current.seekTo(at / 1000);
+    player.current.play();
+  };
+
+  const playFrom = (ms: number) => {
+    if (player.current && videoShown) {
+      player.current.seekTo(ms / 1000);
+      player.current.play();
+    } else {
+      pendingPlay.current = ms;
+      setShowVideo(true);
+    }
+  };
+
+  /** When a word on this page is spoken, for a lecture video's page. */
+  const spokenAt = ({ part, line, word }: { part: Part; line: number; word: number }) =>
+    part === "matn" && page.data?.timing ? wordStart({ page: page.data.page, timing: page.data.timing, line, word }) : null;
 
   const dismiss = useCallback(() => {
     setToolbar(null);
@@ -1310,16 +1361,18 @@ export const ReaderRoute = () => {
     if (picked) {
       e.preventDefault();
       setToolbar(null);
-      setPageMenu({ point, selection: { ...picked, text: selection?.toString() ?? "" }, targets: null });
+      const start = picked.span.start;
+      setPageMenu({ point, selection: { ...picked, text: selection?.toString() ?? "" }, targets: null, spokenAt: spokenAt({ part: picked.span.part, ...start }) });
       return;
     }
     const hit = pageMenuHit(at);
     const targets = hit && annotations.data ? pageMenuTargets({ annotations: annotations.data, hit }) : null;
-    if (!targets || !hasPageMenu(targets)) return;
+    const spoken = hit?.kind === "word" ? spokenAt({ part: hit.part, ...hit.ref }) : null;
+    if ((!targets || !hasPageMenu(targets)) && spoken === null) return;
     e.preventDefault();
     clearTimeout(openTimer.current);
     window.getSelection()?.removeAllRanges();
-    setPageMenu({ point, selection: null, targets });
+    setPageMenu({ point, selection: null, targets, spokenAt: spoken });
   };
 
   const latestContextMenu = useRef(onPageContextMenu);
@@ -1337,7 +1390,21 @@ export const ReaderRoute = () => {
     };
   }, []);
 
-  const pageMenuGroups = ({ selection, targets }: PageMenuState): PageMenuGroup[] => {
+  /** A lecture video's items: play from the word, or open it on YouTube there. */
+  const videoGroup = ({ ms, named }: { ms: number; named: boolean }): PageMenuGroup => ({
+    ...(named ? { label: "Video" } : {}),
+    items: [
+      { label: "Play from here", icon: Play, onSelect: () => playFrom(ms) },
+      { label: "Open on YouTube here", icon: ExternalLink, onSelect: () => youtubeId && window.open(watchUrl({ youtubeId, ms })) },
+    ],
+  });
+
+  const pageMenuGroups = (state: PageMenuState): PageMenuGroup[] => {
+    const groups = annotationMenuGroups(state);
+    return state.spokenAt === null ? groups : [...groups, videoGroup({ ms: state.spokenAt, named: groups.length > 0 })];
+  };
+
+  const annotationMenuGroups = ({ selection, targets }: PageMenuState): PageMenuGroup[] => {
     if (selection) {
       // As from the selection toolbar, an action puts the selection away.
       const then = (action: () => void) => () => {
@@ -1611,7 +1678,7 @@ export const ReaderRoute = () => {
   const balance = pageBalance({
     focusOn,
     wide,
-    scanBeside: showScan && !!page.data,
+    scanBeside: scanShown || videoShown,
     contentsWidth: contentsShown ? contentsWidth : 0,
     sideWidth: panelShown ? sideWidth : 0,
   });
@@ -1697,7 +1764,7 @@ export const ReaderRoute = () => {
       "selection.extendStart": () => extendSelection({ direction: "backward", granularity: "lineboundary" }),
       "selection.extendEnd": () => extendSelection({ direction: "forward", granularity: "lineboundary" }),
       "harakat.toggle": () => setShowHarakat(!showHarakat),
-      "scan.toggle": () => setShowScan(!showScan),
+      "scan.toggle": () => (youtubeId ? setShowVideo(!showVideo) : setShowScan(!showScan)),
       "reader.dismiss": () => {
         setMenuOpen(false);
         if (find.open && !toolbar && !noteEditor && !menuOpen) closeFind();
@@ -1867,7 +1934,11 @@ export const ReaderRoute = () => {
           onTextScale={(scale) => resize({ scale, pointer: null })}
           bookReturn={() => (book.data ? { bookId, title: book.data.title, position, scrollTop: pageRoot.current?.scrollTop ?? 0 } : undefined)}
         />
-        <IconButton icon={FileImage} label={withShortcut({ label: showScan ? "Hide scan" : "Show scan", command: "scan.toggle" })} selected={showScan} onClick={() => setShowScan(!showScan)} />
+        {youtubeId ? (
+          <IconButton icon={MonitorPlay} label={withShortcut({ label: showVideo ? "Hide video" : "Show video", command: "scan.toggle" })} selected={showVideo} onClick={() => setShowVideo(!showVideo)} />
+        ) : (
+          <IconButton icon={FileImage} label={withShortcut({ label: showScan ? "Hide scan" : "Show scan", command: "scan.toggle" })} selected={showScan} onClick={() => setShowScan(!showScan)} />
+        )}
         <div className="mx-2 h-6 w-px bg-line" />
         <IconButton
           icon={NotebookPen}
@@ -1922,7 +1993,7 @@ export const ReaderRoute = () => {
         )}
         {/* The scan sits beside the text, or replaces it when there isn't room for both. */}
         <div className="@container flex min-w-0 flex-1">
-        <div className={cx("relative flex min-w-0 flex-1 flex-col", showScan && page.data && "@max-2xl:hidden")}>
+        <div className={cx("relative flex min-w-0 flex-1 flex-col", scanShown && "@max-2xl:hidden")}>
         <FindBar
           state={find}
           count={findMatches.length}
@@ -2029,9 +2100,23 @@ export const ReaderRoute = () => {
           </div>
         )}
         </div>
-        <ScanSlot open={showScan && !!page.data}>
-          {page.data && <ScanPane bookId={bookId} fileId={page.data.fileId} onClose={() => setShowScan(false)} />}
-        </ScanSlot>
+        {youtubeId ? (
+          <ScanSlot open={videoShown} fillWhenNarrow={false}>
+            <VideoPane
+              youtubeId={youtubeId}
+              segment={segment && segment.startMs !== null && segment.endMs !== null ? { startMs: segment.startMs, endMs: segment.endMs } : null}
+              follow={followVideo}
+              onFollowChange={setFollowVideo}
+              onClose={() => setShowVideo(false)}
+              onReport={onPlayerReport}
+              controls={player}
+            />
+          </ScanSlot>
+        ) : (
+          <ScanSlot open={scanShown}>
+            {page.data && <ScanPane bookId={bookId} fileId={page.data.fileId} onClose={() => setShowScan(false)} />}
+          </ScanSlot>
+        )}
         </div>
         {wide ? (
           <InlinePanel side="right" open={panelShown && !focused} width={sideWidth}>

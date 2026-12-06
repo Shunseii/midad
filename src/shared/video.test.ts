@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parsePage } from "./page";
-import { mediaTimeAt, nextSample, segmentAt, segmentSource, spokenLine, steadyTime, wordAt } from "./video";
+import { mediaTimeAt, nextSample, segmentAt, segmentSource, spokenLine, steadyTime, wordAt, wordStart } from "./video";
 
 const TEXT = "  الحمد لله   رب العالمين\nوالصلاة ";
 const TIMES = [1000, 1200, 1300, 1500, 1600, 1800, 1900, 2300, 2400, 2900];
@@ -70,5 +70,14 @@ describe("the media clock", () => {
     expect(steadyTime({ shown: 10_200, ms: 10_100, seeked: true })).toBe(10_100);
     expect(steadyTime({ shown: 10_200, ms: 9_000, seeked: false })).toBe(9_000);
     expect(steadyTime({ shown: null, ms: 9_000, seeked: false })).toBe(9_000);
+  });
+});
+
+describe("wordStart", () => {
+  it("gives a spoken word's start, and nothing for the chapter heading", () => {
+    const page = parsePage(segmentSource({ text: TEXT, chapter: "باب" }));
+    const timing = { startMs: 1000, endMs: 3000, wordTimes: TIMES, uncertain: [] };
+    expect(wordStart({ page, timing, line: 2, word: 3 })).toBe(1600);
+    expect(wordStart({ page, timing, line: 1, word: 1 })).toBeNull();
   });
 });

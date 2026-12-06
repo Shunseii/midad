@@ -102,3 +102,7 @@ export const JITTER_MS = 250;
  */
 export const steadyTime = ({ shown, ms, seeked }: { shown: number | null; ms: number; seeked: boolean }): number =>
   shown !== null && !seeked && ms < shown && shown - ms < JITTER_MS ? shown : ms;
+
+/** When a word of a segment's page is spoken, in ms from the start of the video; null for a word off the spoken paragraph. */
+export const wordStart = ({ page, timing, line, word }: { page: Page; timing: SegmentTiming; line: number; word: number }): number | null =>
+  spokenLine({ page, timing }) === line ? (timing.wordTimes[(word - 1) * 2] ?? null) : null;

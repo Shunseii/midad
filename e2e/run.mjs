@@ -39,7 +39,7 @@ for (const group of groups) {
   const selected = group.checks;
   console.log(`\n${group.name}`);
   try {
-    open = await launchApp({ root, template, name: group.file.replace(/\.mjs$/, ""), ...group.viewport });
+    open = await launchApp({ root, template, name: group.file.replace(/\.mjs$/, ""), ...group.viewport, env: group.env });
   } catch (err) {
     for (const [name] of selected) results.push({ group: group.name, name, ok: false, error: `launch failed: ${err.message}` });
     console.log(`  ✗ couldn't launch the app: ${err.message}`);

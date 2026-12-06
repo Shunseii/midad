@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Stands in for YouTube's embedded player in end-to-end checks (MIDAD_TEST_YOUTUBE_PLAYER). The app
+     serves it at https://www.youtube-nocookie.com, and it speaks the player's postMessage API: it
+     answers "listening", takes playVideo / pauseVideo / seekTo / setPlaybackRate, and pushes its time,
+     state and rate every 250ms, as YouTube does. Clicking it plays or pauses, like YouTube's own. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #0f0f0f; color: #fff; font: 14px sans-serif; }
+      button { all: unset; display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <button id="toggle">Play</button>
+    <script>
+      const PLAYING = 1, PAUSED = 2, CUED = 5;
+      const player = { base: 0, since: 0, state: CUED, rate: 1, parent: null };
+      const time = () => (player.state === PLAYING ? player.base + ((performance.now() - player.since) / 1000) * player.rate : player.base);
+      const send = (event, info) => player.parent && parent.postMessage(JSON.stringify({ event, info, id: 1, channel: "widget" }), "*");
+      const deliver = () => send("infoDelivery", { currentTime: time(), playerState: player.state, playbackRate: player.rate, videoUrl: location.href });
+      const setState = (state) => {
+        player.base = time();
+        player.since = performance.now();
+        player.state = state;
+        document.getElementById("toggle").textContent = state === PLAYING ? "Pause" : "Play";
+        send("onStateChange", state);
+        deliver();
+      };
+      const commands = {
+        playVideo: () => setState(PLAYING),
+        pauseVideo: () => setState(PAUSED),
+        seekTo: ([seconds]) => {
+          player.base = seconds;
+          player.since = performance.now();
+          deliver();
+        },
+        setPlaybackRate: ([rate]) => {
+          player.base = time();
+          player.since = performance.now();
+          player.rate = rate;
+          send("onPlaybackRateChange", rate);
+          deliver();
+        },
+      };
+      addEventListener("message", (e) => {
+        const message = JSON.parse(e.data);
+        if (message.event === "listening") {
+          if (player.parent) return;
+          player.parent = true;
+          send("initialDelivery", { currentTime: 0, playerState: CUED, playbackRate: 1 });
+          send("onReady", null);
+          setInterval(deliver, 250);
+        }
+        if (message.event === "command") commands[message.func]?.(message.args ?? []);
+      });
+      document.getElementById("toggle").addEventListener("click", () => setState(player.state === PLAYING ? PAUSED : PLAYING));
+    </script>
+  </body>
+</html>

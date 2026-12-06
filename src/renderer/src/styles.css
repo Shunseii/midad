@@ -182,6 +182,20 @@ body {
 .note-tint {
   background-color: var(--color-accent-soft);
 }
+/* The word being spoken in a lecture video. It fades onto each new word; while paused it stays on the last word heard. */
+[data-playing] {
+  border-radius: 4px;
+  background-color: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-accent) 22%, transparent);
+  transition:
+    background-color 100ms var(--ease-out),
+    box-shadow 100ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-playing] {
+    transition: none;
+  }
+}
 /* Where a tinted word meets a tinted space, the corners there stay square. */
 .note-tint:has(+ .note-tint),
 :has(+ .note-tint) > .note-tint[data-w],

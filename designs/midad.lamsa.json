@@ -135362,9 +135362,9 @@
       "name": "Playing word",
       "parentId": "wmfpGRCI",
       "style": {
-        "background": "{color.accent-soft}",
+        "background": "color-mix(in oklab, {color.accent} 22%, transparent)",
         "border-radius": "{radius.sm}",
-        "box-shadow": "0 0 0 2px {color.accent-soft}",
+        "box-shadow": "0 0 0 2px color-mix(in oklab, {color.accent} 22%, transparent)",
         "display": "inline"
       },
       "type": "text"

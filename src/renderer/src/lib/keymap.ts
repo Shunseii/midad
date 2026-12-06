@@ -63,7 +63,7 @@ export const COMMANDS = {
   "selection.extendStart": { keys: "Shift+Home", label: "Extend selection to the line's start", group: "Reading" },
   "selection.extendEnd": { keys: "Shift+End", label: "Extend selection to the line's end", group: "Reading" },
   "harakat.toggle": { keys: "H", label: "Show or hide harakat", group: "Reading" },
-  "scan.toggle": { keys: "S", label: "Show or hide scan", group: "Reading" },
+  "scan.toggle": { keys: "S", label: "Show or hide scan or video", group: "Reading" },
   "reader.dismiss": { keys: "Escape", label: "Close" },
 
   "find.next": { keys: ["Enter", "ArrowDown"], label: "Next match", group: "Find", allowWhileTyping: true },
