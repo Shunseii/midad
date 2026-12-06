@@ -3891,7 +3891,7 @@
               "hover": {
                 "NpoaMS1Y": {
                   "style": {
-                    "background": "{color.surface-2}"
+                    "background": "color-mix(in srgb, {color.ink} 10%, transparent)"
                   }
                 }
               }
@@ -3937,7 +3937,7 @@
           }
         }
       },
-      "css": "&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in srgb, {color.ink} 10%, transparent);\n}",
       "name": "MenuItem",
       "style": {
         "align-items": "center",
