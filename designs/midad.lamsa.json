@@ -8156,6 +8156,24 @@
       },
       "type": "frame"
     },
+    "22MYZHNs": {
+      "componentId": "ua9C67i7",
+      "index": "a05",
+      "name": "Button · Note",
+      "overrides": {
+        "O46dZG6P": {
+          "icon": "notebook-pen"
+        }
+      },
+      "parentId": "gsmqdbkW",
+      "props": {
+        "label": "Note",
+        "size": "sm",
+        "variant": "ghost",
+        "withIcon": "yes"
+      },
+      "type": "instance"
+    },
     "22eqDZqj": {
       "css": "view-transition-name: reader-page;",
       "index": "a000",
@@ -9130,6 +9148,19 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "2GaZ6tlK": {
+      "index": "a04",
+      "name": "Divider",
+      "parentId": "gsmqdbkW",
+      "style": {
+        "background": "{color.line}",
+        "flex-shrink": 0,
+        "height": 20,
+        "margin": "0 4px",
+        "width": 1
+      },
+      "type": "frame"
     },
     "2Gce7Zop": {
       "content": "ص ٤٢",
@@ -49657,6 +49688,17 @@
       },
       "type": "frame"
     },
+    "C9YsylMK": {
+      "componentId": "KLaQXYk7",
+      "index": "a01",
+      "name": "Swatch",
+      "parentId": "gsmqdbkW",
+      "props": {
+        "state": "default",
+        "tone": "mark-2"
+      },
+      "type": "instance"
+    },
     "C9v7Cb5F": {
       "content": "يصلحُ",
       "css": "border-radius: 4px;\ntransition: background-color {transition.duration-press} {ease.out};\n\n&:hover, &[data-state=\"hover\"] {\n  background-color: {color.accent-soft};\n}",
@@ -55934,6 +55976,22 @@
         "width": 7
       },
       "type": "frame"
+    },
+    "DogBvSPm": {
+      "componentId": "RV1DOgzp",
+      "index": "a08",
+      "name": "IconButton",
+      "overrides": {
+        "YmvmyXk9": {
+          "icon": "copy"
+        }
+      },
+      "parentId": "gsmqdbkW",
+      "props": {
+        "label": "Copy",
+        "variant": "ghost"
+      },
+      "type": "instance"
     },
     "Dp5WjjyE": {
       "index": "a0",
@@ -63944,6 +64002,17 @@
       },
       "type": "text"
     },
+    "FqqIJ9JC": {
+      "componentId": "KLaQXYk7",
+      "index": "a02",
+      "name": "Swatch",
+      "parentId": "gsmqdbkW",
+      "props": {
+        "state": "default",
+        "tone": "mark-3"
+      },
+      "type": "instance"
+    },
     "FrR8AdO4": {
       "content": "Note peek delay",
       "index": "a0",
@@ -66851,6 +66920,17 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "GZGAb34o": {
+      "componentId": "KLaQXYk7",
+      "index": "a00",
+      "name": "Swatch",
+      "parentId": "gsmqdbkW",
+      "props": {
+        "state": "default",
+        "tone": "mark-1"
+      },
+      "type": "instance"
     },
     "Ga0uJz1M": {
       "index": "a0",
@@ -72265,6 +72345,17 @@
         "display": "inline"
       },
       "type": "text"
+    },
+    "HvLwZQFp": {
+      "componentId": "KLaQXYk7",
+      "index": "a03",
+      "name": "Swatch",
+      "parentId": "gsmqdbkW",
+      "props": {
+        "state": "default",
+        "tone": "mark-4"
+      },
+      "type": "instance"
     },
     "HvbypKN1": {
       "index": "a0V",
@@ -82971,7 +83062,7 @@
       "type": "text"
     },
     "Ki1UPOKJ": {
-      "content": "A video reads as one vertical transcript: every segment in one column, a hairline and its start time between them. Only segments near the view are rendered. The segment under the middle of the view is the current one (bookmarks, page notes, the right panel, progress). While playing, the transcript glides to keep the spoken word in view; the video stays docked.",
+      "content": "A video reads as one vertical transcript: every segment in one column, a hairline and its start time between them, and no line-number gutter: a segment is one paragraph. Only segments near the view are rendered. While following, the current segment (bookmarks, page notes, the right panel, progress) is the one being spoken; scrolled away, it is the one under the reading point. While playing, the transcript glides to keep the spoken word in view; the video stays docked.",
       "index": "a2",
       "name": "Spec note",
       "parentId": "TyqmHrWH",
@@ -97988,6 +98079,17 @@
       },
       "type": "frame"
     },
+    "OTiI3N3c": {
+      "content": "ما أفادَ فائدةً",
+      "index": "a2",
+      "name": "Selection",
+      "parentId": "NTrA6zGl",
+      "style": {
+        "background": "color-mix(in oklab, {color.accent} 28%, transparent)",
+        "display": "inline"
+      },
+      "type": "text"
+    },
     "OTwYNvmu": {
       "index": "a001",
       "name": "TOC · مقدمة",
@@ -102605,7 +102707,7 @@
       "type": "icon"
     },
     "PftXeQii": {
-      "content": "Player controls under the video: back and forward by the chosen step (the number shows on the button), previous word and next word (jump to the start of the word before or after the one being spoken). The step is chosen in a small popover (5, 10, 15, 30, 60 s), remembered, and the ← → keys use the same step. ↑ ↓ scroll the transcript. , and . step a word.",
+      "content": "Skip back and forward jump by the step chosen in the picker (5, 10, 15, 30 or 60 s; kept between sessions). ← and → skip by the same step, Space plays and pauses, and , and . step a word back or on. On a video these keys work wherever focus is, after clicking a button, a panel or the player itself, but not while typing in a field. YouTube's own keys are off (disablekb), and a click in the player hands focus back to the reader once it lands. ↑ ↓ scroll the transcript; Page Up and Page Down go a segment at a time. On a book, Space does nothing and ← → keep turning pages right to left.",
       "index": "a2",
       "name": "Spec note",
       "parentId": "EH6dorVX",
@@ -104262,6 +104364,16 @@
         "font-size": "{text.xs}",
         "font-variant-numeric": "tabular-nums",
         "line-height": "16px"
+      },
+      "type": "text"
+    },
+    "Q4okMOnO": {
+      "content": " يحسُنُ السكوتُ عليها.",
+      "index": "a3",
+      "name": "Run",
+      "parentId": "NTrA6zGl",
+      "style": {
+        "display": "inline"
       },
       "type": "text"
     },
@@ -170158,6 +170270,26 @@
       },
       "type": "frame"
     },
+    "gsmqdbkW": {
+      "css": "transition:\n  opacity {transition.duration-pop} {ease.out},\n  scale {transition.duration-pop} {ease.out},\n  translate {transition.duration-pop} {ease.out},\n  display {transition.duration-pop} allow-discrete;\ntransform-origin: bottom center;\n\n@starting-style {\n  opacity: 0;\n  scale: 0.95;\n  translate: 0 8px;\n}\n\n&[data-state=\"closed\"] {\n  display: none;\n  opacity: 0;\n  scale: 0.95;\n  transition-duration: {transition.duration-pop-exit};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity, display;\n}",
+      "index": "a5",
+      "name": "Selection toolbar · Video",
+      "parentId": "xVBKway4",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface-3}",
+        "border-radius": "{radius.xl}",
+        "box-shadow": "var(--elevation-float)",
+        "display": "flex",
+        "gap": 4,
+        "padding": 6,
+        "position": "absolute",
+        "right": 70,
+        "top": 84,
+        "z-index": 3
+      },
+      "type": "frame"
+    },
     "gt4JZB1S": {
       "css": "transition: scale {transition.duration-press} {ease.out};\n\n&:active {\n  scale: 0.97;\n}",
       "index": "a0",
@@ -207279,7 +207411,7 @@
       "type": "frame"
     },
     "qHPHj1Kc": {
-      "content": "Paused: nothing moves. The last word heard keeps its bar, and the playhead dot stays put. Scrolling or using the scrubber moves only the reading place.",
+      "content": "Paused: nothing moves. The last word heard keeps its bar, and the playhead dot stays put. Scrolling or using the scrubber moves only the reading place. Selecting words in a video adds Play from here to the toolbar, as in the right-click menu: it plays from the first word picked. A book's toolbar has no Play.",
       "index": "a2",
       "name": "Spec note",
       "parentId": "8AiBccvN",
@@ -210013,6 +210145,24 @@
         "padding-bottom": 12
       },
       "type": "frame"
+    },
+    "qy8nFVbT": {
+      "componentId": "ua9C67i7",
+      "index": "a07",
+      "name": "Button · Ask",
+      "overrides": {
+        "O46dZG6P": {
+          "icon": "sparkles"
+        }
+      },
+      "parentId": "gsmqdbkW",
+      "props": {
+        "label": "Ask",
+        "size": "sm",
+        "variant": "ghost",
+        "withIcon": "yes"
+      },
+      "type": "instance"
     },
     "qyCKnRXp": {
       "componentId": "46QiZLNZ",
@@ -214542,6 +214692,24 @@
       },
       "type": "frame"
     },
+    "ryaPcxim": {
+      "componentId": "ua9C67i7",
+      "index": "a06",
+      "name": "Button · Play from here",
+      "overrides": {
+        "O46dZG6P": {
+          "icon": "play"
+        }
+      },
+      "parentId": "gsmqdbkW",
+      "props": {
+        "label": "Play from here",
+        "size": "sm",
+        "variant": "ghost",
+        "withIcon": "yes"
+      },
+      "type": "instance"
+    },
     "ryflz8UI": {
       "content": "، وحروفِ الخفضِ، وهي: مِن، وإلى، وعن، وعلى، وفي، ورُبَّ، والباءُ، والكافُ، واللامُ، وحروفِ القسمِ، وهي: الواوُ، والباءُ، والتاءُ.",
       "index": "a003",
@@ -217277,7 +217445,7 @@
       "type": "instance"
     },
     "sdDPCdw8": {
-      "content": "والمفيدُ: ما أفادَ فائدةً يحسُنُ السكوتُ عليها.",
+      "content": "والمفيدُ: ",
       "index": "a1",
       "name": "Run",
       "parentId": "NTrA6zGl",
