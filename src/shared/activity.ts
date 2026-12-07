@@ -47,6 +47,10 @@ const CORPUS_TOOLS: Record<string, string> = {
   corpus_edit: "Fixing the transcription…",
   corpus_history: "Checking the corpus edit history…",
   corpus_restore: "Undoing a corpus edit…",
+  corpus_segment_text: "Checking the transcript…",
+  corpus_segment_edit: "Fixing the transcript…",
+  corpus_segment_history: "Checking the transcript's edit history…",
+  corpus_segment_restore: "Undoing a transcript edit…",
 };
 
 /** The words of the first `midad` command in a shell command line, without its options. */

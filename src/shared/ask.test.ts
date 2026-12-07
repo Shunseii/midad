@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askModel, boldRuns, CORPUS_TOOLS, citedGloss, citeSpan, citeSpans, claudeArgs, cutOffRecap, isArabicLine, isLostSession, markedPhrase, memoryIndex, SYSTEM_PROMPT, parseCitations, readingContext, sessionRecap, streamEvent } from "./ask";
+import { askModel, boldRuns, CORPUS_TOOLS, citedGloss, citeSpan, citeSpans, claudeArgs, cutOffRecap, isArabicLine, isLostSession, markedPhrase, memoryIndex, SEGMENT_TOOLS, SYSTEM_PROMPT, parseCitations, readingContext, sessionRecap, streamEvent, systemPrompt } from "./ask";
 import { quoteSpan } from "./annotations";
 import { noteSpot } from "./conversations";
 import { parsePage } from "./page";
@@ -175,6 +175,51 @@ describe("readingContext", () => {
     expect(text).not.toMatch(/selection/i);
     expect(text).toMatch(/quote 1: ḥāshiya 1, words 2–3 \(--hashiya --line 1 --words 2-3\): بالوضع القصد/);
   });
+
+  it("names a video as a speech transcript, and its page as a segment, without a printed page", () => {
+    const book = readingContext(base);
+    const video = readingContext({ ...base, kind: "video" });
+    expect(book).toContain("book: b1 (الآجرومية)");
+    expect(book).not.toMatch(/video|transcript|segment/);
+    expect(video).toContain("video: b1 (الآجرومية), a speech transcript with no scan");
+    expect(video).toContain("page 3 (segment 3 of the transcript)");
+    expect(video).not.toMatch(/book:|printed \d/);
+  });
+});
+
+describe("systemPrompt", () => {
+  const book = systemPrompt("book");
+  const video = systemPrompt("video");
+
+  it("gives a book the book prompt unchanged, with the page tools and none of the segment tools", () => {
+    expect(book).toBe(SYSTEM_PROMPT);
+    expect(book).toContain("corpus_scan shows its scan");
+    expect(book).not.toMatch(/corpus_segment_|\btranscript\b/);
+  });
+
+  it("tells a video's chat it reads a transcript, with no scan and no page tools", () => {
+    expect(video).toMatch(/^You are a reading companion inside Midad, a desktop reader for classical Arabic books and videos\. The reader is reading along with a video/);
+    expect(video).not.toMatch(/corpus_(scan|text|edit|book|history|restore|set_instructions)\b/);
+    expect(video).not.toContain("The text is a transcription of the scan");
+    expect(video).toContain("There is no scan, so nothing lets you check the words against a source");
+  });
+
+  it("lets a video's chat fix misheard words with the segment tools, the same way as a book's pages", () => {
+    for (const tool of ["corpus_segment_text", "corpus_segment_edit", "corpus_segment_history"]) expect(video).toContain(tool);
+    expect(video).toContain("If you notice a mistake yourself, say what you think was said and ask the reader before fixing it");
+    expect(video).toContain("If the reader points one out, fix it right away.");
+    expect(video).toContain("a fix is your best reading of the speaker's words, not something checked against a source: say so when you make it, and suggest replaying the moment");
+    expect(video).toContain("Before any corpus_segment_edit, run midad annotations for the page and keep its list");
+    expect(video).toContain("midad highlight move, midad note move or midad harakat move");
+    expect(video).toContain("and that the edit can be undone.");
+  });
+
+  it("keeps the rest of the book prompt", () => {
+    const after = (prompt: string) => prompt.slice(prompt.indexOf("\n\nArabic and English go on separate lines."));
+    const before = (prompt: string, rules: string) => prompt.slice(prompt.indexOf("\n\nEach message starts"), prompt.indexOf(rules));
+    expect(after(video)).toBe(after(book));
+    expect(before(video, "\n\nThe text is an automatic transcript")).toBe(before(book, "\n\nThe text is a transcription of the scan"));
+  });
 });
 
 describe("noteSpot", () => {
@@ -320,6 +365,15 @@ describe("claudeArgs", () => {
     const allowed = args.slice(args.indexOf("--allowedTools") + 1, args.indexOf("--append-system-prompt"));
     expect(allowed).toEqual(["Bash(midad:*)", "mcp__corpus__corpus_book", "mcp__corpus__corpus_set_instructions", "mcp__corpus__corpus_text", "mcp__corpus__corpus_scan", "mcp__corpus__corpus_edit", "mcp__corpus__corpus_history", "mcp__corpus__corpus_restore"]);
     expect(CORPUS_TOOLS).toHaveLength(7);
+  });
+
+  it("starts a video's corpus server with the segment tools, and allows only those", () => {
+    const args = claudeArgs({ prompt: "q", systemPrompt: "s", sessionId: null, corpusServer: { serverPath: "/app/out/cli/corpus-mcp.mjs", runtime: { execPath: "/opt/Midad/midad" }, kind: "video" } });
+    const config = JSON.parse(args[args.indexOf("--mcp-config") + 1] ?? "") as { mcpServers: { corpus: { env: Record<string, string> } } };
+    expect(config.mcpServers.corpus.env).toEqual({ ELECTRON_RUN_AS_NODE: "1", MIDAD_CORPUS_KIND: "video" });
+    const allowed = args.slice(args.indexOf("--allowedTools") + 1, args.indexOf("--append-system-prompt"));
+    expect(allowed).toEqual(["Bash(midad:*)", "mcp__corpus__corpus_segment_text", "mcp__corpus__corpus_segment_edit", "mcp__corpus__corpus_segment_history", "mcp__corpus__corpus_segment_restore"]);
+    expect(allowed).toEqual(["Bash(midad:*)", ...SEGMENT_TOOLS]);
   });
 
   it("resumes the conversation's session", () => {

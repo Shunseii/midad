@@ -1,6 +1,7 @@
 import { lineText, type Part, type Span, wordsOf } from "./annotations";
 import { activityFor } from "./activity";
 import { locatePhrases, phraseWordCount } from "./find";
+import type { BookKind } from "./library";
 import type { Gloss, Page } from "./page";
 import { foldArabic } from "./arabic";
 import type { Memory } from "./memories";
@@ -188,7 +189,7 @@ const VIDEO_OPENING =
   "You are a reading companion inside Midad, a desktop reader for classical Arabic books and videos. The reader is reading along with a video, usually a lesson or lecture, through its transcript: each page is one segment of what was said, with the video playing beside it. The reader asks about the segment they have open. Speak of it as a transcript of speech, not a book: say \"in this segment\" or \"the speaker says\", never \"the author writes\" or \"this page of the book\".";
 const SCAN_RULES = /\n\nThe text is a transcription of the scan[^\n]*/;
 const TRANSCRIPT_RULES =
-  "\n\nThe text is an automatic transcript of the speech and can mishear words, especially names, terms and quoted Arabic. There is no scan and no tool to correct it, so when a word looks wrong, say what was probably said and that the transcript may have misheard it; the reader can play that moment again from the word's right-click menu.";
+  "\n\nThe text is an automatic transcript of the speech and can mishear words, especially names, terms and quoted Arabic. There is no scan, so nothing lets you check the words against a source: when a word looks wrong, say what was probably said and that the transcript may have misheard it, and suggest the reader play that moment again from the word's right-click menu to hear it. You can fix misheard words with the segment tools: corpus_segment_text shows the segment's words as stored, and corpus_segment_edit replaces exact words, so give each \"old\" enough of the surrounding words to be unique. The corpus carries the word timings over to the new words, so the playing word stays highlighted in step with the video. If you notice a mistake yourself, say what you think was said and ask the reader before fixing it; they can replay the moment to check. If the reader points one out, fix it right away. Either way, a fix is your best reading of the speaker's words, not something checked against a source: say so when you make it, and suggest replaying the moment if the reader wants to be sure. Before any corpus_segment_edit, run midad annotations for the page and keep its list: it is your record of which words each highlight, note and harakat was on. After the edit, run it again and compare. Midad moves them with the words by itself, but any it couldn't follow are marked (text changed), and any can end up on the wrong words. Put each one back on its own words with midad highlight move, midad note move or midad harakat move, which keep the reader as their author; never remove and re-add the reader's own. Then check the segment with midad page or midad lines, and say what you changed, what you moved back (or that everything stayed in place), and that the edit can be undone. A segment's words can also change without you: the corpus's own review of misheard words, then a sync that replaces the reader's copy. When the reader asks you to check their annotations after a sync, find the segments with midad changed <video>. On each such segment, or whenever midad annotations shows any marked (text changed) or the reader says some look out of place, run corpus_segment_history, read the words from before the change with corpus_segment_text and that rev, compare them with the current words to work out each annotation's own words, and move back any that drifted, then say what you moved.";
 
 /** Ask AI's instructions for a book, or for a video read through its transcript. */
 export const systemPrompt = (kind: "book" | "video"): string => {
@@ -346,6 +347,8 @@ export const cutOffRecap = (turns: { question: string; answer: string; status: s
 };
 
 export const CORPUS_TOOLS = ["corpus_book", "corpus_set_instructions", "corpus_text", "corpus_scan", "corpus_edit", "corpus_history", "corpus_restore"].map((name) => `mcp__corpus__${name}`);
+/** A video's transcript segments have no scan and no OCR settings: only reading, fixing, history and restore apply. */
+export const SEGMENT_TOOLS = ["corpus_segment_text", "corpus_segment_edit", "corpus_segment_history", "corpus_segment_restore"].map((name) => `mcp__corpus__${name}`);
 
 /**
  * Midad's own executable, run as plain Node (ELECTRON_RUN_AS_NODE), so the CLI and the corpus
@@ -359,10 +362,24 @@ export interface Runtime {
  * Claude Code starts the corpus server itself on Midad's runtime; it inherits the corpus
  * credentials from Claude's environment, so they never appear here.
  */
-export const corpusMcpConfig = ({ serverPath, runtime }: { serverPath: string; runtime: Runtime }): string =>
+export const corpusMcpConfig = ({ serverPath, runtime, kind = "book" }: CorpusServer): string =>
   JSON.stringify({
-    mcpServers: { corpus: { type: "stdio", command: runtime.execPath, args: ["--no-warnings", serverPath], env: { ELECTRON_RUN_AS_NODE: "1" } } },
+    mcpServers: {
+      corpus: {
+        type: "stdio",
+        command: runtime.execPath,
+        args: ["--no-warnings", serverPath],
+        env: { ELECTRON_RUN_AS_NODE: "1", ...(kind === "video" ? { MIDAD_CORPUS_KIND: "video" } : {}) },
+      },
+    },
   });
+
+export interface CorpusServer {
+  serverPath: string;
+  runtime: Runtime;
+  /** Which tools the server offers: a book's page tools, or a video's segment tools. */
+  kind?: BookKind;
+}
 
 const shQuote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
 
@@ -403,7 +420,7 @@ export const claudeArgs = ({
   sessionId: string | null;
   model?: AskModel;
   /** The corpus MCP server and what runs it, when Ask AI may fix the corpus text. */
-  corpusServer?: { serverPath: string; runtime: Runtime } | null;
+  corpusServer?: CorpusServer | null;
 }): string[] => [
   "-p",
   prompt,
@@ -422,7 +439,7 @@ export const claudeArgs = ({
   "Bash",
   "--allowedTools",
   "Bash(midad:*)",
-  ...(corpusServer ? CORPUS_TOOLS : []),
+  ...(corpusServer ? (corpusServer.kind === "video" ? SEGMENT_TOOLS : CORPUS_TOOLS) : []),
   "--append-system-prompt",
   systemPrompt,
   ...(sessionId ? ["--resume", sessionId] : []),

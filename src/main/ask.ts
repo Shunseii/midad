@@ -58,15 +58,15 @@ export const createAsk = ({
       prompt: string;
       sessionId: string | null;
       model: AskModel;
-      /** A video gets the transcript prompt and no corpus tools: it has no scan, and they only edit book pages. */
+      /** A video gets the transcript prompt and the corpus's segment tools in place of the page tools. */
       kind?: "book" | "video";
     }): Promise<{ sessionId: string; text: string }> {
       if (!existsSync(cliPath)) {
         return Promise.reject(new Error(`The midad CLI isn't built yet (${cliPath}). Run \`pnpm build:cli\`.`));
       }
-      const credentials = kind === "book" && existsSync(corpusServerPath) ? corpusCredentials() : null;
+      const credentials = existsSync(corpusServerPath) ? corpusCredentials() : null;
       return new Promise((resolve, reject) => {
-        const child = spawn("claude", claudeArgs({ prompt, systemPrompt: systemPrompt(kind), sessionId, model, corpusServer: credentials ? { serverPath: corpusServerPath, runtime } : null }), {
+        const child = spawn("claude", claudeArgs({ prompt, systemPrompt: systemPrompt(kind), sessionId, model, corpusServer: credentials ? { serverPath: corpusServerPath, runtime, kind } : null }), {
           cwd: workDir,
           env: {
             ...process.env,
