@@ -124,6 +124,30 @@ export interface CorpusSegment {
   uncertain: number[];
 }
 
+export type SegmentEditResult =
+  /** The segment as it now stands, with the timings the corpus carried over to its new words. */
+  | { kind: "edited"; changed: boolean; revisionId: string | null; segment: CorpusSegment }
+  /** 422: edit number `failedEdit` (from 0) didn't apply, so none did. */
+  | { kind: "failed"; failedEdit: number; reason: string }
+  /** 409: the segment changed during the edit; or a 422 without a failed edit, such as a text left empty. */
+  | { kind: "conflict"; message: string };
+
+export interface SegmentRevision {
+  /** Addresses the text and timings as they were just before this change. */
+  id: string;
+  /** A hand edit, or the corpus's review correcting misheard words. */
+  change: "edit" | "review";
+  model: string | null;
+  note: string | null;
+  createdAt: number;
+}
+
+export interface SegmentHistory {
+  textEditedAt: number | null;
+  /** Newest first. */
+  revisions: SegmentRevision[];
+}
+
 export interface CorpusVideoListing {
   id: string;
   youtubeId: string;

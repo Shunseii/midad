@@ -136,3 +136,69 @@ describe("exportBook", () => {
     await expect(client.exportBook("b")).rejects.toBeInstanceOf(CorpusError);
   });
 });
+
+describe("video segments", () => {
+  const ref = { videoId: "video 1", segmentId: "seg-3" };
+  const segmentUrl = "https://corpus.test/api/videos/video%201/segments/seg-3";
+  const stored = { id: "seg-3", idx: 2, start_ms: 4000, end_ms: 6000, chapter_idx: null, text: "قال ابن آجروم", word_times: [4000, 4300, 4400, 4900, 5000, 5800], uncertain: [] };
+
+  it("reads a segment, and with rev its text and timings before that change", async () => {
+    const fetchMock = mockFetch(json(200, { success: true, segment: stored }));
+    expect(await client.getSegment(ref)).toEqual(stored);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(segmentUrl);
+    expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get("authorization")).toBe("Bearer secret");
+
+    const revMock = mockFetch(json(200, { success: true, segment: stored }));
+    await client.getSegment({ ...ref, rev: "7" });
+    expect(revMock.mock.calls[0]?.[0]).toBe(`${segmentUrl}?rev=7`);
+  });
+
+  it("PATCHes edits or a whole text with the note, and returns the segment with its new timings", async () => {
+    const fetchMock = mockFetch(json(200, { success: true, changed: true, revision_id: 7, segment: stored }));
+    const result = await client.editSegment({ ...ref, change: { edits: [{ old: "اجروم", new: "آجروم" }] }, note: "midad: misheard name" });
+
+    expect(result).toEqual({ kind: "edited", changed: true, revisionId: "7", segment: stored });
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe(`${segmentUrl}/text`);
+    expect(init?.method).toBe("PATCH");
+    expect(JSON.parse(String(init?.body))).toEqual({ edits: [{ old: "اجروم", new: "آجروم" }], note: "midad: misheard name" });
+
+    const restoreMock = mockFetch(json(200, { success: true, changed: false, revision_id: null, segment: stored }));
+    expect(await client.editSegment({ ...ref, change: { text: "قال ابن آجروم" }, note: "midad: restore rev 7" })).toMatchObject({ kind: "edited", changed: false, revisionId: null });
+    expect(JSON.parse(String(restoreMock.mock.calls[0]?.[1]?.body))).toEqual({ text: "قال ابن آجروم", note: "midad: restore rev 7" });
+  });
+
+  it("reports which edit failed, a refused text and a conflict, and throws on other failures", async () => {
+    const edit = { ...ref, change: { edits: [{ old: "a", new: "b" }] }, note: "midad: x" };
+    mockFetch(json(422, { success: false, error: "Edit 0 not found; nothing was applied", failed_edit: 0, reason: "not found" }));
+    expect(await client.editSegment(edit)).toEqual({ kind: "failed", failedEdit: 0, reason: "not found" });
+    mockFetch(json(422, { success: false, error: "A segment can't be left empty" }));
+    expect(await client.editSegment(edit)).toEqual({ kind: "conflict", message: "A segment can't be left empty" });
+    mockFetch(json(409, { success: false, error: "The segment changed while editing; re-read it and retry" }));
+    expect(await client.editSegment(edit)).toEqual({ kind: "conflict", message: "The segment changed while editing; re-read it and retry" });
+    mockFetch(json(401, { success: false, error: "Unauthorized" }));
+    await expect(client.editSegment(edit)).rejects.toBeInstanceOf(CorpusError);
+  });
+
+  it("returns the segment's history newest first", async () => {
+    const fetchMock = mockFetch(
+      json(200, {
+        success: true,
+        segment_id: "seg-3",
+        text_edited_at: 1700,
+        revisions: [
+          { id: 7, change: "edit", model: null, note: "midad: misheard name", created_at: 1700 },
+          { id: 2, change: "review", model: "claude-opus-5-5", note: null, created_at: 1000 },
+        ],
+      }),
+    );
+    expect(await client.segmentHistory(ref)).toEqual({
+      textEditedAt: 1700,
+      revisions: [
+        { id: "7", change: "edit", model: null, note: "midad: misheard name", createdAt: 1700 },
+        { id: "2", change: "review", model: "claude-opus-5-5", note: null, createdAt: 1000 },
+      ],
+    });
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${segmentUrl}/history`);
+  });
+});

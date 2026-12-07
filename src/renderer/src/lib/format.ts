@@ -31,10 +31,4 @@ export const duration = (ms: number): string => {
   return hours ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
 };
 
-/** A time in a video as its player shows it: "4:05", "1:02:09". */
-export const clockTime = (ms: number): string => {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const [h, m, s] = [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60];
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
-};
+export { clockTime } from "../../../shared/video";

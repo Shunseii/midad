@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { ExportFile, FileState } from "../shared/corpus";
+import type { CorpusSegment, ExportFile, FileState } from "../shared/corpus";
 import type {
   BookDetail,
   BookKind,
@@ -19,7 +19,7 @@ import type { SyncInput } from "../shared/ipc";
 import { realignPage, type WordAt } from "../shared/realign";
 import { parsePage } from "../shared/page";
 import type { CorpusSource } from "./corpus";
-import type { SegmentTiming } from "../shared/video";
+import { segmentSource, type SegmentTiming } from "../shared/video";
 import { tidyHarakat } from "./annotations";
 import { dropRemovedBook } from "./book-removal";
 import { migrateLegacyTable, openUserStore, textRev, type UserStore } from "./user-store";
@@ -545,6 +545,26 @@ export const createLibrary = ({
         db.prepare("UPDATE books SET synced_at = ? WHERE book_id = ?").run(now(), bookId);
         return { added, overwritten, pending: preview.pending };
       });
+    },
+
+    /**
+     * Takes a video segment's new words and timings, as the corpus returned them after an edit,
+     * without fetching the whole video. The page keeps its chapter heading, and what the reader
+     * pinned to its words moves with them, as after a sync.
+     */
+    async applySegment({ bookId, segment, edits }: { bookId: string; segment: CorpusSegment; edits: TextEdit[] | null }): Promise<void> {
+      const row = db.prepare("SELECT number, order_hint, source FROM pages WHERE book_id = ? AND file_id = ?").get(bookId, segment.id) as
+        | Pick<PageRow, "number" | "order_hint" | "source">
+        | undefined;
+      if (!row) throw new Error(`Segment ${segment.id} of ${bookId} isn't in the library.`);
+      const chapter = row.source.match(/^## (.*)\n/)?.[1] ?? null;
+      const text = segmentSource({ text: segment.text, chapter });
+      if (text !== row.source) {
+        repinUserStore({ bookId, fileId: segment.id, before: row.source, after: text, edits });
+        onRepinned?.();
+      }
+      const timing: SegmentTiming = { startMs: segment.start_ms, endMs: segment.end_ms, wordTimes: segment.word_times, uncertain: segment.uncertain };
+      transaction(() => writePage(bookId, { file_id: segment.id, page_number: row.number, role: null, order_hint: row.order_hint, state: "done", text, timing }, "update"));
     },
 
     /** Books in the library (on any device) whose text isn't on this one: synced membership with nothing to read yet. */

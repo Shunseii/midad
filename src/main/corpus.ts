@@ -7,6 +7,8 @@ import type {
   CorpusVideoDetail,
   CorpusVideoListing,
   ExportFile,
+  SegmentEditResult,
+  SegmentHistory,
   TextEdit,
   TextEditResult,
   TextHistory,
@@ -70,7 +72,21 @@ export class CorpusError extends Error {
   }
 }
 
-const READY_STATES = ["done", "needs_review", "approved"] as const;
+const jsonOrNull = <T>(text: string): T | null => {
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+};
+
+/** A segment of a video in the corpus: the video is the library book, the segment a page's file. */
+export interface SegmentRef {
+  videoId: string;
+  segmentId: string;
+}
+
+const READY_STATES =["done", "needs_review", "approved"] as const;
 
 export const createCorpusClient = ({ endpoint, key }: { endpoint: string; key: string }) => {
   const base = endpoint.replace(/\/+$/, "");
@@ -85,6 +101,8 @@ export const createCorpusClient = ({ endpoint, key }: { endpoint: string; key: s
 
   const filePath = ({ bookId, fileId }: { bookId: string; fileId: string }) =>
     `${base}/api/books/${encodeURIComponent(bookId)}/files/${encodeURIComponent(fileId)}`;
+
+  const segmentPath = ({ videoId, segmentId }: SegmentRef) => `/api/videos/${encodeURIComponent(videoId)}/segments/${encodeURIComponent(segmentId)}`;
 
   const listWorks = async () => (await get<{ works: Work[] }>("/api/works")).works;
 
@@ -197,6 +215,41 @@ export const createCorpusClient = ({ endpoint, key }: { endpoint: string; key: s
         text_edited_at: number | null;
         revisions: { id: string | number; change: "edit" | "ocr"; model: string | null; note: string | null; created_at: number }[];
       };
+      return {
+        textEditedAt: body.text_edited_at,
+        revisions: body.revisions.map((r) => ({ id: String(r.id), change: r.change, model: r.model ?? null, note: r.note ?? null, createdAt: r.created_at })),
+      };
+    },
+
+    /** The segment as stored, or with `rev` its text and timings just before that change. */
+    async getSegment({ videoId, segmentId, rev }: SegmentRef & { rev?: string }): Promise<CorpusSegment> {
+      const query = rev === undefined ? "" : `?rev=${encodeURIComponent(rev)}`;
+      return (await get<{ segment: CorpusSegment }>(`${segmentPath({ videoId, segmentId })}${query}`)).segment;
+    },
+
+    /** Hand-edits the segment's words by find-and-replace, or replaces them all with `text`. All or nothing; the corpus carries the word timings over. */
+    async editSegment({ videoId, segmentId, change, note }: SegmentRef & { change: { edits: TextEdit[] } | { text: string }; note: string }): Promise<SegmentEditResult> {
+      const res = await fetch(`${base}${segmentPath({ videoId, segmentId })}/text`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${key}`, "content-type": "application/json" },
+        body: JSON.stringify({ ...change, note }),
+      });
+      if (res.status === 422 || res.status === 409) {
+        const raw = await res.text().catch(() => res.statusText);
+        const body = jsonOrNull<{ failed_edit?: number; reason?: string; error?: string }>(raw);
+        if (typeof body?.failed_edit === "number") return { kind: "failed", failedEdit: body.failed_edit, reason: body.reason ?? "not applied" };
+        return { kind: "conflict", message: body?.error ?? raw };
+      }
+      if (!res.ok) throw await fail(res);
+      const body = (await res.json()) as { changed: boolean; revision_id: string | number | null; segment: CorpusSegment };
+      return { kind: "edited", changed: body.changed, revisionId: body.revision_id === null ? null : String(body.revision_id), segment: body.segment };
+    },
+
+    async segmentHistory({ videoId, segmentId }: SegmentRef): Promise<SegmentHistory> {
+      const body = await get<{
+        text_edited_at: number | null;
+        revisions: { id: string | number; change: "edit" | "review"; model: string | null; note: string | null; created_at: number }[];
+      }>(`${segmentPath({ videoId, segmentId })}/history`);
       return {
         textEditedAt: body.text_edited_at,
         revisions: body.revisions.map((r) => ({ id: String(r.id), change: r.change, model: r.model ?? null, note: r.note ?? null, createdAt: r.created_at })),

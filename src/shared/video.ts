@@ -19,6 +19,14 @@ export interface SegmentTiming {
   uncertain: number[];
 }
 
+/** A time in a video as its player shows it: "4:05", "1:02:09". */
+export const clockTime = (ms: number): string => {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const [h, m, s] = [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60];
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+};
+
 /** A chapter title as a heading line: one line, without the markdown that would change its kind. */
 const headingText = (title: string) => title.replace(/\s+/g, " ").replace(/^[#\s]+/, "").trim();
 

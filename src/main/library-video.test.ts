@@ -116,6 +116,34 @@ describe("importing a lecture video", () => {
     const { highlights } = await annotations.listForPage({ bookId: "v1", position: 2 });
     expect(highlights.map((h) => [h.span.start.word, h.quote, h.stale])).toEqual([[4, "والسلام", false]]);
   });
+
+  it("takes one segment's edited words and timings as Ask AI's edit returned them, keeping its chapter and moving notes with their words", async () => {
+    await library.importBook({ corpusBookId: "v1", kind: "video" });
+    const exportVideo = vi.spyOn(corpus, "exportVideo");
+    const annotations = createAnnotations({ db });
+    const before = await library.getPage({ bookId: "v1", position: 1 });
+    const line = before?.page.matn.find((b) => b.kind === "paragraph")?.line ?? 0;
+    await annotations.addHighlight({ bookId: "v1", position: 1, span: { part: "matn", start: { line, word: 3 }, end: { line, word: 3 } }, color: "yellow" });
+
+    const edited = segment({ idx: 0, text: "إن الحمد لله رب", chapter: 0 });
+    await library.applySegment({ bookId: "v1", segment: edited, edits: [{ old: "الحمد", new: "إن الحمد" }] });
+
+    expect(exportVideo).not.toHaveBeenCalled();
+    const page = await library.getPage({ bookId: "v1", position: 1 });
+    expect(page?.page.matn).toEqual([
+      { kind: "heading", level: 2, text: "المقدمة", line: expect.any(Number) },
+      { kind: "paragraph", text: "إن الحمد لله رب", line },
+    ]);
+    expect(page?.timing).toEqual({ startMs: 0, endMs: 29_000, wordTimes: edited.word_times, uncertain: [] });
+    const { highlights } = await annotations.listForPage({ bookId: "v1", position: 1 });
+    expect(highlights.map((h) => [h.span.start.word, h.quote, h.stale])).toEqual([[4, "رب", false]]);
+    expect((await library.getBook("v1"))?.pages[0]?.headings.map((h) => h.text)).toEqual(["المقدمة"]);
+  });
+
+  it("refuses a segment that isn't in the library", async () => {
+    await library.importBook({ corpusBookId: "v1", kind: "video" });
+    await expect(library.applySegment({ bookId: "v1", segment: { ...segment({ idx: 9, text: "كلام", chapter: 1 }), id: "seg-x" }, edits: null })).rejects.toThrow(/isn't in the library/);
+  });
 });
 
 describe("the corpus client", () => {
