@@ -181,21 +181,21 @@ const handlers: MidadApi = {
     const page = await library.getPage({ bookId, position });
     if (!book || !page) throw new Error("That page isn't in the library.");
     const { pageNote } = await annotations.listForPage({ bookId, position });
-    const context = readingContext({ bookId, title: book.title, position, number: page.number, quotes, pageNote: pageNote?.body ?? null });
+    const context = readingContext({ bookId, title: book.title, position, number: page.number, quotes, pageNote: pageNote?.body ?? null, kind: book.kind });
     const cutOff = cutOffRecap(stoppedTurns);
     const prompt = [context, cutOff, question].filter(Boolean).join("\n\n");
     // A new Claude session starts knowing what Ask AI remembers about the reader.
     const opening = async (before: string) => [before, memoryIndex({ memories: await memories.list({ filter: { global: true, bookId } }) }), prompt].filter(Boolean).join("\n\n");
     setAnswering(1);
     try {
-      const result = await ask.ask({ requestId, bookId, prompt: sessionId ? prompt : await opening(""), sessionId, model }).then(
+      const result = await ask.ask({ requestId, bookId, prompt: sessionId ? prompt : await opening(""), sessionId, model, kind: book.kind }).then(
         (answer) => ({ ...answer, restarted: false }),
         async (err: unknown) => {
           // A session Claude no longer has (cleared or from another machine): carry on in a new one, told what was said so far.
           if (!sessionId || !(err instanceof Error) || !isLostSession(err.message)) throw err;
           streamed.delete(requestId);
           const recap = sessionRecap(await conversations.earlierTurns({ turnId: requestId }));
-          const answer = await ask.ask({ requestId, bookId, prompt: await opening(recap), sessionId: null, model });
+          const answer = await ask.ask({ requestId, bookId, prompt: await opening(recap), sessionId: null, model, kind: book.kind });
           return { ...answer, restarted: true };
         },
       );

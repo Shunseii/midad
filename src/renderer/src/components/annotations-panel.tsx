@@ -323,11 +323,11 @@ export const AnnotationsPanel = ({
           <>
             {pageNote ? (
               <div data-page-note className="flex flex-col gap-3 rounded-2xl border border-accent/30 bg-accent-soft p-4 transition-colors starting:opacity-0">
-                <CardMeta item={pageNote} icon={FileText} label={`Page ${pageLabel}`} deleteLabel="Delete page note" onDelete={() => onDeleteNote(pageNote.id)} />
+                <CardMeta item={pageNote} icon={FileText} label={pageLabel} deleteLabel="Delete page note" onDelete={() => onDeleteNote(pageNote.id)} />
                 <NoteBody note={pageNote} onSave={onUpdateNote} onEditing={onEditingNote} clamp />
               </div>
             ) : draft?.kind === "page" ? (
-              <NewNote label={`Page ${pageLabel}`} icon={FileText} tinted onAdd={(body) => {
+              <NewNote label={pageLabel} icon={FileText} tinted onAdd={(body) => {
                   onAddNote({ page: true, body });
                   onDraft(null);
                 }} onCancel={() => onDraft(null)} />

@@ -19,7 +19,7 @@ import { displayMarks, isMark, lettersOf } from "../../../shared/harakat";
 import type { StoredPage } from "../../../shared/library";
 import type { Gloss } from "../../../shared/page";
 import type { GlossMode, HighlightStyle, NoteIcons, PageWidth } from "../lib/appearance";
-import { arabicNumber } from "../lib/format";
+import { arabicNumber, clockTime } from "../lib/format";
 import { type Granularity, type Unit, unitSpan } from "../lib/pointer-selection";
 import { FOOTNOTE_REF, footnotesByMarker, splitFootnoteRef, toArabicIndic } from "../lib/footnotes";
 import { scrollToMiddle, tintWords } from "../lib/reveal";
@@ -786,7 +786,7 @@ const FootnoteBack = ({ marker, printed, linked }: { marker: string; printed: st
  * The page's printed number in the running header, which also opens its page note: hovering
  * shows a note icon beside it, and once the page has a note the icon stays, in accent.
  */
-const PageNumber = ({ folio, hasNote, onClick }: { folio: string; hasNote: boolean; onClick: () => void }) => (
+const PageNumber = ({ folio, where, hasNote, onClick }: { folio: string; where: string; hasNote: boolean; onClick: () => void }) => (
   <Tooltip>
     <TooltipTrigger
       render={
@@ -794,7 +794,7 @@ const PageNumber = ({ folio, hasNote, onClick }: { folio: string; hasNote: boole
           type="button"
           data-margin
           data-page-number
-          aria-label={hasNote ? `Page ${folio} note` : `Add a note to page ${folio}`}
+          aria-label={hasNote ? `${where} note` : `Add a note to ${where.toLowerCase()}`}
           onMouseDown={(e) => e.stopPropagation()}
           onClick={onClick}
           className="group/folio -mx-2 -my-1 flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-ink-2 outline-none transition-colors duration-press ease-out hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-accent"
@@ -900,7 +900,7 @@ export const PageView = ({
   });
   const footnotes = footnotesByMarker(page.hashiya.map((f) => ({ marker: f.marker, text: t(f.text) })));
   const referenced = new Set(page.matn.flatMap((b) => [...b.text.matchAll(new RegExp(FOOTNOTE_REF.source, "g"))].map((m) => toArabicIndic(m[1] ?? ""))));
-  const folio = arabicNumber(stored.number ?? stored.position);
+  const folio = stored.timing ? clockTime(stored.timing.startMs) : arabicNumber(stored.number ?? stored.position);
   // A marker removed from the page (or never on it) has nowhere to glide from when it comes back.
   useLayoutEffect(() => {
     if (marker === null) lastMark = null;
@@ -920,7 +920,7 @@ export const PageView = ({
         {ribbon}
         <header className="mb-6 flex items-center justify-between gap-6 border-b border-line pb-3 text-ink-3" dir="rtl">
           <span className="ar truncate text-ar-small">{chapter && t(chapter)}</span>
-          <PageNumber folio={folio} hasNote={annotations.pageNote !== null} onClick={onPageNote} />
+          <PageNumber folio={folio} where={stored.timing ? `Segment at ${folio}` : `Page ${folio}`} hasNote={annotations.pageNote !== null} onClick={onPageNote} />
         </header>
         {page.matn.length === 0 && <p className="py-12 text-center text-sm text-ink-3">This page has no main text.</p>}
         {page.matn.map((b) =>

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import { createInterface } from "node:readline";
-import { type AskModel, claudeArgs, cleanTitle, cliShim, type Runtime, type StreamEvent, streamEvent, SYSTEM_PROMPT, titleArgs } from "../shared/ask";
+import { type AskModel, claudeArgs, cleanTitle, cliShim, type Runtime, type StreamEvent, streamEvent, systemPrompt, titleArgs } from "../shared/ask";
 
 /**
  * Runs Ask AI questions through the local Claude Code CLI. Claude runs in its
@@ -50,6 +50,7 @@ export const createAsk = ({
       prompt,
       sessionId,
       model,
+      kind = "book",
     }: {
       requestId: string;
       /** The book the chat is about: `midad memory` commands see its memories. */
@@ -57,13 +58,15 @@ export const createAsk = ({
       prompt: string;
       sessionId: string | null;
       model: AskModel;
+      /** A video gets the transcript prompt and no corpus tools: it has no scan, and they only edit book pages. */
+      kind?: "book" | "video";
     }): Promise<{ sessionId: string; text: string }> {
       if (!existsSync(cliPath)) {
         return Promise.reject(new Error(`The midad CLI isn't built yet (${cliPath}). Run \`pnpm build:cli\`.`));
       }
-      const credentials = existsSync(corpusServerPath) ? corpusCredentials() : null;
+      const credentials = kind === "book" && existsSync(corpusServerPath) ? corpusCredentials() : null;
       return new Promise((resolve, reject) => {
-        const child = spawn("claude", claudeArgs({ prompt, systemPrompt: SYSTEM_PROMPT, sessionId, model, corpusServer: credentials ? { serverPath: corpusServerPath, runtime } : null }), {
+        const child = spawn("claude", claudeArgs({ prompt, systemPrompt: systemPrompt(kind), sessionId, model, corpusServer: credentials ? { serverPath: corpusServerPath, runtime } : null }), {
           cwd: workDir,
           env: {
             ...process.env,

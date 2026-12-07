@@ -183,6 +183,20 @@ const describeSpan = ({ part, start, end }: Span) => {
   return `${where} word ${start.word} to ${part === "hashiya" ? "ḥāshiya" : "line"} ${end.line} word ${end.word} (${flag}--from ${start.line}:${start.word} --to ${end.line}:${end.word})`;
 };
 
+const BOOK_OPENING = "You are a reading companion inside Midad, a desktop reader for classical Arabic books. The reader asks about the page they have open.";
+const VIDEO_OPENING =
+  "You are a reading companion inside Midad, a desktop reader for classical Arabic books and videos. The reader is reading along with a video, usually a lesson or lecture, through its transcript: each page is one segment of what was said, with the video playing beside it. The reader asks about the segment they have open. Speak of it as a transcript of speech, not a book: say \"in this segment\" or \"the speaker says\", never \"the author writes\" or \"this page of the book\".";
+const SCAN_RULES = /\n\nThe text is a transcription of the scan[^\n]*/;
+const TRANSCRIPT_RULES =
+  "\n\nThe text is an automatic transcript of the speech and can mishear words, especially names, terms and quoted Arabic. There is no scan and no tool to correct it, so when a word looks wrong, say what was probably said and that the transcript may have misheard it; the reader can play that moment again from the word's right-click menu.";
+
+/** Ask AI's instructions for a book, or for a video read through its transcript. */
+export const systemPrompt = (kind: "book" | "video"): string => {
+  if (kind === "book") return SYSTEM_PROMPT;
+  if (!SYSTEM_PROMPT.startsWith(BOOK_OPENING) || !SCAN_RULES.test(SYSTEM_PROMPT)) throw new Error("Ask AI's system prompt changed; update systemPrompt for videos.");
+  return VIDEO_OPENING + SYSTEM_PROMPT.slice(BOOK_OPENING.length).replace(SCAN_RULES, TRANSCRIPT_RULES);
+};
+
 export const readingContext = ({
   bookId,
   title,
@@ -190,6 +204,7 @@ export const readingContext = ({
   number,
   quotes = [],
   pageNote = null,
+  kind = "book",
 }: {
   bookId: string;
   title: string;
@@ -199,11 +214,13 @@ export const readingContext = ({
   quotes?: { span: Span | null; text: string }[];
   /** The reader's own note on the page as a whole. */
   pageNote?: string | null;
+  /** A video's pages are segments of a speech transcript, with no scan. */
+  kind?: "book" | "video";
 }): string =>
   [
     "<reading-context>",
-    `book: ${bookId} (${title})`,
-    `page ${position}${number === null ? "" : `, printed ${number}`}`,
+    kind === "video" ? `video: ${bookId} (${title}), a speech transcript with no scan` : `book: ${bookId} (${title})`,
+    kind === "video" ? `page ${position} (segment ${position} of the transcript)` : `page ${position}${number === null ? "" : `, printed ${number}`}`,
     `citing: [[line 2: words]] for this page; [[page 42, line 2: words]] for any other page (midad page numbers, not printed ones)`,
     ...quotes.map((q, i) => (q.span ? `quote ${i + 1}: ${describeSpan(q.span)}: ${q.text}` : `quote ${i + 1} (pasted): ${q.text}`)),
     ...(pageNote ? [`the reader's note on this page: ${pageNote.replace(/\s*\n\s*/g, " / ")}`] : []),

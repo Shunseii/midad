@@ -50,7 +50,7 @@ import { IconButton, Segmented, Skeleton, Toast, ToastAction, cx } from "../comp
 import { rememberCopy } from "../lib/copied";
 import { tintWords } from "../lib/reveal";
 import { entryIndexFor, visibleEntries } from "../lib/contents";
-import { arabicNumber } from "../lib/format";
+import { arabicNumber, clockTime } from "../lib/format";
 import { type BookmarkState, createUndoStack, type MarkerAt, type UndoStack } from "../lib/undo";
 import { midad, keys, useAnnotationActions, useAnnotations, useBook, useBookmarks, useBookMarks, useMarker, usePage, useSetBookmark, useSetMarker, useWaitingBooks } from "../lib/midad";
 import { BookmarkList, BookmarkRibbon } from "../components/bookmarks";
@@ -72,6 +72,8 @@ import { arrival, pageMemory, type PagePlace, type PageRef } from "../lib/page-m
 interface TocEntry {
   /** The page number printed in the book, when the page has one. */
   number: number | null;
+  /** When the segment starts, for a video. */
+  startMs: number | null;
   text: string;
   level: number;
   position: number;
@@ -88,14 +90,14 @@ const TOP_LEVEL = 2;
  * then its running headers for books without headings.
  */
 const tableOfContents = (book: BookDetail): TocEntry[] => {
-  if (book.index) return book.index.map((e) => ({ text: e.text, level: TOP_LEVEL, position: e.position, number: e.number }));
+  if (book.index) return book.index.map((e) => ({ text: e.text, level: TOP_LEVEL, position: e.position, number: e.number, startMs: book.pages[e.position - 1]?.startMs ?? null }));
   const headings = book.pages.flatMap((p) =>
-    p.headings.filter((h) => h.level <= TOP_LEVEL).map((h) => ({ text: h.text, level: h.level, position: p.position, number: p.number })),
+    p.headings.filter((h) => h.level <= TOP_LEVEL).map((h) => ({ text: h.text, level: h.level, position: p.position, number: p.number, startMs: p.startMs })),
   );
   if (headings.length > 0) return headings;
   return book.pages
     .filter((p, i) => p.header && p.header !== book.pages[i - 1]?.header)
-    .map((p) => ({ text: p.header ?? "", level: 2, position: p.position, number: p.number }));
+    .map((p) => ({ text: p.header ?? "", level: 2, position: p.position, number: p.number, startMs: p.startMs }));
 };
 
 const CONTENTS_WIDTH = 264;
@@ -391,7 +393,7 @@ const ContentsList = ({ entries, active, onGo }: { entries: TocEntry[]; active: 
               e.level > 2 && "pl-5",
             )}
           >
-            <span className="ar text-ar-small text-ink-3">{arabicNumber(e.number ?? e.position)}</span>
+            <span className="ar text-ar-small text-ink-3">{e.startMs !== null ? clockTime(e.startMs) : arabicNumber(e.number ?? e.position)}</span>
             <span className="ar flex-1 text-right text-ar-small">{e.text}</span>
           </button>
         ))}
@@ -1835,7 +1837,7 @@ export const ReaderRoute = () => {
       onDeleteNote={(id) => void noteWrites.remove(id)}
       onUpdateNote={(input) => void noteWrites.update(input)}
       onEditingNote={setPanelEditTint}
-      pageLabel={arabicNumber(page.data?.number ?? position)}
+      pageLabel={page.data?.timing ? `Segment at ${clockTime(page.data.timing.startMs)}` : `Page ${arabicNumber(page.data?.number ?? position)}`}
       draft={noteDraft?.position === position ? noteDraft.draft : null}
       onDraft={(draft) => setNoteDraft(draft && { position, draft })}
       onAddNote={(input) => void noteWrites.create(input)}

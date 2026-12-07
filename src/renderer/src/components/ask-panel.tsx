@@ -13,8 +13,8 @@ import type { AskQueue } from "../lib/ask-queue";
 import { type AskScreen, createAskSessions, type QueuedMessage, type Turn } from "../lib/ask-session";
 import { queryClient } from "../lib/query-client";
 import { copiedPassage } from "../lib/copied";
-import { arabicNumber, timeAgo } from "../lib/format";
-import { keys, midad, usePage } from "../lib/midad";
+import { arabicNumber, clockTime, timeAgo } from "../lib/format";
+import { keys, midad, useBook, usePage } from "../lib/midad";
 import { handleKeys } from "../lib/use-keybindings";
 import { Button, IconButton, Toast, ToastAction, cx } from "./ui";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
@@ -404,8 +404,10 @@ const CiteChip = ({
     return startOffset > 0 ? startContainer.childNodes[startOffset - 1] ?? null : null;
   };
 
-  /** The page a conversation started on: its printed number when it has one, else its place in the book. */
-  const conversationPage = (c: ConversationSummary): string | null => {
+  /** Where a conversation started: a video segment's start time, a page's printed number, or else its place in the book. */
+  const conversationPage = ({ c, startOf }: { c: ConversationSummary; startOf: (position: number) => number | null }): string | null => {
+    const startMs = c.position === null ? null : startOf(c.position);
+    if (startMs !== null) return clockTime(startMs);
     if (c.pageNumber !== null) return `ص ${arabicNumber(c.pageNumber)}`;
     return c.position === null ? null : `Page ${c.position}`;
   };
@@ -447,8 +449,11 @@ const CiteChip = ({
     onRename,
     onNameWithClaude,
     onDelete,
+    startOf,
   }: {
     history: ConversationSummary[];
+    /** When the segment at a position starts, for a video. */
+    startOf: (position: number) => number | null;
     currentId: string | null;
     onOpen: (id: string) => void;
     onRename: (input: { id: string; title: string }) => void;
@@ -484,7 +489,7 @@ const CiteChip = ({
             </div>
           )}
           {history.map((c) => {
-            const page = conversationPage(c);
+            const page = conversationPage({ c, startOf });
             const meta = failed?.id === c.id ? (
               <span className="truncate text-xs text-danger">Couldn't name it: {failed.message}</span>
             ) : (
@@ -763,6 +768,7 @@ const CiteChip = ({
       setDraftState({ question, quotes, empty });
       keepDraft({ question, quotes });
     };
+    const book = useBook(bookId);
     const editor = useRef<HTMLDivElement>(null);
     // Each pill's quote and the span it renders into, kept in the editor's text flow.
     const pills = useRef(new Map<string, { quote: Quote; host: HTMLElement }>());
@@ -1002,7 +1008,7 @@ const CiteChip = ({
     };
 
     // Starters make the reader do the work: they try and Claude checks, or Claude hints and quizzes.
-    const suggestions: { icon: typeof Lightbulb; label: string; question?: string; draft?: string }[] = draft.quotes.length > 0
+    const starters: { icon: typeof Lightbulb; label: string; question?: string; draft?: string }[] = draft.quotes.length > 0
       ? [
           { icon: Lightbulb, label: "Explain this", question: "Explain this passage." },
           { icon: MessageCircleQuestion, label: "Quiz me on this", question: "Quiz me on this passage. Ask one question at a time and wait for my answer before the next. Don't give answers unless I ask." },
@@ -1011,13 +1017,19 @@ const CiteChip = ({
           { icon: MessageCircleQuestion, label: "Quiz me on this page", question: "Quiz me on this page. Ask one question at a time and wait for my answer before the next. Don't give answers unless I ask." },
           { icon: PenLine, label: "Check my understanding", draft: "My understanding of this page: " },
           { icon: BookA, label: "Key terms on this page", question: "List the key technical terms on this page for me to look up. Don't define them." },
+        ];
+    if (draft.quotes.length === 0 && book.data?.kind !== "video")
+      starters.push(
           {
             icon: ScanText,
             label: "Check the text against the scan",
             question:
               "Check this page's text against its scan. List each place the transcription differs from the scan (a misread word, a missing or extra word, a gloss on the wrong words), quoting the text and what the scan shows. Don't fix anything until I say which to fix.",
           },
-        ];
+      );
+    // A video is read as segments of a transcript, not pages.
+    const forSegment = (text: string) => text.replace(/this page/g, "this segment");
+    const suggestions = book.data?.kind === "video" ? starters.map((x) => ({ ...x, label: forSegment(x.label), question: x.question && forSegment(x.question), draft: x.draft && x.draft.replace("this page", "this segment") })) : starters;
 
     return (
       <div className="flex min-h-0 flex-1 flex-col">
@@ -1036,6 +1048,7 @@ const CiteChip = ({
           >
             <ConversationList
               history={history}
+              startOf={(p) => book.data?.pages[p - 1]?.startMs ?? null}
               currentId={conversationId}
               onOpen={(id) => {
                 open(id);

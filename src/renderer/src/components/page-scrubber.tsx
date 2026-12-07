@@ -4,7 +4,8 @@ import { type KeyboardEvent, type PointerEvent, useEffect, useLayoutEffect, useM
 import { type BookMarks, type HighlightColor, quoteSpan } from "../../../shared/annotations";
 import type { Bookmark as SavedBookmark, PageSummary } from "../../../shared/library";
 import { entryIndexFor } from "../lib/contents";
-import { arabicNumber, plural } from "../lib/format";
+import { clockTime, plural } from "../lib/format";
+import { folio } from "../lib/bookmarks";
 import { keys, midad, useFirstLine, usePagePreview } from "../lib/midad";
 import { handleKeys, useKeybindings } from "../lib/use-keybindings";
 import { DOT_GAP, nextMarkPage, pageAtFraction, stickyMarkPage, pageFraction, previewFirstLine, thinMarks, TICK_GAP, topLevelChapters } from "../lib/scrubber";
@@ -42,7 +43,7 @@ const SETTLE_MS = 120;
 const inPercent = (fraction: number) => `${fraction * 100}%`;
 
 /** The page's printed number, or failing that (front matter and the like) its position in the scans. */
-const pageLabel = ({ page, number }: { page: number; number: number | null }) => ({ text: `ص ${arabicNumber(number ?? page)}`, printed: number !== null });
+const pageLabel = ({ page, number, startMs }: { page: number; number: number | null; startMs: number | null }) => ({ text: folio({ position: page, number, startMs }), printed: number !== null || startMs !== null });
 
 /**
  * The whole book as a line under the page, page 1 at the right like the book
@@ -236,9 +237,11 @@ export const PageScrubber = ({
   const pointed = hover && picked !== null && markedPages.includes(picked) ? picked : null;
   const hoveredMark = drag?.moved ? null : (pointed ?? keyMark);
   const numberOf = (page: number) => pages[page - 1]?.number ?? null;
+  const startOf = (page: number) => pages[page - 1]?.startMs ?? null;
   const markedPage = (page: number): MarkedPage => ({
     page,
     number: numberOf(page),
+    startMs: startOf(page),
     contents: entries.filter((e) => e.position === page).map((e) => e.text),
     highlights: (marks?.highlights ?? []).filter((h) => h.position === page).map((h) => h.color),
     hasNotes: (marks?.notes ?? []).includes(page),
@@ -254,6 +257,7 @@ export const PageScrubber = ({
         bookId={bookId}
         page={previewPage}
         number={previewPage === null ? null : (pages[previewPage - 1]?.number ?? null)}
+        startMs={previewPage === null ? null : startOf(previewPage)}
         chapter={previewPage === null ? null : chapterOf(previewPage)}
         x={clampPreview({ x: hover?.x ?? 0, width })}
       />
@@ -272,7 +276,7 @@ export const PageScrubber = ({
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={position}
-        aria-valuetext={[numberOf(position) === null ? `Position ${position} of ${total}` : `Page ${numberOf(position)}`, chapterOf(position)].filter(Boolean).join(", ")}
+        aria-valuetext={[startOf(position) !== null ? clockTime(startOf(position) ?? 0) : numberOf(position) === null ? `Position ${position} of ${total}` : `Page ${numberOf(position)}`, chapterOf(position)].filter(Boolean).join(", ")}
         data-dragging={drag ? "" : undefined}
         data-settling={settle ? "" : undefined}
         data-key-mark={keyMark !== null ? "" : undefined}
@@ -334,7 +338,7 @@ export const PageScrubber = ({
           className="pointer-events-none absolute inset-0 transition-[translate] duration-slide ease-move group-data-settling/scrub:duration-120 group-data-settling/scrub:ease-out group-data-dragging/scrub:transition-none motion-reduce:transition-none"
         >
           {(() => {
-            const label = pageLabel({ page: position, number: numberOf(position) });
+            const label = pageLabel({ page: position, number: numberOf(position), startMs: startOf(position) });
             return (
               <span
                 aria-hidden
@@ -374,6 +378,7 @@ const shorten = (text: string, max = 90) => (text.length > max ? `${text.slice(0
 export interface MarkedPage {
   page: number;
   number: number | null;
+  startMs: number | null;
   contents: string[];
   highlights: HighlightColor[];
   hasNotes: boolean;
@@ -510,6 +515,7 @@ const PagePreview = ({
   bookId,
   page,
   number,
+  startMs,
   chapter,
   x,
 }: {
@@ -517,12 +523,14 @@ const PagePreview = ({
   page: number | null;
   /** The printed page number, when the page has one. */
   number: number | null;
+  /** When a video segment starts, for a video. */
+  startMs: number | null;
   chapter: string | null;
   x: number;
 }) => {
   // Keep the last page shown so the card can fade out with its content.
-  const last = useRef<{ page: number; number: number | null; chapter: string | null } | null>(null);
-  if (page !== null) last.current = { page, number, chapter };
+  const last = useRef<{ page: number; number: number | null; startMs: number | null; chapter: string | null } | null>(null);
+  if (page !== null) last.current = { page, number, startMs, chapter };
   const shown = last.current;
   const lastX = useRef(x);
   if (page !== null) lastX.current = x;
