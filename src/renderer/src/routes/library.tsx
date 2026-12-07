@@ -1,10 +1,11 @@
 import { Menu } from "@base-ui/react/menu";
-import { BookOpen, Download, Ellipsis, Pin, PinOff, RefreshCw, Search, Trash2 } from "lucide-react";
+import { BookOpen, Download, Ellipsis, MonitorPlay, Pin, PinOff, RefreshCw, Search, Trash2 } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button as ButtonBase } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
-import type { LibraryBook } from "../../../shared/library";
+import type { BookKind, LibraryBook } from "../../../shared/library";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookCover, markOpeningCover, useClosingCover } from "../components/book-cover";
 import { ImportDialog } from "../components/import-dialog";
 import { RemoveBookDialog } from "../components/remove-book-dialog";
@@ -13,6 +14,7 @@ import { Button, cx, IconButton, Progress, Segmented, Skeleton, TextField, Toast
 import { plural, timeAgo } from "../lib/format";
 import { WaitingBooks } from "../components/waiting-books";
 import { keys, useLibrary, useSetPinned, useSettings, useWaitingBooks } from "../lib/midad";
+import { getPref, setPref, usePref } from "../lib/prefs";
 import { switchListInTransition } from "../lib/view-transition";
 
 type Shelf = "all" | "reading" | "finished";
@@ -22,6 +24,16 @@ const SHELVES: { value: Shelf; label: string }[] = [
   { value: "reading", label: "Reading" },
   { value: "finished", label: "Finished" },
 ];
+
+const KIND_TABS: { value: BookKind; label: string; icon: typeof BookOpen }[] = [
+  { value: "book", label: "Books", icon: BookOpen },
+  { value: "video", label: "Videos", icon: MonitorPlay },
+];
+
+const KIND_WORDS: Record<BookKind, { one: string; many: string; unit: { one: string; many: string } }> = {
+  book: { one: "book", many: "books", unit: { one: "page", many: "pages" } },
+  video: { one: "video", many: "videos", unit: { one: "segment", many: "segments" } },
+};
 
 const isFinished = (b: LibraryBook) => b.progress !== null && b.progress.position >= b.pageCount;
 
@@ -95,7 +107,7 @@ const BookMenu = ({ book, onTogglePin, onSync, onRemove }: BookActions & { book:
           <Menu.Separator className="my-1 h-px bg-line" />
           <Menu.Item onClick={onRemove} data-remove-book-item className={cx(MENU_ITEM, "text-danger")}>
             <Trash2 aria-hidden />
-            Remove book…
+            {book.kind === "video" ? "Remove video…" : "Remove book…"}
           </Menu.Item>
         </Menu.Popup>
       </Menu.Positioner>
@@ -141,7 +153,7 @@ const BookCard = ({ book, leaving, onTogglePin, onSync, onRemove }: BookActions 
       <Progress value={book.pageCount ? position / book.pageCount : 0} />
       <span className="flex justify-between text-xs text-ink-3">
         <span>{position ? `${book.kind === "video" ? "Segment" : "Page"} ${position} of ${book.pageCount}` : "Not started"}</span>
-        <span>{book.kind === "video" ? `Lecture · ${plural({ count: book.pageCount, one: "segment", many: "segments" })}` : plural({ count: book.pageCount, one: "page", many: "pages" })}</span>
+        <span>{plural({ count: book.pageCount, ...KIND_WORDS[book.kind].unit })}</span>
       </span>
     </div>
   );
@@ -172,8 +184,8 @@ const ContinueCard = ({ book }: { book: LibraryBook }) => {
         </div>
         <Progress value={position / Math.max(1, book.pageCount)} />
         <div className="flex items-center gap-4">
-          <Button icon={BookOpen} onClick={(e) => open(e.currentTarget)}>
-            Resume reading
+          <Button icon={book.kind === "video" ? MonitorPlay : BookOpen} onClick={(e) => open(e.currentTarget)}>
+            {book.kind === "video" ? "Resume watching" : "Resume reading"}
           </Button>
           <span className="text-sm text-ink-2">
             {book.kind === "video" ? "Segment" : "Page"} {position} of {book.pageCount}
@@ -190,6 +202,7 @@ export const LibraryRoute = () => {
   const waiting = useWaitingBooks();
   const settings = useSettings();
   const [shelf, setShelf] = useState<Shelf>("all");
+  const [kind, setKind] = usePref<BookKind>({ key: "library.kind", fallback: "book" });
   useClosingCover();
   const [filter, setFilter] = useState("");
   const [importing, setImporting] = useState(false);
@@ -199,7 +212,13 @@ export const LibraryRoute = () => {
   const client = useQueryClient();
   const [toast, setToast] = useState<string | null>(null);
 
-  const books = library.data ?? [];
+  const everything = library.data ?? [];
+  const books = everything.filter((b) => b.kind === kind);
+  const words = KIND_WORDS[kind];
+  const openImport = () => {
+    setPref({ key: "import.kind", value: kind });
+    setImporting(true);
+  };
   // Pinned books lead the list, so the book read last is found by when it was read, not by its place.
   const continueBook = books
     .filter((b) => b.progress !== null && !isFinished(b))
@@ -232,20 +251,32 @@ export const LibraryRoute = () => {
         <div className="flex flex-1 flex-col gap-1">
           <h1 className="font-display text-display font-semibold">Library</h1>
           <p className="text-sm text-ink-2">
-            {plural({ count: books.length, one: "book", many: "books" })} · {plural({ count: totalPages, one: "page", many: "pages" })}
+            {plural({ count: books.length, ...words })} · {plural({ count: totalPages, ...words.unit })}
           </p>
         </div>
-        <TextField icon={Search} placeholder="Filter by title or author" className="w-72" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <TextField icon={Search} placeholder={kind === "video" ? "Filter by title or channel" : "Filter by title or author"} className="w-72" value={filter} onChange={(e) => setFilter(e.target.value)} />
         <Segmented
           label="Shelf"
           value={shelf}
           onChange={(next) => switchListInTransition({ list: "library", order: SHELVES.map((s) => s.value), from: shelf, to: next, apply: setShelf })}
           options={SHELVES}
         />
-        <Button icon={Download} onClick={() => setImporting(true)}>
+        <Button icon={Download} onClick={openImport}>
           Import
         </Button>
       </header>
+
+      <Tabs value={kind} onValueChange={(next: BookKind) => switchListInTransition({ list: "library", order: KIND_TABS.map((t) => t.value), from: kind, to: next, apply: setKind })} className="-mt-4">
+        <TabsList variant="line" aria-label="Books or videos" className="w-full justify-start gap-6 border-b border-line">
+          {KIND_TABS.map(({ value, label, icon: Icon }) => (
+            <TabsTrigger key={value} value={value} data-library-tab={value} className="flex-none px-0.5">
+              <Icon aria-hidden />
+              {label}
+              <span className="text-xs text-ink-3 tabular-nums">{everything.filter((b) => b.kind === value).length}</span>
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       {/* With books waiting from other devices, their panel says the same, next to them. */}
       {!configured && settings.isSuccess && waiting.isSuccess && waiting.data.length === 0 && (
@@ -272,11 +303,11 @@ export const LibraryRoute = () => {
 
       <WaitingBooks books={waiting.data ?? []} configured={configured} onImported={setToast} />
 
-      {library.isSuccess && books.length === 0 && waiting.isSuccess && waiting.data.length === 0 && (
+      {library.isSuccess && everything.length === 0 && waiting.isSuccess && waiting.data.length === 0 && (
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line px-6 py-16 text-center">
           <span className="ar text-ar-display text-ink-3">مداد</span>
           <p className="max-w-sm text-sm text-ink-2">Your library is empty. Import a book from the corpus to start reading.</p>
-          <Button icon={Download} onClick={() => setImporting(true)} disabled={!configured}>
+          <Button icon={Download} onClick={openImport} disabled={!configured}>
             Import from corpus
           </Button>
         </div>
@@ -289,11 +320,20 @@ export const LibraryRoute = () => {
         </section>
       )}
 
+      {library.isSuccess && everything.length > 0 && books.length === 0 && (
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line px-6 py-12 text-center">
+          <p className="max-w-sm text-sm text-ink-2">{kind === "video" ? "No videos yet. Import one from the corpus to read along with it." : "No books yet. Import one from the corpus to start reading."}</p>
+          <Button icon={Download} onClick={openImport} disabled={!configured}>
+            Import from corpus
+          </Button>
+        </div>
+      )}
+
       {books.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-overline font-semibold uppercase tracking-widest text-ink-3">All books</h2>
+          <h2 className="text-overline font-semibold uppercase tracking-widest text-ink-3">{kind === "video" ? "All videos" : "All books"}</h2>
           {shown.length === 0 ? (
-            <p className="py-6 text-sm text-ink-3">No books on this shelf.</p>
+            <p className="py-6 text-sm text-ink-3">No {words.many} on this shelf.</p>
           ) : (
             <div className="grid grid-cols-shelf gap-6">
               {shown.map((b) => (
@@ -317,6 +357,7 @@ export const LibraryRoute = () => {
           onClose={() => setImporting(false)}
           onImported={(message) => {
             setImporting(false);
+            setKind(getPref<BookKind>({ key: "import.kind", fallback: kind }));
             setToast(message);
           }}
         />

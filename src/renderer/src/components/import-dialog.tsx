@@ -10,12 +10,12 @@ import { Badge, Button, Dialog, Segmented, Skeleton, TextField, cx } from "./ui"
 
 const KINDS: { value: BookKind; label: string }[] = [
   { value: "book", label: "Books" },
-  { value: "video", label: "Lectures" },
+  { value: "video", label: "Videos" },
 ];
 
 const unit = (kind: BookKind) => (kind === "video" ? { one: "segment", many: "segments" } : { one: "page", many: "pages" });
 
-const lectureMeta = (v: CorpusVideoListing) => {
+const videoMeta = (v: CorpusVideoListing) => {
   if (v.status === "failed") return `Transcription failed${v.error ? `: ${v.error}` : ""}`;
   if (v.status !== "done") return "Transcribing…";
   return `${duration(v.durationMs)} · ${plural({ count: v.segmentCount, ...unit("video") })}`;
@@ -83,7 +83,7 @@ export const ImportDialog = ({
   return (
     <Dialog
       title="Import from corpus"
-      description="Pulls a book's pages or a lecture's transcript into Midad. You read from this copy; sync it later to get changes."
+      description="Pulls a book's pages or a video's transcript into Midad. You read from this copy; sync it later to get changes."
       onClose={onClose}
       initialFocus={filterField}
     >
@@ -124,7 +124,7 @@ export const ImportDialog = ({
 
         {listing.data && shown === 0 && (
           <p className="py-6 text-center text-sm text-ink-3">
-            {total === 0 ? (kind === "book" ? "The corpus has no books yet." : "The corpus has no lectures yet.") : `No ${kind === "book" ? "books" : "lectures"} match that filter.`}
+            {total === 0 ? (kind === "book" ? "The corpus has no books yet." : "The corpus has no videos yet.") : `No ${kind === "book" ? "books" : "videos"} match that filter.`}
           </p>
         )}
 
@@ -159,7 +159,7 @@ export const ImportDialog = ({
                     <MonitorPlay aria-hidden className="size-4 shrink-0 text-ink-3" />
                   </span>
                   {v.channel && <span className="ar truncate text-ar-small text-ink-2">{v.channel}</span>}
-                  <span className="text-xs text-ink-3 tabular-nums">{importingId === v.id ? importStatus({ progress, kind: "video" }) : lectureMeta(v)}</span>
+                  <span className="text-xs text-ink-3 tabular-nums">{importingId === v.id ? importStatus({ progress, kind: "video" }) : videoMeta(v)}</span>
                 </div>
                 <div className="flex w-28 shrink-0 justify-end">{action({ id: v.id, ready: v.status === "done", kind: "video" })}</div>
               </li>

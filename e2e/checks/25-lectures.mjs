@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { join } from "node:path";
 import { buttonByText } from "../lib/reader.mjs";
 
-export const name = "Lecture videos";
+export const name = "Videos";
 export const env = { MIDAD_TEST_YOUTUBE_PLAYER: join(import.meta.dirname, "../lib/fake-youtube.html") };
 
 const VIDEO_ID = "e2e-lecture";
@@ -108,14 +108,14 @@ const pick = async (page, label) => {
 
 export const checks = [
   [
-    "the Lectures tab lists the corpus's videos and imports one, paging through its segments",
+    "the import dialog's Videos tab lists the corpus's videos and imports one, paging through its segments",
     async (page) => {
       await new Promise((done) => corpus.listen(0, "127.0.0.1", done));
       await page.ev(`window.midad["settings.save"]({ endpoint: "http://127.0.0.1:${corpus.address().port}", key: "e2e-key" })`);
       await page.go("#/", `!!document.querySelector("[data-book]")`);
       await page.click(buttonByText("Import"));
-      await page.waitStill(buttonByText("Lectures"));
-      await page.click(buttonByText("Lectures"));
+      await page.waitStill(buttonByText("Videos"));
+      await page.click(buttonByText("Videos"));
       await page.waitFor(`document.querySelectorAll("[data-lecture]").length === 2`, { message: "the lectures didn't list" });
       const waiting = await page.ev(`(() => { const li = document.querySelector('[data-lecture="e2e-waiting"]'); return { text: li.textContent, button: !!li.querySelector("button") }; })()`);
       assert.ok(waiting.text.includes("Transcribing"), "an unfinished lecture doesn't say it's transcribing");
@@ -131,6 +131,23 @@ export const checks = [
       assert.equal(book.kind, "video");
       assert.equal(book.pageCount, SEGMENTS);
       assert.deepEqual(book.pages[60].headings.map((h) => h.text), ["باب الكلام"]);
+    },
+  ],
+  [
+    "the library keeps books and videos on separate tabs, and Import opens on the tab you're on",
+    async (page) => {
+      await page.go("#/", `!!document.querySelector("[data-library-tab=video]")`);
+      const shelf = `[...document.querySelectorAll("[data-shelf-card]")].map((c) => c.dataset.book)`;
+      await page.waitFor(`document.querySelector("[data-library-tab=video]").hasAttribute("data-active")`, { message: "importing a video didn't switch the library to Videos" });
+      await page.waitFor(`${shelf}.join() === ${JSON.stringify(VIDEO_ID)}`, { message: "the Videos tab doesn't show only the video" });
+      assert.equal(await page.ev(`document.querySelector("h1").nextElementSibling.textContent`), `1 video · ${SEGMENTS} segments`);
+      await page.click(buttonByText("Import"));
+      await page.waitFor(`!!document.querySelector("[data-lecture]")`, { message: "Import from the Videos tab didn't open on videos" });
+      await page.press("Escape");
+      await page.waitFor(`!document.querySelector("[data-lecture]")`);
+      await page.click("[data-library-tab=book]");
+      await page.waitFor(`document.querySelector("[data-library-tab=book]").hasAttribute("data-active")`);
+      await page.waitFor(`${shelf}.length > 0 && !${shelf}.includes(${JSON.stringify(VIDEO_ID)})`, { message: "the Books tab shows the video or lost the books" });
     },
   ],
   [

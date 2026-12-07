@@ -70,7 +70,7 @@ export const VideoPane = ({
           ref={frame}
           key={youtubeId}
           data-player
-          title="Lecture video"
+          title="Video"
           src={embedUrl(youtubeId)}
           allow="autoplay; encrypted-media; fullscreen"
           allowFullScreen

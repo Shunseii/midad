@@ -3119,6 +3119,25 @@
       },
       "type": "instance"
     },
+    "0l5DBuAq": {
+      "css": "transition:\n  color {transition.duration-press} {ease.out},\n  border-color {transition.duration-press} {ease.out};\n\n&:hover {\n  color: {color.ink};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
+      "index": "a1",
+      "name": "Tab · Videos · selected",
+      "parentId": "9RJZ7QCO",
+      "style": {
+        "align-items": "center",
+        "border-bottom": "2px solid {color.ink}",
+        "color": "{color.ink}",
+        "display": "flex",
+        "font-family": "{font.body}",
+        "font-size": "{text.sm}",
+        "font-weight": 500,
+        "gap": 8,
+        "margin-bottom": -1,
+        "padding": "8px 2px 10px"
+      },
+      "type": "frame"
+    },
     "0lMt71or": {
       "componentId": "NpoaMS1Y",
       "index": "a2",
@@ -5857,6 +5876,18 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "1TxblIk2": {
+      "content": "12 of 66",
+      "index": "a2",
+      "name": "Where",
+      "parentId": "BAvXvKlu",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12
+      },
+      "type": "text"
     },
     "1U7xqnjL": {
       "icon": "sparkles",
@@ -8666,6 +8697,18 @@
       },
       "type": "frame"
     },
+    "2HJNWLDj": {
+      "content": "4",
+      "index": "a2",
+      "name": "Count",
+      "parentId": "E1BXLaeT",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}",
+        "font-variant-numeric": "tabular-nums"
+      },
+      "type": "text"
+    },
     "2HXDTUhm": {
       "content": "بابُ الكلامِ",
       "index": "a002",
@@ -10361,6 +10404,18 @@
         "font-variant-numeric": "tabular-nums",
         "font-weight": 400,
         "line-height": "16px"
+      },
+      "type": "text"
+    },
+    "2gCMWYOk": {
+      "content": "3 of 24",
+      "index": "a2",
+      "name": "Where",
+      "parentId": "Upy9LZQH",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12
       },
       "type": "text"
     },
@@ -17230,6 +17285,18 @@
       },
       "type": "frame"
     },
+    "4TIF5eTg": {
+      "content": "Midad",
+      "index": "a1",
+      "name": "Name",
+      "parentId": "BpbWQ9cT",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 17,
+        "font-weight": 600
+      },
+      "type": "text"
+    },
     "4TNBuKwE": {
       "index": "a2",
       "name": "Note corner · start",
@@ -18221,6 +18288,20 @@
         "font-family": "{font.ar}",
         "font-size": 16,
         "text-align": "right"
+      },
+      "type": "text"
+    },
+    "4iOJWBgC": {
+      "content": "مجلس في الفقه",
+      "index": "a2",
+      "name": "Title",
+      "parentId": "xQSECa8s",
+      "style": {
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 19.040000000000003,
+        "font-weight": 700,
+        "line-height": 1.6
       },
       "type": "text"
     },
@@ -20918,6 +20999,18 @@
         "font-size": 26,
         "font-weight": 400,
         "line-height": "52px"
+      },
+      "type": "text"
+    },
+    "5QG0GDkX": {
+      "content": "Resume watching",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "w20JOFXw",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "font-weight": 500
       },
       "type": "text"
     },
@@ -24184,6 +24277,19 @@
       },
       "type": "frame"
     },
+    "6I0KwmHY": {
+      "index": "a1",
+      "name": "Progress",
+      "parentId": "BAvXvKlu",
+      "style": {
+        "background": "{color.line}",
+        "border-radius": 999,
+        "height": 4,
+        "overflow": "hidden",
+        "width": "100%"
+      },
+      "type": "frame"
+    },
     "6I0NfCZr": {
       "icon": "chevron-right",
       "index": "a1",
@@ -27437,6 +27543,14 @@
       },
       "type": "text"
     },
+    "7Btk3e11": {
+      "content": "Books",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "E1BXLaeT",
+      "style": {},
+      "type": "text"
+    },
     "7BujKPzb": {
       "content": "بابُ الكلامِ",
       "index": "a002",
@@ -29069,6 +29183,17 @@
       },
       "type": "instance"
     },
+    "7ayc0TBr": {
+      "index": "a3",
+      "name": "Rule",
+      "parentId": "fgazbwaQ",
+      "style": {
+        "background": "{color.ink-3}",
+        "height": 1,
+        "width": 44.800000000000004
+      },
+      "type": "frame"
+    },
     "7bIrKM7b": {
       "content": "3 OCR corrections",
       "index": "a2",
@@ -30162,6 +30287,18 @@
       },
       "type": "text"
     },
+    "7qbkvqtX": {
+      "content": "Library",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "Zf8JI1s3",
+      "style": {
+        "font-family": "{font.body}",
+        "font-size": 14,
+        "font-weight": 500
+      },
+      "type": "text"
+    },
     "7qyfy4nU": {
       "index": "a0",
       "name": "Line number",
@@ -30682,6 +30819,28 @@
         "width": 7
       },
       "type": "frame"
+    },
+    "7zc6m0R2": {
+      "componentId": "mUTXOEWB",
+      "index": "a1",
+      "name": "Input",
+      "overrides": {
+        "0fjuuwzx": {
+          "icon": "search"
+        },
+        "mUTXOEWB": {
+          "style": {
+            "width": 288
+          }
+        }
+      },
+      "parentId": "InHMkGNy",
+      "props": {
+        "value": "Filter by title or author",
+        "withHelper": "no",
+        "withLabel": "no"
+      },
+      "type": "instance"
     },
     "800nHorV": {
       "index": "a003",
@@ -35949,6 +36108,18 @@
       },
       "type": "frame"
     },
+    "9QCjcVDR": {
+      "icon": "monitor-play",
+      "index": "a0",
+      "name": "Icon monitor-play",
+      "parentId": "0l5DBuAq",
+      "set": "lucide",
+      "style": {
+        "height": 16,
+        "width": 16
+      },
+      "type": "icon"
+    },
     "9QDXH1py": {
       "css": "animation: status-pulse 1.4s ease-in-out infinite;\n\n@media (prefers-reduced-motion: reduce) {\n  animation: none;\n}",
       "index": "a0",
@@ -36010,6 +36181,19 @@
         "line-height": "52px"
       },
       "type": "text"
+    },
+    "9RJZ7QCO": {
+      "css": "/* Books | Videos: line tabs under the title. The underline moves to the picked tab (Tabs.Indicator, 280ms ease-move); only Shelf content below switches, like the shelves. */",
+      "index": "a0V",
+      "name": "Library tabs",
+      "parentId": "JiyIvR3O",
+      "style": {
+        "border-bottom": "1px solid {color.line}",
+        "display": "flex",
+        "gap": 24,
+        "margin-top": -8
+      },
+      "type": "frame"
     },
     "9RKaVx7S": {
       "index": "a5",
@@ -40956,7 +41140,7 @@
     },
     "AmhlSUf5": {
       "index": "a1",
-      "name": "Lecture · importing",
+      "name": "Video · importing",
       "parentId": "Dz11HVSe",
       "style": {
         "align-items": "center",
@@ -42342,6 +42526,18 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "BAvXvKlu": {
+      "index": "a1",
+      "name": "Video · شرح ابن عقيل",
+      "parentId": "G3Z1RyKl",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 10,
+        "width": 168
+      },
+      "type": "frame"
     },
     "BBUuHftO": {
       "content": "12",
@@ -45203,6 +45399,18 @@
       "parentId": "o2gdvxQF",
       "style": {
         "flex": 1
+      },
+      "type": "frame"
+    },
+    "BpbWQ9cT": {
+      "index": "a0",
+      "name": "Brand",
+      "parentId": "auIK2tcI",
+      "style": {
+        "align-items": "baseline",
+        "display": "flex",
+        "gap": 8,
+        "padding": "4px 10px 20px"
       },
       "type": "frame"
     },
@@ -49954,6 +50162,17 @@
       },
       "type": "text"
     },
+    "D4ovTSuw": {
+      "componentId": "46QiZLNZ",
+      "index": "a1",
+      "name": "Segment",
+      "parentId": "gPa6JjSO",
+      "props": {
+        "label": "Reading",
+        "state": "default"
+      },
+      "type": "instance"
+    },
     "D5D5aZqM": {
       "index": "a003",
       "name": "Answer",
@@ -53038,7 +53257,7 @@
     },
     "Dz11HVSe": {
       "index": "a3",
-      "name": "Lecture list",
+      "name": "Video list",
       "parentId": "DiNJDgYx",
       "style": {
         "display": "flex",
@@ -53191,6 +53410,25 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "E1BXLaeT": {
+      "css": "transition:\n  color {transition.duration-press} {ease.out},\n  border-color {transition.duration-press} {ease.out};\n\n&:hover {\n  color: {color.ink};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
+      "index": "a0",
+      "name": "Tab · Books · selected",
+      "parentId": "UENUJx0A",
+      "style": {
+        "align-items": "center",
+        "border-bottom": "2px solid {color.ink}",
+        "color": "{color.ink}",
+        "display": "flex",
+        "font-family": "{font.body}",
+        "font-size": "{text.sm}",
+        "font-weight": 500,
+        "gap": 8,
+        "margin-bottom": -1,
+        "padding": "8px 2px 10px"
+      },
+      "type": "frame"
     },
     "E1OFwrsd": {
       "content": "18 Nov",
@@ -55283,7 +55521,7 @@
     },
     "Ea1NwDFz": {
       "index": "a2",
-      "name": "Lecture · in",
+      "name": "Video · in",
       "parentId": "Dz11HVSe",
       "style": {
         "align-items": "center",
@@ -60993,6 +61231,16 @@
       },
       "type": "text"
     },
+    "G3Z1RyKl": {
+      "index": "a3",
+      "name": "Shelf",
+      "parentId": "Mmz4Krfw",
+      "style": {
+        "display": "flex",
+        "gap": 28
+      },
+      "type": "frame"
+    },
     "G4HUy8jE": {
       "index": "a1",
       "name": "Ornament",
@@ -62910,6 +63158,18 @@
       },
       "type": "frame"
     },
+    "GazK84Qh": {
+      "index": "a0",
+      "name": "Frame",
+      "parentId": "fgazbwaQ",
+      "style": {
+        "border": "3px double {color.ink-3}",
+        "border-radius": 2,
+        "inset": 8.96,
+        "position": "absolute"
+      },
+      "type": "frame"
+    },
     "Gb2a1ILD": {
       "content": "·",
       "index": "a3",
@@ -63599,6 +63859,17 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "Gl63CG4O": {
+      "index": "a3",
+      "name": "Rule",
+      "parentId": "hk4WJCV3",
+      "style": {
+        "background": "{color.ink-3}",
+        "height": 1,
+        "width": 40
+      },
+      "type": "frame"
     },
     "GlCSV4sS": {
       "index": "a3",
@@ -66572,6 +66843,18 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "HZCnkKlv": {
+      "index": "a1",
+      "name": "Ornament",
+      "parentId": "hk4WJCV3",
+      "style": {
+        "border": "1px solid {color.accent}",
+        "height": 6,
+        "rotate": "45deg",
+        "width": 6
+      },
+      "type": "frame"
     },
     "HZs2OhqC": {
       "index": "a2",
@@ -71123,6 +71406,17 @@
       },
       "type": "frame"
     },
+    "InHMkGNy": {
+      "index": "a0",
+      "name": "Header",
+      "parentId": "JiyIvR3O",
+      "style": {
+        "align-items": "flex-end",
+        "display": "flex",
+        "gap": 16
+      },
+      "type": "frame"
+    },
     "InMprIYE": {
       "css": "/* Filled page shape: this page has a page note (it may have word or line notes too). Hollow dots stay word/line notes only. */\ntransition: scale {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  scale: 1.2;\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
       "index": "b0G",
@@ -74619,6 +74913,20 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "JiyIvR3O": {
+      "index": "a1",
+      "name": "Content",
+      "parentId": "kjxsj42c",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "flex-direction": "column",
+        "gap": 28,
+        "overflow": "hidden",
+        "padding": "40px 48px"
+      },
+      "type": "frame"
     },
     "JiynWCVq": {
       "content": "Contents",
@@ -83628,6 +83936,18 @@
       },
       "type": "text"
     },
+    "MEoAZy8I": {
+      "content": "2 videos · 186 segments",
+      "index": "a1",
+      "name": "Meta",
+      "parentId": "YlhwyPhO",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13
+      },
+      "type": "text"
+    },
     "MEonfgv2": {
       "content": "Page 21",
       "index": "a1",
@@ -85390,6 +85710,18 @@
       },
       "type": "frame"
     },
+    "MiE0djBv": {
+      "index": "a0",
+      "name": "Frame",
+      "parentId": "xQSECa8s",
+      "style": {
+        "border": "3px double {color.ink-3}",
+        "border-radius": 2,
+        "inset": 8.96,
+        "position": "absolute"
+      },
+      "type": "frame"
+    },
     "MiPHP42e": {
       "content": "14",
       "index": "a000",
@@ -85666,6 +85998,18 @@
         "align-self": "stretch",
         "background": "{color.line}",
         "width": 1
+      },
+      "type": "frame"
+    },
+    "Mmz4Krfw": {
+      "css": "/* * Switching shelves (All | Reading | Finished): only this block moves. The\n * header and the tabs stay put, and the Segmented fill slides live.\n * Exit: the old shelf fades out quickly (page-out, 100ms ease-out) toward the\n * side it leaves: list-out-to-left going forward, list-out-to-right going back.\n * Entrance: the new shelf slides a short way in from the side of the picked tab\n * (220ms ease-out after 40ms). Forward, picking a tab to the right, comes in\n * from the right as played here; back uses page-in-from-left. */\nanimation: page-in-from-right 220ms var(--ease-out) 40ms both;\n\n@media (prefers-reduced-motion: reduce) {\n  animation: none;\n}",
+      "index": "a1",
+      "name": "Shelf content",
+      "parentId": "JiyIvR3O",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 28
       },
       "type": "frame"
     },
@@ -89713,6 +90057,20 @@
       },
       "type": "instance"
     },
+    "NnCz6rSk": {
+      "content": "شرح الآجرومية · الدرس الأول",
+      "index": "a2",
+      "name": "Title",
+      "parentId": "fgazbwaQ",
+      "style": {
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 19.040000000000003,
+        "font-weight": 700,
+        "line-height": 1.6
+      },
+      "type": "text"
+    },
     "NnNN2ANK": {
       "index": "a6",
       "name": "Word · خَلَتْ",
@@ -92164,6 +92522,18 @@
       },
       "type": "text"
     },
+    "OT2pKPAv": {
+      "icon": "book-open",
+      "index": "a0",
+      "name": "Icon book-open",
+      "parentId": "Vf55F3R8",
+      "set": "lucide",
+      "style": {
+        "height": 16,
+        "width": 16
+      },
+      "type": "icon"
+    },
     "OTCXxHEp": {
       "index": "a0",
       "name": "Text",
@@ -92905,6 +93275,18 @@
         "gap": 2
       },
       "type": "frame"
+    },
+    "Oh35TIzO": {
+      "content": "2",
+      "index": "a2",
+      "name": "Count",
+      "parentId": "0l5DBuAq",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}",
+        "font-variant-numeric": "tabular-nums"
+      },
+      "type": "text"
     },
     "Oh9dyjqY": {
       "index": "a0",
@@ -97143,7 +97525,7 @@
       "type": "frame"
     },
     "Povd8ufY": {
-      "content": "A lecture video reads like a book: each transcript segment is a page. Where a book shows its scan, the video shows YouTube's embedded player (at least 200×200, controls shown), in the same slot with the same open and close motion (slot grows 240ms ease-sheet, pane slides 2rem in; reduced motion: fade). The word being spoken is tinted, following the player's time at any speed; when a new segment starts, the page turns to it (the usual page-turn transition) unless Turn pages with the video is off. Hiding the pane, or the window, pauses the video: nothing plays where it can't be seen.",
+      "content": "A video video reads like a book: each transcript segment is a page. Where a book shows its scan, the video shows YouTube's embedded player (at least 200×200, controls shown), in the same slot with the same open and close motion (slot grows 240ms ease-sheet, pane slides 2rem in; reduced motion: fade). The word being spoken is tinted, following the player's time at any speed; when a new segment starts, the page turns to it (the usual page-turn transition) unless Turn pages with the video is off. Hiding the pane, or the window, pauses the video: nothing plays where it can't be seen.",
       "index": "a2",
       "name": "Spec note",
       "parentId": "DWNLgHbt",
@@ -100119,6 +100501,20 @@
         "font-size": 26,
         "font-weight": 400,
         "line-height": "52px"
+      },
+      "type": "text"
+    },
+    "QcWD6TfP": {
+      "content": "مداد",
+      "index": "a0",
+      "name": "Mark",
+      "parentId": "BpbWQ9cT",
+      "style": {
+        "color": "{color.accent}",
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 20,
+        "font-weight": 700
       },
       "type": "text"
     },
@@ -106690,6 +107086,20 @@
       },
       "type": "text"
     },
+    "SPcZrzYu": {
+      "icon": "book-open",
+      "index": "a0",
+      "name": "Icon book-open",
+      "parentId": "w20JOFXw",
+      "set": "lucide",
+      "style": {
+        "color": "{color.on-accent}",
+        "flex-shrink": 0,
+        "height": 16,
+        "width": 16
+      },
+      "type": "icon"
+    },
     "SPpZy8RA": {
       "content": "Contents",
       "index": "a000",
@@ -106943,7 +107353,7 @@
       "name": "Segment",
       "parentId": "0qpOiH0Z",
       "props": {
-        "label": "Lectures",
+        "label": "Videos",
         "state": "selected"
       },
       "type": "instance"
@@ -108418,6 +108828,20 @@
         "font-size": 26,
         "font-weight": 400,
         "line-height": "52px"
+      },
+      "type": "text"
+    },
+    "Suo76dnR": {
+      "content": "قناة الدروس العلمية",
+      "index": "a4",
+      "name": "Author",
+      "parentId": "hk4WJCV3",
+      "style": {
+        "color": "{color.ink-2}",
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 12,
+        "line-height": 1.6
       },
       "type": "text"
     },
@@ -110787,8 +111211,8 @@
       "type": "frame"
     },
     "TTZCdI4f": {
-      "content": "Lecture videos",
-      "name": "Row Label · Lecture videos",
+      "content": "Video videos",
+      "name": "Row Label · Video videos",
       "style": {
         "color": "{color.ink}",
         "font-family": "{font.display}",
@@ -113990,6 +114414,19 @@
       },
       "type": "frame"
     },
+    "UENUJx0A": {
+      "css": "/* Books | Videos: line tabs under the title. The underline moves to the picked tab (Tabs.Indicator, 280ms ease-move); only Shelf content below switches, like the shelves. */",
+      "index": "a0V",
+      "name": "Library tabs",
+      "parentId": "V9LIP8Oh",
+      "style": {
+        "border-bottom": "1px solid {color.line}",
+        "display": "flex",
+        "gap": 24,
+        "margin-top": -8
+      },
+      "type": "frame"
+    },
     "UEdLsHWQ": {
       "content": "5",
       "index": "a000",
@@ -116130,6 +116567,18 @@
       },
       "type": "text"
     },
+    "Upy9LZQH": {
+      "index": "a0",
+      "name": "Video · متن الآجرومية",
+      "parentId": "G3Z1RyKl",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": 10,
+        "width": 168
+      },
+      "type": "frame"
+    },
     "UqbtUStd": {
       "index": "a0",
       "name": "Top bar sample",
@@ -117349,6 +117798,17 @@
       },
       "type": "frame"
     },
+    "V8gZgMWE": {
+      "index": "a3",
+      "name": "Rule",
+      "parentId": "xQSECa8s",
+      "style": {
+        "background": "{color.ink-3}",
+        "height": 1,
+        "width": 44.800000000000004
+      },
+      "type": "frame"
+    },
     "V8jy6QWU": {
       "content": "Library",
       "index": "a1",
@@ -118190,6 +118650,14 @@
       },
       "type": "instance"
     },
+    "VJd35F85": {
+      "content": "Videos",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "0l5DBuAq",
+      "style": {},
+      "type": "text"
+    },
     "VJv1VPWw": {
       "componentId": "uJd03iQq",
       "css": "/* Status changes recolour the badge in place. */\ntransition:\n  background-color {transition.duration-pop} {ease.out},\n  color {transition.duration-pop} {ease.out};",
@@ -118314,6 +118782,18 @@
         "gap": 8
       },
       "type": "frame"
+    },
+    "VOKq4qp3": {
+      "icon": "book-open",
+      "index": "a0",
+      "name": "Icon book-open",
+      "parentId": "E1BXLaeT",
+      "set": "lucide",
+      "style": {
+        "height": 16,
+        "width": 16
+      },
+      "type": "icon"
     },
     "VOLQh8S4": {
       "content": "بابُ الكلامِ",
@@ -119300,6 +119780,25 @@
       },
       "type": "frame"
     },
+    "Vf55F3R8": {
+      "css": "transition:\n  color {transition.duration-press} {ease.out},\n  border-color {transition.duration-press} {ease.out};\n\n&:hover {\n  color: {color.ink};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
+      "index": "a0",
+      "name": "Tab · Books",
+      "parentId": "9RJZ7QCO",
+      "style": {
+        "align-items": "center",
+        "border-bottom": "2px solid transparent",
+        "color": "{color.ink-3}",
+        "display": "flex",
+        "font-family": "{font.body}",
+        "font-size": "{text.sm}",
+        "font-weight": 500,
+        "gap": 8,
+        "margin-bottom": -1,
+        "padding": "8px 2px 10px"
+      },
+      "type": "frame"
+    },
     "VfL5fkLp": {
       "index": "a000",
       "name": "Panel header",
@@ -119768,7 +120267,7 @@
     },
     "VnDIqbvd": {
       "index": "a3",
-      "name": "Lecture · waiting",
+      "name": "Video · waiting",
       "parentId": "Dz11HVSe",
       "style": {
         "align-items": "center",
@@ -122853,6 +123352,18 @@
       },
       "type": "text"
     },
+    "Wggav9dJ": {
+      "icon": "monitor-play",
+      "index": "a0",
+      "name": "Icon monitor-play",
+      "parentId": "cldIhIds",
+      "set": "lucide",
+      "style": {
+        "height": 16,
+        "width": 16
+      },
+      "type": "icon"
+    },
     "WgtGJjX4": {
       "content": "Here بالوضع most likely means by intent (القصد): an utterance only counts as كلام if the speaker meant to convey",
       "index": "a000",
@@ -123336,6 +123847,19 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "Wmuma10L": {
+      "index": "a1",
+      "name": "Progress",
+      "parentId": "Upy9LZQH",
+      "style": {
+        "background": "{color.line}",
+        "border-radius": 999,
+        "height": 4,
+        "overflow": "hidden",
+        "width": "100%"
+      },
+      "type": "frame"
     },
     "Wn4TcF7s": {
       "content": "(١).",
@@ -124804,6 +125328,14 @@
         "font-weight": 400,
         "line-height": "16px"
       },
+      "type": "text"
+    },
+    "XCiY4vRd": {
+      "content": "Videos",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "cldIhIds",
+      "style": {},
       "type": "text"
     },
     "XCqHtbwi": {
@@ -130218,7 +130750,7 @@
       "type": "text"
     },
     "YdxhNhfH": {
-      "content": "Pulls a book's pages or a lecture's transcript into Midad. You read from this copy; sync it later to get changes.",
+      "content": "Pulls a book's pages or a video's transcript into Midad. You read from this copy; sync it later to get changes.",
       "index": "a0",
       "name": "Description",
       "parentId": "DiNJDgYx",
@@ -130528,6 +131060,18 @@
       "parentId": "tdaZZ9hG",
       "style": {
         "display": "flex",
+        "flex-direction": "column",
+        "gap": 4
+      },
+      "type": "frame"
+    },
+    "YlhwyPhO": {
+      "index": "a0",
+      "name": "Title",
+      "parentId": "InHMkGNy",
+      "style": {
+        "display": "flex",
+        "flex": 1,
         "flex-direction": "column",
         "gap": 4
       },
@@ -133718,6 +134262,21 @@
       },
       "type": "frame"
     },
+    "Zf8JI1s3": {
+      "index": "a1",
+      "name": "Nav item",
+      "parentId": "auIK2tcI",
+      "style": {
+        "align-items": "center",
+        "background": "{color.accent-soft}",
+        "border-radius": "{radius.lg}",
+        "color": "{color.accent}",
+        "display": "flex",
+        "gap": 10,
+        "padding": "8px 10px"
+      },
+      "type": "frame"
+    },
     "Zf9AIcMl": {
       "content": "What Ask AI remembers between chats: who you are, how you like answers, corrections you gave it, your goals for a book, and the OCR mistakes it has corrected.",
       "index": "a2",
@@ -135688,6 +136247,19 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "aEKWeWnf": {
+      "index": "a2",
+      "name": "Progress",
+      "parentId": "d6It0mvd",
+      "style": {
+        "background": "{color.line}",
+        "border-radius": 999,
+        "height": 4,
+        "overflow": "hidden",
+        "width": "100%"
+      },
+      "type": "frame"
     },
     "aEaKUFEI": {
       "componentId": "RV1DOgzp",
@@ -138002,6 +138574,22 @@
         "top": 11,
         "translate": "50% 0",
         "width": 1
+      },
+      "type": "frame"
+    },
+    "auIK2tcI": {
+      "index": "a0",
+      "name": "Sidebar",
+      "parentId": "kjxsj42c",
+      "style": {
+        "background": "{color.surface-2}",
+        "border-right": "1px solid {color.line}",
+        "display": "flex",
+        "flex-direction": "column",
+        "flex-shrink": 0,
+        "gap": 4,
+        "padding": "20px 16px",
+        "width": 248
       },
       "type": "frame"
     },
@@ -142403,6 +142991,22 @@
       },
       "type": "instance"
     },
+    "c4y7hAtC": {
+      "componentId": "ua9C67i7",
+      "index": "a3",
+      "name": "Button",
+      "overrides": {
+        "O46dZG6P": {
+          "icon": "download"
+        }
+      },
+      "parentId": "InHMkGNy",
+      "props": {
+        "label": "Import",
+        "withIcon": "yes"
+      },
+      "type": "instance"
+    },
     "c5DcgPzf": {
       "content": "14",
       "index": "a000",
@@ -144798,6 +145402,25 @@
       },
       "type": "text"
     },
+    "cldIhIds": {
+      "css": "transition:\n  color {transition.duration-press} {ease.out},\n  border-color {transition.duration-press} {ease.out};\n\n&:hover {\n  color: {color.ink};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
+      "index": "a1",
+      "name": "Tab · Videos",
+      "parentId": "UENUJx0A",
+      "style": {
+        "align-items": "center",
+        "border-bottom": "2px solid transparent",
+        "color": "{color.ink-3}",
+        "display": "flex",
+        "font-family": "{font.body}",
+        "font-size": "{text.sm}",
+        "font-weight": 500,
+        "gap": 8,
+        "margin-bottom": -1,
+        "padding": "8px 2px 10px"
+      },
+      "type": "frame"
+    },
     "cliWc2QF": {
       "css": "transition: transform {transition.duration-panel} {ease.out};",
       "index": "a0",
@@ -145860,6 +146483,18 @@
       },
       "type": "instance"
     },
+    "d6It0mvd": {
+      "index": "a1",
+      "name": "Info",
+      "parentId": "zV3xlCrv",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "flex-direction": "column",
+        "gap": 12
+      },
+      "type": "frame"
+    },
     "d6KLgTT0": {
       "content": "11",
       "index": "a000",
@@ -146728,6 +147363,17 @@
         "width": 14
       },
       "type": "icon"
+    },
+    "dK3l1Hb1": {
+      "componentId": "46QiZLNZ",
+      "index": "a0",
+      "name": "Segment",
+      "parentId": "gPa6JjSO",
+      "props": {
+        "label": "All",
+        "state": "selected"
+      },
+      "type": "instance"
     },
     "dKK69BzX": {
       "content": "1",
@@ -151138,6 +151784,20 @@
       },
       "type": "frame"
     },
+    "ect0KSS8": {
+      "css": "transition: transform {transition.duration-panel} {ease.out};",
+      "index": "a0",
+      "name": "Fill",
+      "parentId": "Wmuma10L",
+      "style": {
+        "background": "{color.accent}",
+        "height": "100%",
+        "transform": "scaleX(0.125)",
+        "transform-origin": "left",
+        "width": "100%"
+      },
+      "type": "frame"
+    },
     "ecx1F5X4": {
       "content": "6",
       "index": "a000",
@@ -151277,6 +151937,18 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "eequ1eVp": {
+      "index": "a1",
+      "name": "Ornament",
+      "parentId": "xQSECa8s",
+      "style": {
+        "border": "1px solid {color.accent}",
+        "height": 6.720000000000001,
+        "rotate": "45deg",
+        "width": 6.720000000000001
+      },
+      "type": "frame"
     },
     "eet67zgU": {
       "index": "a003",
@@ -152240,6 +152912,20 @@
         "position": "absolute",
         "top": 0,
         "width": 28
+      },
+      "type": "frame"
+    },
+    "ethW2Myi": {
+      "css": "transition: transform {transition.duration-panel} {ease.out};",
+      "index": "a0",
+      "name": "Fill",
+      "parentId": "6I0KwmHY",
+      "style": {
+        "background": "{color.accent}",
+        "height": "100%",
+        "transform": "scaleX(0.107)",
+        "transform-origin": "left",
+        "width": "100%"
       },
       "type": "frame"
     },
@@ -154880,6 +155566,22 @@
       },
       "type": "frame"
     },
+    "fay3DjOx": {
+      "content": "Continue reading",
+      "index": "a0",
+      "name": "Overline",
+      "parentId": "Mmz4Krfw",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 11,
+        "font-weight": 600,
+        "letter-spacing": "0.08em",
+        "line-height": "16px",
+        "text-transform": "uppercase"
+      },
+      "type": "text"
+    },
     "fb9z6dip": {
       "content": "Updates",
       "index": "a0",
@@ -155205,6 +155907,30 @@
         "display": "flex",
         "flex-direction": "column",
         "gap": 0
+      },
+      "type": "frame"
+    },
+    "fgazbwaQ": {
+      "css": "transition:\n  translate {transition.duration-pop} {ease.out},\n  box-shadow {transition.duration-pop} {ease.out};\n\n&:hover {\n  translate: 0 -3px;\n  box-shadow: var(--elevation-float);\n}\n\n&:active {\n  scale: 0.98;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  &:hover {\n    translate: none;\n  }\n}",
+      "index": "a0",
+      "name": "Cover",
+      "parentId": "Upy9LZQH",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface}",
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "flex-direction": "column",
+        "flex-shrink": 0,
+        "gap": 8,
+        "height": 224,
+        "justify-content": "center",
+        "overflow": "hidden",
+        "padding": 14,
+        "position": "relative",
+        "text-align": "center",
+        "width": 168
       },
       "type": "frame"
     },
@@ -158155,6 +158881,21 @@
         "justify-content": "space-between",
         "margin-bottom": 12,
         "padding-bottom": 10
+      },
+      "type": "frame"
+    },
+    "gPa6JjSO": {
+      "css": "/* The selected fill slides between tabs (Tabs.Indicator, 280ms ease-move). Switching shelves moves only the Shelf content below. */",
+      "index": "a2",
+      "name": "Segmented control",
+      "parentId": "InHMkGNy",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface-2}",
+        "border-radius": 8,
+        "display": "flex",
+        "gap": 2,
+        "padding": 3
       },
       "type": "frame"
     },
@@ -161823,6 +162564,20 @@
       },
       "type": "text"
     },
+    "hOfF91YO": {
+      "content": "شرح الآجرومية · الدرس الأول",
+      "index": "a2",
+      "name": "Title",
+      "parentId": "hk4WJCV3",
+      "style": {
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 17,
+        "font-weight": 700,
+        "line-height": 1.6
+      },
+      "type": "text"
+    },
     "hOkx7vpR": {
       "content": "المرفوعُ المذكورُ قبلَه فعلُه",
       "index": "a01",
@@ -162667,6 +163422,17 @@
       },
       "type": "icon"
     },
+    "hcyvQ3a2": {
+      "componentId": "46QiZLNZ",
+      "index": "a2",
+      "name": "Segment",
+      "parentId": "gPa6JjSO",
+      "props": {
+        "label": "Finished",
+        "state": "default"
+      },
+      "type": "instance"
+    },
     "hd8BHdpH": {
       "content": "Page 3 of 24 · last read yesterday",
       "index": "a1",
@@ -163082,6 +163848,30 @@
         "gap": 8,
         "justify-content": "flex-end",
         "padding": "4px 10px"
+      },
+      "type": "frame"
+    },
+    "hk4WJCV3": {
+      "css": "transition:\n  translate {transition.duration-pop} {ease.out},\n  box-shadow {transition.duration-pop} {ease.out};\n\n&:hover {\n  translate: 0 -3px;\n  box-shadow: var(--elevation-float);\n}\n\n&:active {\n  scale: 0.98;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  &:hover {\n    translate: none;\n  }\n}",
+      "index": "a0",
+      "name": "Cover",
+      "parentId": "zV3xlCrv",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface}",
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "flex-direction": "column",
+        "flex-shrink": 0,
+        "gap": 8,
+        "height": 200,
+        "justify-content": "center",
+        "overflow": "hidden",
+        "padding": 14,
+        "position": "relative",
+        "text-align": "center",
+        "width": 150
       },
       "type": "frame"
     },
@@ -174155,6 +174945,20 @@
       },
       "type": "frame"
     },
+    "kdGk57kN": {
+      "content": "قناة الدروس العلمية",
+      "index": "a4",
+      "name": "Author",
+      "parentId": "xQSECa8s",
+      "style": {
+        "color": "{color.ink-2}",
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 13.440000000000001,
+        "line-height": 1.6
+      },
+      "type": "text"
+    },
     "kdHFkHbG": {
       "content": "بابُ الكلامِ",
       "index": "a001",
@@ -174464,6 +175268,22 @@
         "width": 18
       },
       "type": "icon"
+    },
+    "kjxsj42c": {
+      "name": "Library · Videos",
+      "style": {
+        "background": "{color.bg}",
+        "color": "{color.ink}",
+        "display": "flex",
+        "flex-direction": "row",
+        "height": 900,
+        "overflow": "hidden",
+        "position": "relative",
+        "width": 1440
+      },
+      "type": "frame",
+      "x": 21560,
+      "y": 0
     },
     "kkJW8LwH": {
       "index": "a1",
@@ -176743,6 +177563,18 @@
         "font-weight": 400,
         "line-height": "28px",
         "text-align": "right"
+      },
+      "type": "text"
+    },
+    "lP1jtXUJ": {
+      "content": "Segment 3 of 34 · last read yesterday",
+      "index": "a1",
+      "name": "Where",
+      "parentId": "tqKG7RPn",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-family": "{font.body}",
+        "font-size": 13
       },
       "type": "text"
     },
@@ -181627,6 +182459,18 @@
       },
       "type": "text"
     },
+    "mePJxNye": {
+      "content": "2",
+      "index": "a2",
+      "name": "Count",
+      "parentId": "cldIhIds",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}",
+        "font-variant-numeric": "tabular-nums"
+      },
+      "type": "text"
+    },
     "meb6jc60": {
       "content": "الكلامُ: هو اللفظُ المركَّبُ ",
       "index": "a000",
@@ -186379,6 +187223,20 @@
       },
       "type": "frame"
     },
+    "nyqHjma4": {
+      "content": "بابُ الكلامِ · ص ٣",
+      "index": "a1",
+      "name": "Chapter",
+      "parentId": "d6It0mvd",
+      "style": {
+        "color": "{color.ink-2}",
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 16,
+        "text-align": "right"
+      },
+      "type": "text"
+    },
     "nywJULB5": {
       "index": "av",
       "name": "Highlight dot",
@@ -189779,6 +190637,20 @@
       },
       "type": "text"
     },
+    "ouBVBGc8": {
+      "css": "transition: transform {transition.duration-panel} {ease.out};",
+      "index": "a0",
+      "name": "Fill",
+      "parentId": "aEKWeWnf",
+      "style": {
+        "background": "{color.accent}",
+        "height": "100%",
+        "transform": "scaleX(0.125)",
+        "transform-origin": "left",
+        "width": "100%"
+      },
+      "type": "frame"
+    },
     "ouFX1foL": {
       "index": "a001",
       "name": "Spacer",
@@ -190247,7 +191119,7 @@
       "type": "text"
     },
     "p1DTJzTx": {
-      "name": "Video · Import · Lectures",
+      "name": "Video · Import · Videos",
       "style": {
         "background": "{color.bg}",
         "color": "{color.ink}",
@@ -198478,6 +199350,18 @@
       },
       "type": "instance"
     },
+    "rGjoT2Mm": {
+      "content": "4",
+      "index": "a2",
+      "name": "Count",
+      "parentId": "Vf55F3R8",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}",
+        "font-variant-numeric": "tabular-nums"
+      },
+      "type": "text"
+    },
     "rGu5AcIx": {
       "index": "Za000",
       "name": "Line number",
@@ -198907,7 +199791,7 @@
     },
     "rMMFsTp7": {
       "index": "a0",
-      "name": "Lecture · import",
+      "name": "Video · import",
       "parentId": "Dz11HVSe",
       "style": {
         "align-items": "center",
@@ -205697,6 +206581,20 @@
       },
       "type": "text"
     },
+    "t5jP0gRW": {
+      "content": "قناة الدروس العلمية",
+      "index": "a4",
+      "name": "Author",
+      "parentId": "fgazbwaQ",
+      "style": {
+        "color": "{color.ink-2}",
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 13.440000000000001,
+        "line-height": 1.6
+      },
+      "type": "text"
+    },
     "t5zPsagC": {
       "componentId": "RV1DOgzp",
       "index": "a009",
@@ -208273,6 +209171,21 @@
       },
       "type": "frame"
     },
+    "tlssifsW": {
+      "content": "شرح الآجرومية · الدرس الأول",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "d6It0mvd",
+      "style": {
+        "direction": "rtl",
+        "font-family": "{font.ar}",
+        "font-size": 30,
+        "font-weight": 700,
+        "line-height": "48px",
+        "text-align": "right"
+      },
+      "type": "text"
+    },
     "tmY4O27R": {
       "componentId": "tkp520KP",
       "index": "a002",
@@ -208466,6 +209379,17 @@
         "top": 11,
         "translate": "50% 0",
         "width": 1
+      },
+      "type": "frame"
+    },
+    "tqKG7RPn": {
+      "index": "a3",
+      "name": "Meta row",
+      "parentId": "d6It0mvd",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": 16
       },
       "type": "frame"
     },
@@ -209632,6 +210556,26 @@
         "width": 5
       },
       "type": "frame"
+    },
+    "u8ocxSw6": {
+      "content": "Covers drawn like a classical title page: double-rule frame, lozenge ornament, title, short rule, author. All covers share the paper colour, so the shelf reads calm and the titles do the work.",
+      "index": "a2",
+      "name": "Spec note",
+      "parentId": "kjxsj42c",
+      "style": {
+        "background": "{color.surface-2}",
+        "border-radius": "{radius.lg}",
+        "bottom": 20,
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 12,
+        "left": 24,
+        "line-height": "18px",
+        "padding": "8px 12px",
+        "position": "absolute",
+        "width": 420
+      },
+      "type": "text"
     },
     "u8odBgIl": {
       "content": "Midad 0.2.0",
@@ -216782,6 +217726,23 @@
       },
       "type": "text"
     },
+    "w20JOFXw": {
+      "css": "transition: scale {transition.duration-press} {ease.out};\n\n&:active {\n  scale: 0.97;\n}",
+      "index": "a0",
+      "name": "Resume",
+      "parentId": "tqKG7RPn",
+      "style": {
+        "align-items": "center",
+        "background": "{color.accent}",
+        "border-radius": "{radius.lg}",
+        "color": "{color.on-accent}",
+        "display": "inline-flex",
+        "gap": 6,
+        "height": 36,
+        "padding": "0 14px"
+      },
+      "type": "frame"
+    },
     "w22RpaVb": {
       "css": "transition: transform {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  transform: scaleY(1.6);\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
       "index": "aa",
@@ -219061,6 +220022,22 @@
       },
       "type": "text"
     },
+    "wgI35kfz": {
+      "content": "All videos",
+      "index": "a2",
+      "name": "Overline",
+      "parentId": "Mmz4Krfw",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-family": "{font.body}",
+        "font-size": 11,
+        "font-weight": 600,
+        "letter-spacing": "0.08em",
+        "line-height": "16px",
+        "text-transform": "uppercase"
+      },
+      "type": "text"
+    },
     "wgKLBx3h": {
       "index": "a000",
       "name": "Header",
@@ -219317,6 +220294,27 @@
         "text-align": "right"
       },
       "type": "frame"
+    },
+    "wjm0B49t": {
+      "content": "Library",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "YlhwyPhO",
+      "style": {
+        "font-family": "{font.display}",
+        "font-size": 32,
+        "font-weight": 600,
+        "line-height": "40px"
+      },
+      "type": "text"
+    },
+    "wjys9oVF": {
+      "content": "Books",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "Vf55F3R8",
+      "style": {},
+      "type": "text"
     },
     "wk6bUx6t": {
       "css": "view-transition-name: reader-page;",
@@ -222306,6 +223304,30 @@
         "line-height": "32px"
       },
       "type": "text"
+    },
+    "xQSECa8s": {
+      "css": "transition:\n  translate {transition.duration-pop} {ease.out},\n  box-shadow {transition.duration-pop} {ease.out};\n\n&:hover {\n  translate: 0 -3px;\n  box-shadow: var(--elevation-float);\n}\n\n&:active {\n  scale: 0.98;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  &:hover {\n    translate: none;\n  }\n}",
+      "index": "a0",
+      "name": "Cover",
+      "parentId": "BAvXvKlu",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface}",
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "flex-direction": "column",
+        "flex-shrink": 0,
+        "gap": 8,
+        "height": 224,
+        "justify-content": "center",
+        "overflow": "hidden",
+        "padding": 14,
+        "position": "relative",
+        "text-align": "center",
+        "width": 168
+      },
+      "type": "frame"
     },
     "xQSJVPsz": {
       "content": "Continue reading",
@@ -225740,6 +226762,20 @@
       },
       "type": "text"
     },
+    "yTOWuRiQ": {
+      "icon": "library-big",
+      "index": "a0",
+      "name": "Icon library-big",
+      "parentId": "Zf8JI1s3",
+      "set": "lucide",
+      "style": {
+        "color": "{color.accent}",
+        "flex-shrink": 0,
+        "height": 18,
+        "width": 18
+      },
+      "type": "icon"
+    },
     "yTUHabyS": {
       "index": "a1",
       "name": "Page column",
@@ -227784,6 +228820,18 @@
       },
       "type": "text"
     },
+    "z0g61sPd": {
+      "index": "a1",
+      "name": "Ornament",
+      "parentId": "fgazbwaQ",
+      "style": {
+        "border": "1px solid {color.accent}",
+        "height": 6.720000000000001,
+        "rotate": "45deg",
+        "width": 6.720000000000001
+      },
+      "type": "frame"
+    },
     "z0klCYet": {
       "index": "a001",
       "name": "TOC · مقدمة",
@@ -228709,6 +229757,18 @@
       },
       "type": "frame"
     },
+    "zJn4K7Do": {
+      "index": "a0",
+      "name": "Frame",
+      "parentId": "hk4WJCV3",
+      "style": {
+        "border": "3px double {color.ink-3}",
+        "border-radius": 2,
+        "inset": 8,
+        "position": "absolute"
+      },
+      "type": "frame"
+    },
     "zJr4i0B3": {
       "content": "1",
       "index": "a0",
@@ -229270,6 +230330,21 @@
         "right": -4,
         "top": 0,
         "width": 8
+      },
+      "type": "frame"
+    },
+    "zV3xlCrv": {
+      "index": "a1",
+      "name": "Continue reading",
+      "parentId": "Mmz4Krfw",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface}",
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.2xl}",
+        "display": "flex",
+        "gap": 32,
+        "padding": 28
       },
       "type": "frame"
     },

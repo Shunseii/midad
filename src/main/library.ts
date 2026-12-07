@@ -440,7 +440,7 @@ export const createLibrary = ({
   };
 
   const exportVideo = (bookId: string, options?: { onProgress?: (progress: { done: number; total: number }) => void }) => {
-    if (!corpus.exportVideo) throw new Error("Lecture videos come from the corpus, which isn't reachable from here.");
+    if (!corpus.exportVideo) throw new Error("Videos come from the corpus, which isn't reachable from here.");
     return corpus.exportVideo(bookId, options);
   };
 
