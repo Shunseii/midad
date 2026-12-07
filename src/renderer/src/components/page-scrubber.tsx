@@ -8,7 +8,7 @@ import { clockTime, plural } from "../lib/format";
 import { folio } from "../lib/bookmarks";
 import { keys, midad, useFirstLine, usePagePreview } from "../lib/midad";
 import { handleKeys, useKeybindings } from "../lib/use-keybindings";
-import { DOT_GAP, nextMarkPage, pageAtFraction, stickyMarkPage, pageFraction, previewFirstLine, thinMarks, TICK_GAP, topLevelChapters } from "../lib/scrubber";
+import { DOT_GAP, SEGMENT_TICK_GAP, nextMarkPage, pageAtFraction, stickyMarkPage, pageFraction, previewFirstLine, thinMarks, TICK_GAP, topLevelChapters } from "../lib/scrubber";
 import { MARK_BG } from "./page-view";
 import { cx, Skeleton } from "./ui";
 
@@ -27,12 +27,13 @@ interface Entry {
 const CLICK_SLOP_PX = 3;
 
 interface Drag {
-  /** Where the pointer is along the line, from the right end; the thumb follows it exactly. */
+  /** Where the pointer is along the line, from its start (the right end, or the top); the thumb follows it exactly. */
   fraction: number;
   /** The page under the pointer, which the preview names and a release turns to. */
   page: number;
   pointerId: number;
-  startX: number;
+  /** Where the press was along the line's axis. */
+  start: number;
   /** Whether the pointer has moved since the press; until it does, the press is a click. */
   moved: boolean;
 }
@@ -44,6 +45,49 @@ const inPercent = (fraction: number) => `${fraction * 100}%`;
 
 /** The page's printed number, or failing that (front matter and the like) its position in the scans. */
 const pageLabel = ({ page, number, startMs }: { page: number; number: number | null; startMs: number | null }) => ({ text: folio({ position: page, number, startMs }), printed: number !== null || startMs !== null });
+
+/** Chapter labels on the vertical bar closer than this (in px) are thinned out. */
+const LABEL_GAP = 20;
+
+/**
+ * Class names for the bar's parts, laid along its axis. The horizontal bar runs right to left under
+ * the page; the vertical one runs top to bottom down the transcript's outer edge, as a video's time
+ * does. Everything else about the two is the same component.
+ */
+const AXIS = {
+  horizontal: {
+    bar: "inset-x-0 bottom-5 h-8",
+    track: "inset-x-0 top-3.5 h-1 group-hover/scrub:scale-y-200 group-data-dragging/scrub:scale-y-200",
+    read: "origin-right",
+    tick: "top-2.75 h-2.5 w-px translate-x-1/2 group-hover/scrub:scale-y-160",
+    segmentTick: "",
+    highlight: "top-0.5 translate-x-1/2",
+    pageNote: "-bottom-0.5 h-2 w-1.5 translate-x-1/2",
+    note: "bottom-0 translate-x-1/2",
+    bookmark: "top-2.25 h-3.5 w-0.75 translate-x-1/2 starting:scale-y-0 group-hover/scrub:scale-y-125 motion-reduce:starting:scale-y-100",
+    lastRead: "-top-3.5 translate-x-1/2",
+    origin: "top-2.5 translate-x-1/2",
+    label: "-top-5 right-0 translate-x-1/2",
+    thumb: "top-2.5 right-0 translate-x-1/2",
+    playhead: "top-3 translate-x-1/2",
+  },
+  vertical: {
+    bar: "inset-y-0 left-0 w-8",
+    track: "inset-y-0 left-3.5 w-1 group-hover/scrub:scale-x-200 group-data-dragging/scrub:scale-x-200",
+    read: "origin-top",
+    tick: "left-2 h-px w-4 -translate-y-1/2 bg-ink-3/80 group-hover/scrub:scale-x-125",
+    segmentTick: "left-2.75 h-px w-2.5 -translate-y-1/2",
+    highlight: "left-0.5 -translate-y-1/2",
+    pageNote: "-right-0.5 h-1.5 w-2 -translate-y-1/2",
+    note: "right-0 -translate-y-1/2",
+    bookmark: "left-2.25 h-0.75 w-3.5 -translate-y-1/2 starting:scale-x-0 group-hover/scrub:scale-x-125 motion-reduce:starting:scale-x-100",
+    lastRead: "-left-3.5 -translate-y-1/2",
+    origin: "left-2.5 -translate-y-1/2",
+    label: "top-0 left-8 -translate-y-1/2 rounded-sm bg-bg px-1 py-0.5",
+    thumb: "top-0 left-2.5 -translate-y-1/2",
+    playhead: "left-3 -translate-y-1/2",
+  },
+} as const;
 
 /**
  * The whole book as a line under the page, page 1 at the right like the book
@@ -63,6 +107,8 @@ export const PageScrubber = ({
   markerAt,
   bookmarks = [],
   onGo,
+  orientation = "horizontal",
+  playhead = null,
 }: {
   bookId: string;
   pages: PageSummary[];
@@ -72,11 +118,18 @@ export const PageScrubber = ({
   markerAt: number | null;
   bookmarks?: SavedBookmark[];
   onGo: (position: number) => void;
+  /** A video's bar stands down the transcript's edge, 0:00 at the top, with a tick per segment and labelled chapters. */
+  orientation?: "horizontal" | "vertical";
+  /** Where the video is playing, as a share of the bar; shown as a dot apart from the thumb. */
+  playhead?: number | null;
 }) => {
   const total = pages.length;
+  const vertical = orientation === "vertical";
+  const axis = AXIS[orientation];
   const bar = useRef<HTMLDivElement>(null);
+  /** The bar's length along its axis. */
   const [width, setWidth] = useState(0);
-  const [hover, setHover] = useState<{ page: number; x: number; clientX: number } | null>(null);
+  const [hover, setHover] = useState<{ page: number; x: number } | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   // After a drag the thumb glides from the pointer to its page's own spot, which may not be the current page yet.
   const [settle, setSettle] = useState<{ page: number } | null>(null);
@@ -89,12 +142,24 @@ export const PageScrubber = ({
   useLayoutEffect(() => {
     const el = bar.current;
     if (!el) return;
-    const measure = () => setWidth(el.getBoundingClientRect().width);
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      setWidth(vertical ? r.height : r.width);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [vertical]);
+
+  const segmentTicks = useMemo(
+    () => (vertical ? thinMarks({ marks: pages, weight: () => 1, total, width, gap: SEGMENT_TICK_GAP }) : []),
+    [vertical, pages, total, width],
+  );
+  const chapterLabels = useMemo(
+    () => (vertical ? thinMarks({ marks: topLevelChapters({ entries, total }), weight: (c) => c.pages, total, width, gap: LABEL_GAP }) : []),
+    [vertical, entries, total, width],
+  );
 
   const ticks = useMemo(
     () => thinMarks({ marks: topLevelChapters({ entries, total }), weight: (c) => c.pages, total, width, gap: TICK_GAP }),
@@ -110,11 +175,15 @@ export const PageScrubber = ({
     [marks, bookmarks, total, width],
   );
 
-  const pointerAt = (clientX: number) => {
+  /** How far along the bar a pointer is, in px from its start: the right end, or the top. */
+  const along = (r: DOMRect, e: { clientX: number; clientY: number }) => (vertical ? e.clientY - r.top : r.right - e.clientX);
+  const lengthOf = (r: DOMRect) => (vertical ? r.height : r.width);
+  const pointerAt = (e: { clientX: number; clientY: number }) => {
     const r = bar.current?.getBoundingClientRect();
     if (!r) return null;
-    const fraction = Math.min(Math.max((r.right - clientX) / r.width, 0), 1);
-    return { fraction, page: pageAtFraction({ fraction, total }), x: clientX - r.left, clientX };
+    const fraction = Math.min(Math.max(along(r, e) / lengthOf(r), 0), 1);
+    // x places the preview card: from the bar's left end, or its top.
+    return { fraction, page: pageAtFraction({ fraction, total }), x: vertical ? along(r, e) : e.clientX - r.left };
   };
 
   // The marks drawn on the line, as the pages a pointer can snap to.
@@ -143,9 +212,9 @@ export const PageScrubber = ({
   const [picked, setPicked] = useState<number | null>(null);
   // The mark reached with Shift+arrow, previewed over the thumb until the pointer or another key takes over.
   const [keyMark, setKeyMark] = useState<number | null>(null);
-  const markNear = ({ clientX, current }: { clientX: number; current: number | null }) => {
+  const markNear = ({ point, current }: { point: { clientX: number; clientY: number }; current: number | null }) => {
     const r = bar.current?.getBoundingClientRect();
-    return r ? stickyMarkPage({ pages: markedPages, offset: r.right - clientX, total, width: r.width, current }) : null;
+    return r ? stickyMarkPage({ pages: markedPages, offset: along(r, point), total, width: lengthOf(r), current }) : null;
   };
 
   // Set while a drag is under way; events after its release (lost capture, blur) must not treat it as cancelled.
@@ -171,8 +240,10 @@ export const PageScrubber = ({
     },
   });
 
+  const axisOf = (e: { clientX: number; clientY: number }) => (vertical ? e.clientY : e.clientX);
+
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    const at = pointerAt(e.clientX);
+    const at = pointerAt(e);
     if (e.button !== 0 || !at) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     e.currentTarget.focus({ preventScroll: true });
@@ -180,19 +251,22 @@ export const PageScrubber = ({
     setSettle(null);
     setKeyMark(null);
     dragging.current = true;
-    setDrag({ fraction: at.fraction, page: at.page, pointerId: e.pointerId, startX: e.clientX, moved: false });
+    setDrag({ fraction: at.fraction, page: at.page, pointerId: e.pointerId, start: axisOf(e), moved: false });
   };
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const at = pointerAt(e.clientX);
+    const at = pointerAt(e);
     if (!at) return;
     setHover(at);
     setKeyMark(null);
     if (drag) {
-      const moved = drag.moved || Math.abs(e.clientX - drag.startX) >= CLICK_SLOP_PX;
+      const moved = drag.moved || Math.abs(axisOf(e) - drag.start) >= CLICK_SLOP_PX;
       setDrag({ ...drag, fraction: at.fraction, page: at.page, moved });
       if (moved) setPicked(null);
-    } else setPicked((current) => markNear({ clientX: e.clientX, current }));
+    } else {
+      const point = { clientX: e.clientX, clientY: e.clientY };
+      setPicked((current) => markNear({ point, current }));
+    }
   };
 
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
@@ -200,8 +274,8 @@ export const PageScrubber = ({
     dragging.current = false;
     e.currentTarget.releasePointerCapture(e.pointerId);
     // The last move before the release may not have rendered yet; the release point is where the thumb is headed.
-    const clicked = !drag.moved && Math.abs(e.clientX - drag.startX) < CLICK_SLOP_PX;
-    const page = (clicked ? markNear({ clientX: e.clientX, current: picked }) : null) ?? pointerAt(e.clientX)?.page ?? drag.page;
+    const clicked = !drag.moved && Math.abs(axisOf(e) - drag.start) < CLICK_SLOP_PX;
+    const page = (clicked ? markNear({ point: e, current: picked }) : null) ?? pointerAt(e)?.page ?? drag.page;
     setDrag(null);
     setSettle({ page });
     onGo(page);
@@ -216,6 +290,21 @@ export const PageScrubber = ({
   };
   const goTo = (page: number) => onGo(Math.min(Math.max(page, 1), total));
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    // Down the vertical bar is later in the video. Its ← and → are left to the video, which skips with them.
+    if (vertical) {
+      handleKeys({
+        event: e,
+        handlers: {
+          "scrubber.down": () => goTo(position + 1),
+          "scrubber.up": () => goTo(position - 1),
+          "scrubber.forward": () => goTo(position + 10),
+          "scrubber.back": () => goTo(position - 10),
+          "scrubber.first": () => goTo(1),
+          "scrubber.last": () => goTo(total),
+        },
+      });
+      return;
+    }
     if (handleKeys({ event: e, handlers: { "scrubber.nextMark": () => stepMark(1), "scrubber.previousMark": () => stepMark(-1) } })) return;
     setKeyMark(null);
     // Right to left: the next page is to the left, as with page turns.
@@ -250,6 +339,9 @@ export const PageScrubber = ({
   });
   const chapterOf = (page: number) => entries[entryIndexFor(entries, page)]?.text ?? null;
   const at = (page: number) => inPercent(pageFraction({ position: page, total }));
+  /** Places a mark at a page along the bar. */
+  const place = (page: number) => (vertical ? { top: at(page) } : { right: at(page) });
+  const markOffset = (page: number) => (vertical ? pageFraction({ position: page, total }) * width : width - pageFraction({ position: page, total }) * width);
 
   return (
     <div className="relative h-full">
@@ -259,20 +351,22 @@ export const PageScrubber = ({
         number={previewPage === null ? null : (pages[previewPage - 1]?.number ?? null)}
         startMs={previewPage === null ? null : startOf(previewPage)}
         chapter={previewPage === null ? null : chapterOf(previewPage)}
-        x={clampPreview({ x: hover?.x ?? 0, width })}
+        x={clampPreview({ x: hover?.x ?? 0, width, vertical })}
+        vertical={vertical}
       />
       <MarkPreview
         bookId={bookId}
         marked={hoveredMark === null ? null : markedPage(hoveredMark)}
-        x={clampPreview({ x: hoveredMark === null ? 0 : width - pageFraction({ position: hoveredMark, total }) * width, width })}
+        x={clampPreview({ x: hoveredMark === null ? 0 : markOffset(hoveredMark), width, vertical })}
+        vertical={vertical}
       />
       <div
         ref={bar}
         role="slider"
         tabIndex={0}
         dir="rtl"
-        aria-label="Page"
-        aria-orientation="horizontal"
+        aria-label={vertical ? "Segment" : "Page"}
+        aria-orientation={orientation}
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={position}
@@ -294,47 +388,75 @@ export const PageScrubber = ({
           cancelDrag();
           setKeyMark(null);
         }}
-        className="group/scrub absolute inset-x-0 bottom-5 h-8 cursor-pointer touch-none rounded-md outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-accent"
+        data-orientation={orientation}
+        className={cx("group/scrub absolute", axis.bar, "cursor-pointer touch-none rounded-md outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-accent")}
       >
-        <div className="absolute inset-x-0 top-3.5 h-1 origin-center rounded-full bg-line transition-transform duration-pop-exit ease-out group-hover/scrub:scale-y-200 group-hover/scrub:duration-pop group-data-dragging/scrub:scale-y-200 motion-reduce:transition-none">
+        <div className={cx("absolute origin-center rounded-full bg-line transition-transform duration-pop-exit ease-out group-hover/scrub:duration-pop motion-reduce:transition-none", axis.track)}>
           <div
-            style={{ transform: `scaleX(${pageFraction({ position, total })})` }}
-            className="absolute inset-0 origin-right rounded-full bg-accent/35 transition-transform duration-slide ease-move motion-reduce:transition-none"
+            style={{ transform: vertical ? `scaleY(${pageFraction({ position, total })})` : `scaleX(${pageFraction({ position, total })})` }}
+            className={cx("absolute inset-0 rounded-full bg-accent/35 transition-transform duration-slide ease-move motion-reduce:transition-none", axis.read)}
           />
         </div>
+        {segmentTicks.map((t) => (
+          <span key={`s${t.position}`} data-segment-tick={t.position} style={place(t.position)} className={cx("absolute bg-ink-3/35", axis.segmentTick)} />
+        ))}
         {ticks.map((t) => (
           <span
             key={t.position}
             data-tick={t.position}
-            style={{ right: at(t.position) }}
-            className="absolute top-2.75 h-2.5 w-px translate-x-1/2 bg-ink-3/50 transition-transform duration-pop-exit ease-out group-hover/scrub:scale-y-160 group-hover/scrub:duration-pop motion-reduce:transition-none"
+            style={place(t.position)}
+            className={cx("absolute bg-ink-3/50 transition-transform duration-pop-exit ease-out group-hover/scrub:duration-pop motion-reduce:transition-none", axis.tick)}
           />
         ))}
+        {chapterLabels.map((c) => (
+          <span
+            key={`l${c.position}`}
+            data-chapter-label={c.position}
+            dir="rtl"
+            style={place(c.position)}
+            className={cx(
+              "ar absolute left-7 max-w-20 -translate-y-1/2 truncate text-xs leading-4 text-ink-3 transition-opacity duration-pop ease-out",
+              Math.abs(c.position - position) <= Math.max(1, total * 0.02) && "opacity-0 group-hover/scrub:opacity-100",
+            )}
+          >
+            {entries.find((e) => e.position === c.position)?.text}
+          </span>
+        ))}
         {dots.highlights.map((h) => (
-          <span key={`h${h.position}`} data-mark="highlight" style={{ right: at(h.position) }} className={cx("absolute top-0.5 size-1.25 translate-x-1/2 rounded-full", MARK_BG[h.color])} />
+          <span key={`h${h.position}`} data-mark="highlight" style={place(h.position)} className={cx("absolute size-1.25 rounded-full", axis.highlight, MARK_BG[h.color])} />
         ))}
         {dots.notes.map((n) => (
           pageNotes.has(n.position) ? (
             // A page with a page note: a small filled page instead of a hollow dot.
-            <span key={`n${n.position}`} data-mark="page-note" style={{ right: at(n.position) }} className="absolute -bottom-0.5 h-2 w-1.5 translate-x-1/2 rounded-xs bg-accent" />
+            <span key={`n${n.position}`} data-mark="page-note" style={place(n.position)} className={cx("absolute rounded-xs bg-accent", axis.pageNote)} />
           ) : (
-            <span key={`n${n.position}`} data-mark="note" style={{ right: at(n.position) }} className="absolute bottom-0 size-1.25 translate-x-1/2 rounded-full border-[1.5px] border-accent" />
+            <span key={`n${n.position}`} data-mark="note" style={place(n.position)} className={cx("absolute size-1.25 rounded-full border-[1.5px] border-accent", axis.note)} />
           )
         ))}
         {dots.bookmarks.map((b) => (
           <span
             key={`b${b.position}`}
             data-bookmark-tick={b.position}
-            style={{ right: at(b.position) }}
-            className="absolute top-2.25 h-3.5 w-0.75 translate-x-1/2 rounded-full bg-accent transition-[scale,opacity] duration-sweep ease-out starting:scale-y-0 starting:opacity-0 group-hover/scrub:scale-y-125 motion-reduce:transition-opacity motion-reduce:starting:scale-y-100"
+            style={place(b.position)}
+            className={cx("absolute rounded-full bg-accent transition-[scale,opacity] duration-sweep ease-out starting:opacity-0 motion-reduce:transition-opacity", axis.bookmark)}
           />
         ))}
         {markerAt !== null && markerAt <= total && (
-          <Bookmark aria-hidden data-mark="last-read" style={{ right: at(markerAt) }} className="absolute -top-3.5 size-3 translate-x-1/2 text-accent" />
+          <Bookmark aria-hidden data-mark="last-read" style={place(markerAt)} className={cx("absolute size-3 text-accent", axis.lastRead)} />
         )}
-        {drag && <span style={{ right: at(position) }} className="absolute top-2.5 size-3 translate-x-1/2 rounded-full border-2 border-accent opacity-40" />}
+        {drag && <span style={place(position)} className={cx("absolute size-3 rounded-full border-2 border-accent opacity-40", axis.origin)} />}
+        {playhead !== null && (
+          <span
+            data-playhead
+            style={vertical ? { top: inPercent(playhead) } : { right: inPercent(playhead) }}
+            className={cx(
+              "absolute size-2 rounded-full bg-ink ring-2 ring-bg transition-[top,right] duration-250 ease-linear motion-reduce:transition-none",
+              axis.playhead,
+            )}
+          />
+        )}
         <div
-          style={{ translate: `${-thumbFraction * 100}% 0` }}
+          style={{ translate: vertical ? `0 ${thumbFraction * 100}%` : `${-thumbFraction * 100}% 0` }}
           className="pointer-events-none absolute inset-0 transition-[translate] duration-slide ease-move group-data-settling/scrub:duration-120 group-data-settling/scrub:ease-out group-data-dragging/scrub:transition-none motion-reduce:transition-none"
         >
           {(() => {
@@ -344,8 +466,9 @@ export const PageScrubber = ({
                 aria-hidden
                 data-page-label
                 className={cx(
-                  "ar absolute -top-5 right-0 translate-x-1/2 text-sm leading-none whitespace-nowrap transition-[opacity,translate] duration-pop ease-out motion-reduce:transition-opacity group-hover/scrub:opacity-0 group-hover/scrub:duration-pop-exit group-data-dragging/scrub:opacity-0 group-data-key-mark/scrub:opacity-0",
-                  markerAt === position && "-translate-y-3",
+                  "ar absolute text-sm leading-none whitespace-nowrap transition-[opacity,translate] duration-pop ease-out motion-reduce:transition-opacity group-hover/scrub:opacity-0 group-hover/scrub:duration-pop-exit group-data-dragging/scrub:opacity-0 group-data-key-mark/scrub:opacity-0",
+                  axis.label,
+                  markerAt === position && !vertical && "-translate-y-3",
                   label.printed ? "text-ink-2" : "text-ink-3",
                 )}
               >
@@ -355,7 +478,7 @@ export const PageScrubber = ({
           })()}
           <span
             data-thumb
-            className="absolute top-2.5 right-0 size-3 translate-x-1/2 rounded-full bg-accent ring-2 ring-bg transition-transform duration-pop-exit ease-out group-hover/scrub:scale-115 group-hover/scrub:duration-pop group-data-dragging/scrub:scale-115"
+            className={cx("absolute size-3 rounded-full bg-accent ring-2 ring-bg transition-transform", axis.thumb, " duration-pop-exit ease-out group-hover/scrub:scale-115 group-hover/scrub:duration-pop group-data-dragging/scrub:scale-115")}
           />
         </div>
       </div>
@@ -363,11 +486,21 @@ export const PageScrubber = ({
   );
 };
 
-const clampPreview = ({ x, width }: { x: number; width: number }) =>
-  Math.min(Math.max(x, PREVIEW_HALF_WIDTH), Math.max(width - PREVIEW_HALF_WIDTH, PREVIEW_HALF_WIDTH));
+/** Keeps a card inside the bar's ends; beside the vertical bar it only keeps clear of the ends by a little. */
+const clampPreview = ({ x, width, vertical = false }: { x: number; width: number; vertical?: boolean }) => {
+  const half = vertical ? PREVIEW_HALF_HEIGHT : PREVIEW_HALF_WIDTH;
+  return Math.min(Math.max(x, half), Math.max(width - half, half));
+};
+
+/** About half a preview card's height, to keep it inside the vertical bar's ends. */
+const PREVIEW_HALF_HEIGHT = 60;
+
+/** Where a preview card sits: above the horizontal bar, or to the right of the vertical one. */
+const previewPlace = ({ vertical, x }: { vertical: boolean; x: number }) => (vertical ? { top: x } : { left: x });
+const PREVIEW_SIDE = { horizontal: "bottom-17 -translate-x-1/2 origin-bottom", vertical: "left-12 -translate-y-1/2 origin-left" } as const;
 
 const PREVIEW_CARD =
-  "pointer-events-none absolute bottom-17 z-10 flex w-70 -translate-x-1/2 origin-bottom flex-col gap-1.5 rounded-xl bg-surface-3 px-3.5 py-3 shadow-float transition-[opacity,scale] duration-pop ease-out data-[state=closed]:scale-96 data-[state=closed]:opacity-0 data-[state=closed]:duration-pop-exit motion-reduce:transition-opacity";
+  "pointer-events-none absolute z-10 flex w-70 flex-col gap-1.5 rounded-xl bg-surface-3 px-3.5 py-3 shadow-float transition-[opacity,scale] duration-pop ease-out data-[state=closed]:scale-96 data-[state=closed]:opacity-0 data-[state=closed]:duration-pop-exit motion-reduce:transition-opacity";
 
 /** How many notes or highlights a mark preview lists before summing up the rest. */
 const MARK_ITEMS = 2;
@@ -487,7 +620,7 @@ const MarkSection = ({ bookId, marked, load }: { bookId: string; marked: MarkedP
  * The card above a mark the pointer is near (or the keyboard stepped to): the
  * page and everything marked on it.
  */
-const MarkPreview = ({ bookId, marked, x }: { bookId: string; marked: MarkedPage | null; x: number }) => {
+const MarkPreview = ({ bookId, marked, x, vertical }: { bookId: string; marked: MarkedPage | null; x: number; vertical: boolean }) => {
   // Keep the last page shown so the card can fade out with its content.
   const last = useRef<MarkedPage | null>(null);
   if (marked) last.current = marked;
@@ -504,7 +637,13 @@ const MarkPreview = ({ bookId, marked, x }: { bookId: string; marked: MarkedPage
     return () => clearTimeout(timer);
   }, [key]);
   return (
-    <div aria-hidden data-mark-preview data-state={open ? "open" : "closed"} style={{ left: lastX.current }} className={cx(PREVIEW_CARD, "max-h-96 overflow-hidden")}>
+    <div
+      aria-hidden
+      data-mark-preview
+      data-state={open ? "open" : "closed"}
+      style={previewPlace({ vertical, x: lastX.current })}
+      className={cx(PREVIEW_CARD, PREVIEW_SIDE[vertical ? "vertical" : "horizontal"], "max-h-96 overflow-hidden")}
+    >
       {shown && <MarkSection key={shown.page} bookId={bookId} marked={shown} load={open && settled === key} />}
     </div>
   );
@@ -518,6 +657,7 @@ const PagePreview = ({
   startMs,
   chapter,
   x,
+  vertical,
 }: {
   bookId: string;
   page: number | null;
@@ -527,6 +667,7 @@ const PagePreview = ({
   startMs: number | null;
   chapter: string | null;
   x: number;
+  vertical: boolean;
 }) => {
   // Keep the last page shown so the card can fade out with its content.
   const last = useRef<{ page: number; number: number | null; startMs: number | null; chapter: string | null } | null>(null);
@@ -546,9 +687,9 @@ const PagePreview = ({
     <div
       aria-hidden
       data-state={page === null ? "closed" : "open"}
-      style={{ left: lastX.current }}
+      style={previewPlace({ vertical, x: lastX.current })}
       data-page-preview
-      className={PREVIEW_CARD}
+      className={cx(PREVIEW_CARD, PREVIEW_SIDE[vertical ? "vertical" : "horizontal"])}
     >
       {shown && (
         <>

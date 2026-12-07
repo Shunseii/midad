@@ -10,6 +10,8 @@ import { stripHarakat } from "../../../shared/arabic";
 export const TICK_GAP = 8;
 /** Highlight and note dots closer than this (in px) are merged. */
 export const DOT_GAP = 6;
+/** A video segment's ticks closer than this (in px) are thinned out. */
+export const SEGMENT_TICK_GAP = 4;
 
 /** Where a page's mark sits, as a fraction of the line measured from its right (page 1) end. */
 export const pageFraction = ({ position, total }: { position: number; total: number }) => (total > 0 ? (position - 0.5) / total : 0);

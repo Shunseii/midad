@@ -1,10 +1,10 @@
 import { DevicesIndicator } from "../components/devices";
-import { ArrowLeft, Bookmark, ChevronLeft, ChevronRight, Copy, ExternalLink, FileImage, List, MonitorPlay, NotebookPen, PanelLeftClose, PanelLeftOpen, Play, Search, Sparkles, TextQuote, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Bookmark, ChevronLeft, ChevronRight, Copy, ExternalLink, FileImage, List, MonitorPlay, NotebookPen, PanelLeftClose, PanelLeftOpen, Play, Search, Sparkles, TextQuote, Trash2, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
-import { existingNoteFor, type Highlight, type HighlightColor, type LetterRef, lineText, type Note, type NoteTarget, type Part, quoteSpan, type Span, spanContains, spansOverlap, wordsOf } from "../../../shared/annotations";
+import { existingNoteFor, type Highlight, type HighlightColor, type LetterRef, lineText, type Note, type NoteTarget, type PageAnnotations, type Part, quoteSpan, type Span, spanContains, spansOverlap, wordsOf } from "../../../shared/annotations";
 import { isArabicLetter, lettersOf, markFromKey, mergeMarks } from "../../../shared/harakat";
 import type { BookDetail, Bookmark as SavedBookmark, ScrollAnchor, StoredPage } from "../../../shared/library";
 import { DisplayMenu, stepScale, WHEEL_STEP, ZOOM_SHOWN_MS, ZoomLevel } from "../components/display-menu";
@@ -20,9 +20,11 @@ import { findOnPage } from "../../../shared/find";
 import { citeSpans } from "../../../shared/ask";
 import { ScanPane, ScanSlot } from "../components/scan-pane";
 import { VideoPane } from "../components/video-pane";
-import { useReadAlong } from "../lib/read-along";
-import type { PlayerControls, PlayerReport } from "../lib/youtube-player";
-import { wordStart } from "../../../shared/video";
+import { VideoTranscript } from "../components/video-transcript";
+import { type PlaybackAway, useReadAlong } from "../lib/read-along";
+import type { VirtualSegments } from "../lib/virtual-segments";
+import { PLAYING, type PlayerControls, type PlayerReport } from "../lib/youtube-player";
+import { mediaTimeAt, neighbourWordMs, playheadFraction, wordStart } from "../../../shared/video";
 import { watchUrl } from "../../../shared/youtube";
 import {
   caretNear,
@@ -165,9 +167,8 @@ const sameLines = (a: number[], b: number[]) => a.length === b.length && a.every
 /** Longer than the column's width transition, in case its transitionend never comes. */
 const WIDTH_FOLLOW_MAX_MS = 600;
 
-/** The first whole word at the top of the page's view, and how far below the view's top it sits. */
-const topWordAnchor = (root: HTMLElement): ScrollAnchor | null => {
-  const view = root.getBoundingClientRect();
+/** The first whole word of `root` at the top of the view, and how far below the view's top it sits. */
+const topWordAnchor = ({ root, view }: { root: HTMLElement; view: DOMRect }): ScrollAnchor | null => {
   const words = [...root.querySelectorAll<HTMLElement>("[data-w]")];
   const word = words[firstFullyVisible({ words: words.map((w) => w.getBoundingClientRect()), view })];
   const { part, line, w } = word?.dataset ?? {};
@@ -237,9 +238,8 @@ const revealRow = ({ root, part, line, word }: { root: HTMLElement | null; part:
 /** How much of a line must show before it counts as on screen. */
 const SEEN_PX = 24;
 
-/** The matn lines at least partly on screen in the page's scroll area. */
-const linesOnScreen = (root: HTMLElement): number[] => {
-  const view = root.getBoundingClientRect();
+/** The matn lines of `root` at least partly on screen in the view. */
+const linesOnScreen = ({ root, view }: { root: HTMLElement; view: DOMRect }): number[] => {
   return [...root.querySelectorAll<HTMLElement>('[data-line-block^="matn-"]')].flatMap((el) => {
     const r = el.getBoundingClientRect();
     const seen = Math.min(r.bottom, view.bottom) - Math.max(r.top, view.top);
@@ -469,7 +469,23 @@ export const ReaderRoute = () => {
   const [textScale, setTextScale] = usePref({ key: "reader.textScale", fallback: 1 });
   const [showScan, setShowScan] = usePref({ key: "reader.showScan", fallback: false });
   const [showVideo, setShowVideo] = usePref({ key: "reader.showVideo", fallback: true });
-  const [followVideo, setFollowVideo] = usePref({ key: "reader.followVideo", fallback: true });
+  const [skipSeconds, setSkipSeconds] = usePref({ key: "reader.videoSkip", fallback: 10 });
+  /** Whether the transcript follows the spoken word; scrolling by hand turns it off for the session. */
+  const [follow, setFollow] = useState(true);
+  const [playbackAway, setPlaybackAway] = useState<PlaybackAway>(null);
+  const [playMs, setPlayMs] = useState<number | null>(null);
+  /** On a video, the segment under the reading point, which is the reader's position. */
+  const [viewSegment, setViewSegment] = useState<{ bookId: string; position: number } | null>(null);
+  const [, setTranscriptRange] = useState<{ first: number; last: number } | null>(null);
+  const transcript = useRef<VirtualSegments | null>(null);
+  const pinned = useRef(false);
+  /** Scrolling the transcript by hand: it stops following the video, and the segment under the reading point is the reader's. */
+  const scrollByHand = () => {
+    pinned.current = false;
+    setFollow(false);
+    setToolbar(null);
+    setPageMenu(null);
+  };
   const latestReport = useRef<PlayerReport | null>(null);
   const player = useRef<PlayerControls | null>(null);
   /** A word to play from once the player has loaded, when it was hidden as "Play from here" was picked. */
@@ -546,7 +562,21 @@ export const ReaderRoute = () => {
           : [];
     return new Set([...fromLayer, ...markTint, ...(panelEditTint ? [panelEditTint] : [])]);
   }, [noteEditor, entryTint, markTint, panelEditTint]);
-  const pageRoot = useRef<HTMLDivElement>(null);
+  /** The page's scroll area: a book's page, or a video's whole transcript. */
+  const scroller = useRef<HTMLDivElement>(null);
+  const positionNow = useRef(0);
+  const videoNow = useRef(false);
+  /** Where the current page's words are: the scroll area for a book, the current segment's wrapper for a video. */
+  const pageRoot = useMemo<{ current: HTMLDivElement | null }>(
+    () => ({
+      get current() {
+        const s = scroller.current;
+        return videoNow.current ? (s?.querySelector<HTMLDivElement>(`[data-segment="${positionNow.current}"]`) ?? null) : s;
+      },
+      set current(_: HTMLDivElement | null) {},
+    }),
+    [],
+  );
   const scrubberBar = useRef<HTMLDivElement>(null);
   const pointerInNote = useRef(false);
   const leftNote = useRef(false);
@@ -575,8 +605,12 @@ export const ReaderRoute = () => {
 
   const total = book.data?.pageCount ?? 0;
   const fromUrl = Number(search.get("p"));
+  const isVideo = book.data?.kind === "video";
   // Opening a book returns to its last-read marker; without one, to the last page viewed.
-  const position = fromUrl >= 1 ? fromUrl : (marker.data?.position ?? book.data?.progress?.position ?? 1);
+  const opened = fromUrl >= 1 ? fromUrl : (marker.data?.position ?? book.data?.progress?.position ?? 1);
+  const position = isVideo && viewSegment?.bookId === bookId ? viewSegment.position : opened;
+  positionNow.current = position;
+  videoNow.current = isVideo;
   const page = usePage({ bookId, position });
   const annotations = useAnnotations({ bookId, position });
   const actions = useAnnotationActions({ bookId, position });
@@ -627,15 +661,16 @@ export const ReaderRoute = () => {
     cancelAnimationFrame(measureFrame.current);
     measureFrame.current = requestAnimationFrame(() => {
       const root = pageRoot.current;
-      if (!root) return;
-      const lines = linesOnScreen(root);
+      const view = scroller.current?.getBoundingClientRect();
+      if (!root || !view) return;
+      const lines = linesOnScreen({ root, view });
       // A resize (the side panel sliding, say) fires every frame; only a change in what's on screen needs a render.
       setOnScreen((current) => (current.position === position && sameLines(current.lines, lines) ? current : { position, lines }));
     });
   }, [position]);
   useLayoutEffect(() => {
     measureOnScreen();
-    const root = pageRoot.current;
+    const root = scroller.current;
     if (!root) return;
     const resized = new ResizeObserver(measureOnScreen);
     resized.observe(root);
@@ -654,26 +689,114 @@ export const ReaderRoute = () => {
 
   const go = useCallback(
     (next: number) => {
-      if (next < 1 || next === position || next > total) return;
+      if (next < 1 || next > total) return;
+      if (isVideo) {
+        // A video's transcript scrolls to the segment; going somewhere by hand stops following the video.
+        // Until the reader scrolls, they stay on the segment gone to, whatever its neighbours' heights turn out to be.
+        setFollow(false);
+        pinned.current = true;
+        transcript.current?.scrollToIndex({ index: next - 1 });
+        setViewSegment({ bookId, position: next });
+        return;
+      }
+      if (next === position) return;
       // The book reads right to left: the next page comes in from the left.
       document.documentElement.dataset.turn = next > position ? "forward" : "back";
       setSearch({ p: String(next) }, { replace: true, viewTransition: true });
     },
-    [total, position, setSearch],
+    [total, position, setSearch, isVideo, bookId],
   );
 
+  // A video keeps its segment in the address, as a book keeps its page, without a page turn's transition.
+  // An address changed from outside (a link, the CLI) goes to its segment instead.
+  const addressed = useRef<number | null>(null);
+  useEffect(() => {
+    const asked = Number(search.get("p"));
+    if (!isVideo || viewSegment?.bookId !== bookId) {
+      addressed.current = asked;
+      return;
+    }
+    if (asked === viewSegment.position) return;
+    if (asked >= 1 && asked <= total && asked !== addressed.current) {
+      addressed.current = asked;
+      transcript.current?.scrollToIndex({ index: asked - 1 });
+      setFollow(false);
+      pinned.current = true;
+      setViewSegment({ bookId, position: asked });
+      return;
+    }
+    addressed.current = viewSegment.position;
+    setSearch({ p: String(viewSegment.position) }, { replace: true });
+  }, [isVideo, viewSegment, bookId, search, setSearch, total]);
+
+  const pageOf = useCallback((at: number) => client.getQueryData<StoredPage | null>(keys.page(bookId, at)) ?? undefined, [client, bookId]);
+  const heldNow = useRef<() => boolean>(() => false);
   useReadAlong({
     active: videoShown,
     latest: latestReport,
     pages: book.data?.pages ?? [],
-    stored: page.data ?? null,
-    root: pageRoot,
-    position,
-    follow: followVideo,
-    go,
+    pageOf,
+    scroller,
+    transcript,
+    follow,
+    held: () => heldNow.current(),
+    onTime: setPlayMs,
+    onAway: setPlaybackAway,
   });
 
+  // While the transcript follows the video, the reader is on the segment being spoken.
+  const spoken = isVideo && playMs !== null ? (book.data?.pages.findLast((p) => p.startMs !== null && p.startMs <= playMs)?.position ?? null) : null;
+  const followingSpoken = follow && spoken !== null;
+  useEffect(() => {
+    if (followingSpoken && spoken !== positionNow.current && !heldNow.current()) setViewSegment({ bookId, position: spoken });
+  }, [followingSpoken, spoken, bookId]);
+
+  /** The video's time now, from the player's last report. */
+  const videoTime = () => {
+    const r = latestReport.current;
+    return r ? mediaTimeAt({ sample: { time: r.time, playing: r.state === PLAYING, rate: r.rate, at: r.at }, now: performance.now() }) : 0;
+  };
+
+  /** Seeks the video, and brings the transcript back to the spoken word. */
+  const seekTo = (ms: number) => {
+    if (!player.current || !videoShown) return playFrom(ms);
+    setFollow(true);
+    player.current.seekTo(Math.max(ms, 0) / 1000);
+  };
+
+  const skipBy = (direction: -1 | 1) => seekTo(videoTime() + direction * skipSeconds * 1000);
+
+  /** Jumps to the start of the word before (or after) the one being spoken, into the next segment when it's the last. */
+  const stepWord = (direction: -1 | 1) => {
+    const ms = videoTime();
+    const segments = book.data?.pages ?? [];
+    const here = segments.findLast((p) => p.startMs !== null && p.startMs <= ms) ?? segments[0];
+    if (!here) return;
+    const timing = pageOf(here.position)?.timing;
+    const within = timing ? neighbourWordMs({ wordTimes: timing.wordTimes, ms, direction }) : null;
+    if (within !== null) return seekTo(within);
+    const next = segments[here.position - 1 + direction];
+    if (!next || next.startMs === null) return;
+    const times = pageOf(next.position)?.timing?.wordTimes;
+    seekTo(direction < 0 && times && times.length >= 2 ? (times[times.length - 2] ?? next.startMs) : next.startMs);
+  };
+
+  const togglePlay = () => {
+    const controls = player.current;
+    if (!controls || !videoShown) return setShowVideo(true);
+    if (latestReport.current?.state === PLAYING) controls.pause();
+    else {
+      setFollow(true);
+      controls.play();
+    }
+  };
+
   const onPlayerReport = (report: PlayerReport) => {
+    // Playing, from YouTube's own controls too, brings the transcript back to the spoken word.
+    if (report.state === PLAYING && latestReport.current?.state !== PLAYING) {
+      setFollow(true);
+      pinned.current = false;
+    }
     latestReport.current = report;
     const at = pendingPlay.current;
     if (at === null || !player.current) return;
@@ -683,6 +806,7 @@ export const ReaderRoute = () => {
   };
 
   const playFrom = (ms: number) => {
+    setFollow(true);
     if (player.current && videoShown) {
       player.current.seekTo(ms / 1000);
       player.current.play();
@@ -733,7 +857,8 @@ export const ReaderRoute = () => {
   const shownBook = page.data?.bookId;
   const lastShownPage = useRef<PageRef | null>(null);
   useLayoutEffect(() => {
-    if (shownPage === undefined || shownBook === undefined) return;
+    // A video's transcript is one scroll: its segments don't come back to places of their own.
+    if (shownPage === undefined || shownBook === undefined || videoNow.current) return;
     const last = lastShownPage.current;
     if (last?.bookId === shownBook && last.position === shownPage) return;
     lastShownPage.current = { bookId: shownBook, position: shownPage };
@@ -741,10 +866,12 @@ export const ReaderRoute = () => {
       pendingReveal.current?.position === shownPage || pendingRow.current?.position === shownPage || pendingScroll.current !== null || pendingPlace.current !== null;
     const next = arrival({ page: { bookId: shownBook, position: shownPage }, opening: last === null, hasTarget, memory: pageMemory });
     if (next.kind === "restore") restorePlace(next.place);
-    else if (next.kind === "top") pageRoot.current?.scrollTo({ top: 0 });
+    else if (next.kind === "top") scroller.current?.scrollTo({ top: 0 });
   }, [shownPage, shownBook]);
 
   useEffect(() => {
+    // A video's segment can only be reached once the transcript has rendered it.
+    if (isVideo && !pageRoot.current) return;
     const reveal = pendingReveal.current;
     if (reveal && page.data?.position === reveal.position) {
       pendingReveal.current = null;
@@ -753,7 +880,7 @@ export const ReaderRoute = () => {
     const scrollTop = pendingScroll.current;
     if (scrollTop !== null && page.data?.position === position) {
       pendingScroll.current = null;
-      requestAnimationFrame(() => pageRoot.current?.scrollTo({ top: scrollTop }));
+      if (!isVideo) requestAnimationFrame(() => scroller.current?.scrollTo({ top: scrollTop }));
     }
     const place = pendingPlace.current;
     if (place && page.data?.position === position) {
@@ -929,7 +1056,8 @@ export const ReaderRoute = () => {
     if (!press || !selection || !pressedWord) return;
     e.preventDefault();
     endDrag.current();
-    if (document.activeElement !== root) root.focus({ preventScroll: true });
+    const focusable = scroller.current ?? root;
+    if (document.activeElement !== focusable) focusable.focus({ preventScroll: true });
     const pressed = e.target as Element;
     const gesture: PointerSelection = extend ?? {
       granularity: granularityFor({ clicks: e.detail, onWord: !!pressed.closest("[data-w]"), onLine: !!pressed.closest("[data-line-block]") }),
@@ -948,13 +1076,14 @@ export const ReaderRoute = () => {
     let pointer = { x: e.clientX, y: e.clientY };
     let frame = 0;
     let scrolled = false;
+    const area = scroller.current ?? root;
     const scroll = () => {
-      const view = root.getBoundingClientRect();
+      const view = area.getBoundingClientRect();
       // The scrubber covers the foot of the page while it shows; the text ends above it.
       const bottom = Math.min(view.bottom, scrubberBar.current?.getBoundingClientRect().top ?? view.bottom);
       const step = autoScrollStep({ y: pointer.y, top: view.top, bottom });
       if (step !== 0) {
-        root.scrollTop += step;
+        area.scrollTop += step;
         scrolled = true;
       }
       frame = requestAnimationFrame(scroll);
@@ -973,7 +1102,7 @@ export const ReaderRoute = () => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseup", end);
       window.removeEventListener("blur", end);
-      root.removeEventListener("scroll", onScroll);
+      area.removeEventListener("scroll", onScroll);
       const finish = () => {
         selectionEnd.current();
         selectionMark.current = markOf(selection);
@@ -987,7 +1116,7 @@ export const ReaderRoute = () => {
     window.addEventListener("mousemove", move);
     window.addEventListener("mouseup", end);
     window.addEventListener("blur", end);
-    root.addEventListener("scroll", onScroll);
+    area.addEventListener("scroll", onScroll);
     frame = requestAnimationFrame(scroll);
   };
 
@@ -1485,8 +1614,9 @@ export const ReaderRoute = () => {
     clearTimeout(placeTimer.current);
     placeTimer.current = undefined;
     const root = pageRoot.current;
+    const view = scroller.current?.getBoundingClientRect();
     const at = shownRef.current?.position;
-    const anchor = root && topWordAnchor(root);
+    const anchor = root && view && topWordAnchor({ root, view });
     if (at === undefined || !anchor) return;
     void midad["library.setProgress"]({ bookId, position: at, anchor }).catch(() => undefined);
   }, [bookId]);
@@ -1494,11 +1624,11 @@ export const ReaderRoute = () => {
   const rememberPlace = () => {
     cancelAnimationFrame(memoryFrame.current);
     memoryFrame.current = requestAnimationFrame(() => {
-      const root = pageRoot.current;
+      const root = scroller.current;
       const shown = shownRef.current;
       // Until a launch's or Settings' place is put back, the scroll isn't the reader's own.
-      if (!root || !shown || pendingScroll.current !== null || pendingPlace.current !== null) return;
-      const anchor = topWordAnchor(root);
+      if (!root || !shown || videoNow.current || pendingScroll.current !== null || pendingPlace.current !== null) return;
+      const anchor = topWordAnchor({ root, view: root.getBoundingClientRect() });
       pageMemory.remember({ page: shown, place: anchor ? { anchor } : { scrollTop: root.scrollTop } });
     });
   };
@@ -1531,14 +1661,15 @@ export const ReaderRoute = () => {
    */
   const pickAnchor = (pointer: Point | null): ZoomAnchor | null => {
     const root = pageRoot.current;
-    if (!root) return null;
+    const area = scroller.current;
+    if (!root || !area) return null;
     const now = performance.now();
     const last = zoomAnchor.current;
     if (last && continuesBurst({ anchoredAt: last.at, now })) {
       last.at = now;
       return last;
     }
-    const view = root.getBoundingClientRect();
+    const view = area.getBoundingClientRect();
     const words = [...root.querySelectorAll<HTMLElement>("[data-w]")];
     const boxes = words.map((w) => w.getBoundingClientRect());
     const overPage = pointer && pointer.x >= view.left && pointer.x <= view.right && pointer.y >= view.top && pointer.y <= view.bottom;
@@ -1550,8 +1681,8 @@ export const ReaderRoute = () => {
   };
 
   const holdAnchor = (anchor: Pick<ZoomAnchor, "selector" | "offset"> | null) => {
-    const root = pageRoot.current;
-    const word = anchor && root?.querySelector(anchor.selector);
+    const word = anchor && pageRoot.current?.querySelector(anchor.selector);
+    const root = scroller.current;
     if (!anchor || !root || !word) return false;
     root.scrollTop = restoredScrollTop({
       scrollTop: root.scrollTop,
@@ -1565,7 +1696,7 @@ export const ReaderRoute = () => {
 
   /** Puts a page back where it was left, at once; its word is held again once fonts that were still loading arrive. */
   const restorePlace = (place: PagePlace) => {
-    const root = pageRoot.current;
+    const root = scroller.current;
     if (!root) return;
     if ("scrollTop" in place) {
       root.scrollTop = place.scrollTop;
@@ -1706,16 +1837,106 @@ export const ReaderRoute = () => {
     if (wide || !open) setPanelOpen(open);
   };
 
+  const latestWordHover = useRef(onWordHover);
+  latestWordHover.current = onWordHover;
+  /**
+   * A page drawn by PageView: the book's one page, or one segment of a video's transcript. Only the
+   * current page carries the letter cursor, the fresh highlight and the tints; a note's peek over
+   * another segment makes that segment current first.
+   */
+  const pageViewFor = ({ at, stored, annotations: shownAnnotations }: { at: number; stored: StoredPage; annotations: PageAnnotations }) => {
+    const current = at === position;
+    const bookmark = bookmarks.data?.find((b) => b.position === at) ?? null;
+    return (
+      <PageView
+        stored={stored}
+        variant={isVideo ? "segment" : "page"}
+        chapter={current ? chapterTitle : null}
+        width={pageWidth}
+        highlightStyle={highlightStyle}
+        freshHighlight={current ? freshHighlight : null}
+        annotations={shownAnnotations}
+        display={{ showHarakat, showMine, lineNumbers: lineNumbers && !isVideo, textScale, target: current ? target : null, glosses, hashiyaMarkers, noteIcons }}
+        tinted={current ? tinted : NO_TINTS}
+        dimNoteMarks={focusOn}
+        noteMarkHandlers={noteMarkHandlers}
+        onAddLineNote={startLineNote}
+        onPageNote={openPageNote}
+        marker={marker.data?.position === at ? marker.data : null}
+        onMark={markRow}
+        onClearMark={() => void edits().setMarker({ before: markerAt(), after: null })}
+        onWordHover={
+          current
+            ? onWordHover
+            : (word, note) => {
+                if (!note) return;
+                latestActivate.current(at);
+                latestWordHover.current(word, note);
+              }
+        }
+        onWordClick={onWordClick}
+        ribbon={
+          book.data && (
+            <BookmarkRibbon
+              key={at}
+              bookmark={bookmark}
+              folio={bookmarkFolio({ position: at, pages: book.data.pages })}
+              onRename={(name) => bookmark && renameBookmark({ bookmark, name })}
+              onRemove={() => bookmark && removeBookmark(bookmark)}
+            />
+          )
+        }
+      />
+    );
+  };
+
   /** At either end of the book a page key does nothing here, and keeps its own job of scrolling the page. */
   const turnTo = (next: number) => {
     if (next < 1 || next > total || next === position) return false;
     go(next);
   };
 
+  // While the reader is busy with the text, the transcript holds still under them.
+  heldNow.current = () => dragging.current || toolbar !== null || pageMenu !== null || noteEditor !== null || selecting;
+
+  // Clicking YouTube's player puts focus in its frame, where Midad never hears a key; once the click
+  // has landed, focus comes back to the transcript, so Space and the arrows keep driving the video.
+  useEffect(() => {
+    if (!youtubeId) return;
+    const onBlur = () =>
+      setTimeout(() => {
+        if (document.activeElement instanceof HTMLIFrameElement && document.activeElement.matches("[data-player]")) scroller.current?.focus({ preventScroll: true });
+      });
+    window.addEventListener("blur", onBlur);
+    return () => window.removeEventListener("blur", onBlur);
+  }, [youtubeId]);
+
+  // On a video, a press on another segment's words makes it the current one first, so the page
+  // the selection, menus and notes act on is the one under the pointer.
+  const activate = (at: number) => {
+    if (!isVideo || at === position || at < 1 || at > total) return;
+    flushSync(() => setViewSegment({ bookId, position: at }));
+  };
+  const latestActivate = useRef(activate);
+  latestActivate.current = activate;
+  useEffect(() => {
+    const onPress = (e: MouseEvent) => {
+      const s = scroller.current;
+      if (!s || !(e.target instanceof Element) || !s.contains(e.target)) return;
+      // A press on the scrollbar is scrolling by hand.
+      if (e.target === s && e.offsetX >= s.clientWidth) return scrollByHand();
+      const at = e.target.closest<HTMLElement>("[data-segment]")?.dataset.segment;
+      if (at) latestActivate.current(Number(at));
+    };
+    document.addEventListener("mousedown", onPress, true);
+    return () => document.removeEventListener("mousedown", onPress, true);
+  }, []);
+
   /** J and K are letters in the harakat editor and the note editor. */
   const scrollPage = (direction: 1 | -1) => {
-    if (target !== null || focusInNoteEditor() || !pageRoot.current) return false;
-    scrollByStep({ scroller: pageRoot.current, direction });
+    if (target !== null || focusInNoteEditor() || !scroller.current) return false;
+    if (isVideo) scrollByHand();
+    scrollByStep({ scroller: scroller.current, direction });
   };
 
   /** Esc has something else to close first. A menu or popover may already have closed itself on this Esc, before the reader sees it. */
@@ -1751,7 +1972,18 @@ export const ReaderRoute = () => {
         if (focusMode.choice !== "locked" || escapeTaken(e)) return false;
         focusMode.toggle();
       },
-      // Right-to-left book: the next page is to the left.
+      // A video's own keys, wherever focus is but a text field. Space does nothing on a book's page.
+      "video.playPause": (e) => {
+        if (youtubeId) return togglePlay();
+        return !(e.target instanceof Element && e.target.closest("button, a, summary, select, [role=button], [role=slider], [role=tab], [role=checkbox], [role=switch], [role=menuitem]"));
+      },
+      "video.seekBack": () => (youtubeId ? skipBy(-1) : false),
+      "video.seekForward": () => (youtubeId ? skipBy(1) : false),
+      "video.previousWord": () => (youtubeId ? stepWord(-1) : false),
+      "video.nextWord": () => (youtubeId ? stepWord(1) : false),
+      "video.scrollDown": () => (youtubeId ? scrollPage(1) : false),
+      "video.scrollUp": () => (youtubeId ? scrollPage(-1) : false),
+      // Right-to-left book: the next page is to the left. A video's next page is its next segment.
       "page.next": () => turnTo(position + 1),
       "page.previous": () => turnTo(position - 1),
       "page.scrollDown": () => scrollPage(1),
@@ -1914,7 +2146,7 @@ export const ReaderRoute = () => {
         <div className="flex-1" />
         <DevicesIndicator
           placement="toolbar"
-          bookReturn={() => (book.data ? { bookId, title: book.data.title, position, scrollTop: pageRoot.current?.scrollTop ?? 0 } : undefined)}
+          bookReturn={() => (book.data ? { bookId, title: book.data.title, position, scrollTop: scroller.current?.scrollTop ?? 0 } : undefined)}
         />
         <IconButton
           icon={Bookmark}
@@ -1934,7 +2166,7 @@ export const ReaderRoute = () => {
           onOpenChange={setMenuOpen}
           textScale={textScale}
           onTextScale={(scale) => resize({ scale, pointer: null })}
-          bookReturn={() => (book.data ? { bookId, title: book.data.title, position, scrollTop: pageRoot.current?.scrollTop ?? 0 } : undefined)}
+          bookReturn={() => (book.data ? { bookId, title: book.data.title, position, scrollTop: scroller.current?.scrollTop ?? 0 } : undefined)}
         />
         {youtubeId ? (
           <IconButton icon={MonitorPlay} label={withShortcut({ label: showVideo ? "Hide video" : "Show video", command: "scan.toggle" })} selected={showVideo} onClick={() => setShowVideo(!showVideo)} />
@@ -2005,10 +2237,13 @@ export const ReaderRoute = () => {
           onClose={closeFind}
         />
         <div
-          ref={pageRoot}
+          ref={scroller}
           data-region="page"
+          data-read-along={isVideo ? "" : undefined}
+          data-following={isVideo && follow ? "" : undefined}
           tabIndex={-1}
-          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden outline-hidden [scrollbar-gutter:stable_both-edges]"
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden outline-hidden [scrollbar-gutter:stable_both-edges] data-read-along:[overflow-anchor:none]"
+          onWheel={() => isVideo && scrollByHand()}
           onMouseDown={onMouseDown}
           // A click on the selection clears it only after the mouseup handlers, so look once it has.
           onMouseUp={(e) => e.button === 0 && !dragging.current && setTimeout(() => selectionEnd.current())}
@@ -2019,9 +2254,15 @@ export const ReaderRoute = () => {
           }}
           onMouseLeave={() => noteEditor && scheduleNoteClose()}
           onScroll={() => {
+            if (isVideo && !followingSpoken && !pinned.current && !dragging.current && noteEditor?.mode !== "edit") {
+              const at = (transcript.current?.current() ?? position - 1) + 1;
+              if (at !== position) setViewSegment({ bookId, position: at });
+            }
             measureOnScreen();
             schedulePlaceSave();
             rememberPlace();
+            // A video's transcript also moves under the reader as it follows the video; only their own scrolling closes these.
+            if (isVideo) return;
             if (toolbar) setToolbar(null);
             if (pageMenu) setPageMenu(null);
           }}
@@ -2033,9 +2274,9 @@ export const ReaderRoute = () => {
             data-page-area
             data-balance={balance === null ? undefined : ""}
             style={{ "--balance": `${balance ?? 0}px` } as CSSProperties}
-            className="px-6 pt-10 pb-34 [view-transition-name:reader-page] @3xl:px-30"
+            className={cx("pt-10 [view-transition-name:reader-page] @3xl:px-30", isVideo ? "pr-6 pb-16 pl-24" : "px-6 pb-34")}
           >
-          {page.isPending && (
+          {page.isPending && !isVideo && (
             <div className="mx-auto flex w-full max-w-160 flex-col gap-4">
               <Skeleton className="h-4 w-full" />
               {[0, 1, 2, 3].map((i) => (
@@ -2045,42 +2286,53 @@ export const ReaderRoute = () => {
           )}
           {page.error && <p className="text-center text-sm text-danger">Couldn't open this page: {page.error.message}</p>}
           {page.data === null && book.data && <p className="text-center text-sm text-ink-3">This book has no pages yet. Sync it from the Library.</p>}
-          {page.data && (
-            <PageView
-              stored={page.data}
-              chapter={chapterTitle}
-              width={pageWidth}
-              highlightStyle={highlightStyle}
-              freshHighlight={freshHighlight}
-              annotations={annotations.data ?? { highlights: [], notes: [], pageNote: null, harakat: [] }}
-              display={{ showHarakat, showMine, lineNumbers, textScale, target, glosses, hashiyaMarkers, noteIcons }}
-              tinted={tinted}
-              dimNoteMarks={focusOn}
-              noteMarkHandlers={noteMarkHandlers}
-              onAddLineNote={startLineNote}
-              onPageNote={openPageNote}
-              marker={marker.data?.position === position ? marker.data : null}
-              onMark={markRow}
-              onClearMark={() => void edits().setMarker({ before: markerAt(), after: null })}
-              onWordHover={onWordHover}
-              onWordClick={onWordClick}
-              ribbon={
-                book.data && (
-                  <BookmarkRibbon
-                    key={position}
-                    bookmark={pageBookmark}
-                    folio={bookmarkFolio({ position, pages: book.data.pages })}
-                    onRename={(name) => pageBookmark && renameBookmark({ bookmark: pageBookmark, name })}
-                    onRemove={() => pageBookmark && removeBookmark(pageBookmark)}
-                  />
-                )
-              }
+          {isVideo && book.data && total > 0 ? (
+            <VideoTranscript
+              bookId={bookId}
+              count={total}
+              initial={position}
+              scroller={scroller}
+              api={transcript}
+              onRange={setTranscriptRange}
+              render={({ position: at, stored, annotations: segmentAnnotations }) => pageViewFor({ at, stored, annotations: segmentAnnotations })}
             />
+          ) : (
+            page.data && pageViewFor({ at: position, stored: page.data, annotations: annotations.data ?? NO_ANNOTATIONS })
           )}
           </div>
           </div>
         </div>
-        {book.data && total > 0 && (
+        {isVideo && book.data && total > 0 && (
+          <div
+            {...chromeHover}
+            data-focus={focused ? "hidden" : undefined}
+            className="absolute inset-y-6 left-2 z-10 w-12 transition-[translate,opacity] duration-panel ease-sheet data-[focus=hidden]:pointer-events-none data-[focus=hidden]:-translate-x-full data-[focus=hidden]:opacity-0 motion-reduce:transition-opacity"
+          >
+            <PageScrubber
+              orientation="vertical"
+              bookId={bookId}
+              pages={book.data.pages}
+              entries={toc}
+              marks={bookMarks.data}
+              position={position}
+              markerAt={marker.data?.position ?? null}
+              bookmarks={bookmarks.data}
+              playhead={playMs !== null && videoShown ? playheadFraction({ segments: book.data.pages, ms: playMs }) : null}
+              onGo={go}
+            />
+          </div>
+        )}
+        {isVideo && (
+          <BackToPlayback
+            away={follow || !videoShown ? null : playbackAway}
+            onReturn={() => {
+              setFollow(true);
+              pinned.current = false;
+              scroller.current?.focus({ preventScroll: true });
+            }}
+          />
+        )}
+        {book.data && total > 0 && !isVideo && (
           <div
             ref={scrubberBar}
             {...chromeHover}
@@ -2107,11 +2359,13 @@ export const ReaderRoute = () => {
             <VideoPane
               youtubeId={youtubeId}
               segment={segment && segment.startMs !== null && segment.endMs !== null ? { startMs: segment.startMs, endMs: segment.endMs } : null}
-              follow={followVideo}
-              onFollowChange={setFollowVideo}
               onClose={() => setShowVideo(false)}
               onReport={onPlayerReport}
               controls={player}
+              skip={skipSeconds}
+              onSkipChange={setSkipSeconds}
+              onSkip={skipBy}
+              onWord={stepWord}
             />
           </ScanSlot>
         ) : (
@@ -2157,6 +2411,15 @@ export const ReaderRoute = () => {
                 finishToolbar();
               }}
               onNote={openNoteFromToolbar}
+              onPlay={(() => {
+                if (!youtubeId || shown.mode !== "selection") return undefined;
+                const ms = spokenAt({ part: shown.span.part, ...shown.span.start });
+                if (ms === null) return undefined;
+                return () => {
+                  playFrom(ms);
+                  finishToolbar();
+                };
+              })()}
               onClearHighlights={(() => {
                 if (shown.mode !== "selection") return undefined;
                 const touched = (annotations.data?.highlights ?? []).filter((h) => !h.stale && spansOverlap(h.span, shown.span));
@@ -2247,5 +2510,29 @@ export const ReaderRoute = () => {
         </NoteLayer>
       )}
     </div>
+  );
+};
+
+const NO_ANNOTATIONS: PageAnnotations = { highlights: [], notes: [], pageNote: null, harakat: [] };
+const NO_TINTS: ReadonlySet<string> = new Set();
+
+/** Shown while the reader has scrolled away from the spoken word: it points toward the word, and brings the transcript back to it. */
+const BackToPlayback = ({ away, onReturn }: { away: PlaybackAway; onReturn: () => void }) => {
+  const lastAway = useRef<Exclude<PlaybackAway, null>>("down");
+  if (away) lastAway.current = away;
+  const Arrow = lastAway.current === "up" ? ArrowUp : ArrowDown;
+  return (
+    <button
+      type="button"
+      data-back-to-playback
+      data-state={away ? "open" : "closed"}
+      aria-hidden={away ? undefined : true}
+      tabIndex={away ? 0 : -1}
+      onClick={onReturn}
+      className="absolute bottom-7 left-1/2 z-10 flex h-9 -translate-x-1/2 items-center gap-2 rounded-full bg-surface-3 pr-3.5 pl-3 text-sm font-medium text-ink shadow-float outline-none transition-[opacity,translate] duration-pop ease-out hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-accent data-[state=closed]:pointer-events-none data-[state=closed]:translate-y-2 data-[state=closed]:opacity-0 data-[state=closed]:duration-pop-exit motion-reduce:transition-opacity"
+    >
+      <Arrow aria-hidden className="size-4 text-accent" />
+      Back to playback
+    </button>
   );
 };

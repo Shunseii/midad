@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parsePage } from "./page";
-import { mediaTimeAt, nextSample, segmentAt, segmentSource, spokenLine, steadyTime, wordAt, wordStart } from "./video";
+import { mediaTimeAt, neighbourWordMs, nextSample, playheadFraction, segmentAt, segmentSource, spokenLine, steadyTime, wordAt, wordStart } from "./video";
 
 const TEXT = "  الحمد لله   رب العالمين\nوالصلاة ";
 const TIMES = [1000, 1200, 1300, 1500, 1600, 1800, 1900, 2300, 2400, 2900];
@@ -79,5 +79,37 @@ describe("wordStart", () => {
     const timing = { startMs: 1000, endMs: 3000, wordTimes: TIMES, uncertain: [] };
     expect(wordStart({ page, timing, line: 2, word: 3 })).toBe(1600);
     expect(wordStart({ page, timing, line: 1, word: 1 })).toBeNull();
+  });
+});
+
+describe("neighbourWordMs", () => {
+  const wordTimes = [1000, 1500, 2000, 2500, 3000, 3500];
+  it("goes to the start of the word before or after the one being spoken", () => {
+    expect(neighbourWordMs({ wordTimes, ms: 2200, direction: -1 })).toBe(1000);
+    expect(neighbourWordMs({ wordTimes, ms: 2200, direction: 1 })).toBe(3000);
+  });
+  it("is null when that word is in another segment", () => {
+    expect(neighbourWordMs({ wordTimes, ms: 1200, direction: -1 })).toBeNull();
+    expect(neighbourWordMs({ wordTimes, ms: 3200, direction: 1 })).toBeNull();
+  });
+  it("before the first word, next goes to it", () => {
+    expect(neighbourWordMs({ wordTimes, ms: 500, direction: 1 })).toBe(1000);
+    expect(neighbourWordMs({ wordTimes, ms: 500, direction: -1 })).toBeNull();
+  });
+});
+
+describe("playheadFraction", () => {
+  const segments = [
+    { position: 1, startMs: 0, endMs: 10_000 },
+    { position: 2, startMs: 10_000, endMs: 20_000 },
+  ];
+  it("places the time within its segment's equal stretch of the bar", () => {
+    expect(playheadFraction({ segments, ms: 5000 })).toBe(0.25);
+    expect(playheadFraction({ segments, ms: 15_000 })).toBe(0.75);
+    expect(playheadFraction({ segments, ms: 30_000 })).toBe(1);
+  });
+  it("gives an untimed segment its stretch too", () => {
+    const withGap = [...segments, { position: 3, startMs: null, endMs: null }, { position: 4, startMs: 30_000, endMs: 40_000 }];
+    expect(playheadFraction({ segments: withGap, ms: 35_000 })).toBe(0.875);
   });
 });

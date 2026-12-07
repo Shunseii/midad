@@ -21,7 +21,7 @@
  */
 
 /** The sections of the keyboard shortcuts list, in the order it shows them. */
-export const SHORTCUT_GROUPS = ["General", "Pages", "Reading", "Panels", "Text size", "Find", "Page scrubber", "Scan", "Notes", "Ask AI", "Settings"] as const;
+export const SHORTCUT_GROUPS = ["General", "Pages", "Video", "Reading", "Panels", "Text size", "Find", "Page scrubber", "Scan", "Notes", "Ask AI", "Settings"] as const;
 
 export type ShortcutGroup = (typeof SHORTCUT_GROUPS)[number];
 
@@ -51,6 +51,13 @@ export const COMMANDS = {
   "edit.redo": { keys: ["Mod+Y", "Mod+Shift+Z"], label: "Redo", group: "General" },
   "focus.toggle": { keys: "F", label: "Focus mode", group: "Reading" },
   "focus.leave": { keys: "Escape", label: "Leave focus mode", group: "Reading" },
+  "video.playPause": { keys: "Space", label: "Play or pause", group: "Video" },
+  "video.seekBack": { keys: "ArrowLeft", label: "Skip back", group: "Video" },
+  "video.seekForward": { keys: "ArrowRight", label: "Skip forward", group: "Video" },
+  "video.previousWord": { keys: ",", label: "Previous word", group: "Video" },
+  "video.nextWord": { keys: ".", label: "Next word", group: "Video" },
+  "video.scrollDown": { keys: "ArrowDown", label: "Scroll the transcript down", group: "Video" },
+  "video.scrollUp": { keys: "ArrowUp", label: "Scroll the transcript up", group: "Video" },
   "page.next": { keys: ["ArrowLeft", "PageDown"], label: "Next page", group: "Pages" },
   "page.previous": { keys: ["ArrowRight", "PageUp"], label: "Previous page", group: "Pages" },
   "page.scrollDown": { keys: "J", label: "Scroll down", group: "Pages" },
@@ -73,6 +80,8 @@ export const COMMANDS = {
 
   "scrubber.nextMark": { keys: "Shift+ArrowLeft", label: "Next marked page", group: "Page scrubber" },
   "scrubber.previousMark": { keys: "Shift+ArrowRight", label: "Previous marked page", group: "Page scrubber" },
+  "scrubber.down": { keys: "ArrowDown", label: "Next segment" },
+  "scrubber.up": { keys: "ArrowUp", label: "Previous segment" },
   "scrubber.next": { keys: ["ArrowLeft", "ArrowUp"], label: "Next page" },
   "scrubber.previous": { keys: ["ArrowRight", "ArrowDown"], label: "Previous page" },
   "scrubber.forward": { keys: "PageDown", label: "Ten pages on", group: "Page scrubber" },
@@ -137,7 +146,7 @@ const PUNCTUATION_CODES: Record<string, string> = {
 const codeOf = (key: string): string | null => {
   if (/^[a-z]$/i.test(key)) return `Key${key.toUpperCase()}`;
   if (/^\d$/.test(key)) return `Digit${key}`;
-  if (/^(Key[A-Z]|Digit\d|Numpad\w+)$/.test(key)) return key;
+  if (/^(Key[A-Z]|Digit\d|Numpad\w+|Space)$/.test(key)) return key;
   return PUNCTUATION_CODES[key] ?? null;
 };
 
@@ -190,6 +199,7 @@ export const matchesCommand = ({ event, id, mac = IS_MAC }: { event: KeyEventLik
 
 const KEY_NAMES: Record<string, string> = {
   Escape: "Esc",
+  Space: "Space",
   ArrowLeft: "←",
   ArrowRight: "→",
   ArrowUp: "↑",

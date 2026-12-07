@@ -182,17 +182,37 @@ body {
 .note-tint {
   background-color: var(--color-accent-soft);
 }
-/* The word being spoken in a lecture video. It fades onto each new word; while paused it stays on the last word heard. */
+/*
+ * The word being spoken in a lecture video: accent ink and an accent bar under it, never a fill,
+ * so it can't be taken for the selection or a highlight, and reads on a highlighted word. The bar
+ * draws in from the word's right edge as the voice reaches it while the last word's folds away;
+ * paused, it stays on the last word heard. Reduced motion: both switch without moving.
+ */
+[data-read-along] [data-part="matn"][data-w] {
+  transition: color 140ms var(--ease-out);
+}
 [data-playing] {
-  border-radius: 4px;
-  background-color: color-mix(in oklab, var(--color-accent) 22%, transparent);
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-accent) 22%, transparent);
-  transition:
-    background-color 100ms var(--ease-out),
-    box-shadow 100ms var(--ease-out);
+  color: var(--color-accent);
+}
+[data-read-along] [data-word-box]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -2px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 160ms var(--ease-out);
+  pointer-events: none;
+}
+[data-read-along] [data-word-box]:has(> [data-playing])::after {
+  transform: scaleX(1);
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-playing] {
+  [data-read-along] [data-part="matn"][data-w],
+  [data-read-along] [data-word-box]::after {
     transition: none;
   }
 }

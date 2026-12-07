@@ -114,3 +114,24 @@ export const steadyTime = ({ shown, ms, seeked }: { shown: number | null; ms: nu
 /** When a word of a segment's page is spoken, in ms from the start of the video; null for a word off the spoken paragraph. */
 export const wordStart = ({ page, timing, line, word }: { page: Page; timing: SegmentTiming; line: number; word: number }): number | null =>
   spokenLine({ page, timing }) === line ? (timing.wordTimes[(word - 1) * 2] ?? null) : null;
+
+/**
+ * Where "previous word" or "next word" goes from `ms` within one segment's words: the start of the
+ * word before (or after) the one being spoken. Null when that word is in another segment.
+ */
+export const neighbourWordMs = ({ wordTimes, ms, direction }: { wordTimes: number[]; ms: number; direction: -1 | 1 }): number | null => {
+  const count = wordTimes.length / 2;
+  if (count === 0) return null;
+  const at = wordAt({ wordTimes, ms });
+  const target = at === null ? (direction === 1 ? 0 : -1) : at + direction;
+  return target >= 0 && target < count ? (wordTimes[target * 2] ?? null) : null;
+};
+
+/** How far through the video's segments `ms` is, as a share of the bar: each segment owns an equal stretch, untimed ones too. */
+export const playheadFraction = ({ segments, ms }: { segments: { position: number; startMs: number | null; endMs: number | null }[]; ms: number }): number | null => {
+  const timed = segments.flatMap((s) => (s.startMs === null || s.endMs === null ? [] : [{ position: s.position, startMs: s.startMs, endMs: s.endMs }]));
+  const at = segmentAt({ segments: timed, ms });
+  if (!at || segments.length === 0) return null;
+  const within = at.endMs > at.startMs ? Math.min(Math.max((ms - at.startMs) / (at.endMs - at.startMs), 0), 1) : 0;
+  return (at.position - 1 + within) / segments.length;
+};

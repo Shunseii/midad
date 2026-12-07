@@ -8,6 +8,7 @@ describe("youtube", () => {
     expect(url.pathname).toBe("/embed/ti0Ovt6M0-k");
     expect(url.searchParams.get("enablejsapi")).toBe("1");
     expect(url.searchParams.get("controls")).toBe("1");
+    expect(url.searchParams.get("disablekb")).toBe("1");
   });
 
   it("links to a word's second, rounded down", () => {

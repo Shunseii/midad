@@ -359,7 +359,7 @@ const Line = ({ part, line, text, glosses, annotations, sweep, display, tinted, 
     const targetLetter = t && t.part === part && t.line === line && t.word === token.word ? t.letter : null;
     const anchored = anchoredAt(token.word);
     return (
-      <span key={i} className="relative whitespace-nowrap">
+      <span key={i} data-word-box className="relative whitespace-nowrap">
         <span
           data-part={part}
           data-line={line}
@@ -786,7 +786,7 @@ const FootnoteBack = ({ marker, printed, linked }: { marker: string; printed: st
  * The page's printed number in the running header, which also opens its page note: hovering
  * shows a note icon beside it, and once the page has a note the icon stays, in accent.
  */
-const PageNumber = ({ folio, where, hasNote, onClick }: { folio: string; where: string; hasNote: boolean; onClick: () => void }) => (
+const PageNumber = ({ folio, where, hasNote, onClick, small = false }: { folio: string; where: string; hasNote: boolean; onClick: () => void; small?: boolean }) => (
   <Tooltip>
     <TooltipTrigger
       render={
@@ -801,7 +801,7 @@ const PageNumber = ({ folio, where, hasNote, onClick }: { folio: string; where: 
         />
       }
     >
-      <span className="ar text-ar-small">{folio}</span>
+      <span className={small ? "text-xs tabular-nums" : "ar text-ar-small"}>{folio}</span>
       <span
         aria-hidden
         className={cx(
@@ -844,6 +844,7 @@ export const PageView = ({
   onAddLineNote,
   onPageNote,
   ribbon,
+  variant = "page",
 }: {
   stored: StoredPage;
   /** The chapter this page falls in, for the running header. */
@@ -869,6 +870,8 @@ export const PageView = ({
   onPageNote: () => void;
   /** The bookmark ribbon, hung from the page's top corner. */
   ribbon?: ReactNode;
+  /** A page on its own, or one segment of a video's continuous transcript: a hairline and its start time instead of the running header. */
+  variant?: "page" | "segment";
 }) => {
   const { page } = stored;
   // Line notes are shown by their line's number, not on their words.
@@ -912,16 +915,24 @@ export const PageView = ({
         ref={articleRef}
         style={{ "--text-scale": display.textScale } as CSSProperties}
         className={cx(
-          "reader-text relative mx-auto flex w-full flex-col pb-24",
+          "reader-text relative mx-auto flex w-full flex-col",
+          variant === "page" && "pb-24",
           width === "wide" ? "page-wide max-w-190" : "page-narrow max-w-160",
           highlightStyle === "behind" && "highlights-behind",
         )}
       >
         {ribbon}
-        <header className="mb-6 flex items-center justify-between gap-6 border-b border-line pb-3 text-ink-3" dir="rtl">
-          <span className="ar truncate text-ar-small">{chapter && t(chapter)}</span>
-          <PageNumber folio={folio} where={stored.timing ? `Segment at ${folio}` : `Page ${folio}`} hasNote={annotations.pageNote !== null} onClick={onPageNote} />
-        </header>
+        {variant === "segment" ? (
+          <header data-segment-divider className="mt-5 mb-1.5 flex items-center gap-3 text-ink-3" dir="rtl">
+            <PageNumber folio={folio} where={`Segment at ${folio}`} hasNote={annotations.pageNote !== null} onClick={onPageNote} small />
+            <span aria-hidden className="h-px flex-1 bg-line" />
+          </header>
+        ) : (
+          <header className="mb-6 flex items-center justify-between gap-6 border-b border-line pb-3 text-ink-3" dir="rtl">
+            <span className="ar truncate text-ar-small">{chapter && t(chapter)}</span>
+            <PageNumber folio={folio} where={stored.timing ? `Segment at ${folio}` : `Page ${folio}`} hasNote={annotations.pageNote !== null} onClick={onPageNote} />
+          </header>
+        )}
         {page.matn.length === 0 && <p className="py-12 text-center text-sm text-ink-3">This page has no main text.</p>}
         {page.matn.map((b) =>
           b.kind === "heading" ? (

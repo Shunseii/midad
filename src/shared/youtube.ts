@@ -11,9 +11,12 @@ const YOUTUBE_ID = /^[\w-]{11}$/;
 
 export const isYoutubeId = (id: string): boolean => YOUTUBE_ID.test(id);
 
-/** The player for one video, with its controls shown and its JavaScript API (postMessage) on. */
+/**
+ * The player for one video, with its controls shown and its JavaScript API (postMessage) on. Its own
+ * keys are off: Midad's Space and arrow keys drive it instead, wherever focus is.
+ */
 export const embedUrl = (youtubeId: string): string => {
-  const params = new URLSearchParams({ enablejsapi: "1", controls: "1", playsinline: "1", rel: "0", widget_referrer: APP_REFERRER });
+  const params = new URLSearchParams({ enablejsapi: "1", controls: "1", disablekb: "1", playsinline: "1", rel: "0", widget_referrer: APP_REFERRER });
   return `${EMBED_ORIGIN}/embed/${encodeURIComponent(youtubeId)}?${params}`;
 };
 

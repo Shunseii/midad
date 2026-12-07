@@ -1,4 +1,4 @@
-import { Check, Copy, Eraser, NotebookPen, Sparkles, Trash2 } from "lucide-react";
+import { Check, Copy, Eraser, NotebookPen, Play, Sparkles, Trash2 } from "lucide-react";
 import { useDone } from "../lib/use-done";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,7 @@ export const SelectionToolbar = ({
   onClearHarakat,
   onCopy,
   onAsk,
+  onPlay,
 }: {
   open: boolean;
   rect: DOMRect;
@@ -45,6 +46,8 @@ export const SelectionToolbar = ({
   /** Only given when the selection has harakat the reader or the agent added. */
   onClearHarakat?: () => void;
   onCopy: () => void;
+  /** On a video: plays from the selection's first word. */
+  onPlay?: () => void;
 }) => {
   const anchor = useMemo(() => toAnchor(rect), [rect]);
   const copy = useDone();
@@ -86,6 +89,11 @@ export const SelectionToolbar = ({
         <Button variant="ghost" size="sm" icon={NotebookPen} onClick={onNote}>
           Note
         </Button>
+        {mode === "selection" && onPlay && (
+          <Button variant="ghost" size="sm" icon={Play} onClick={onPlay}>
+            Play from here
+          </Button>
+        )}
         {mode === "selection" && (
           <Button variant="ghost" size="sm" icon={Sparkles} onClick={onAsk}>
             Ask

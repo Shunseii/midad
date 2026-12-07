@@ -46,7 +46,13 @@ export const scrollByStep = ({ scroller, direction }: { scroller: HTMLElement; d
 
   const glide: Glide = { goal };
   glides.set(scroller, glide);
+  let placed = now;
   const tick = () => {
+    // Something else moved the page (a jump to another place): the glide gives way to it.
+    if (Math.abs(scroller.scrollTop - placed) > 1) {
+      glides.delete(scroller);
+      return;
+    }
     const left = glide.goal - scroller.scrollTop;
     if (Math.abs(left) < 1) {
       scroller.scrollTop = glide.goal;
@@ -60,6 +66,7 @@ export const scrollByStep = ({ scroller, direction }: { scroller: HTMLElement; d
       glides.delete(scroller);
       return;
     }
+    placed = scroller.scrollTop;
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
