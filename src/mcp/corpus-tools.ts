@@ -1,9 +1,12 @@
-import type { CorpusBookDetails, TextEdit, TextEditResult, TextHistory } from "../shared/corpus";
-import type { StoredPage } from "../shared/library";
+import type { CorpusBookDetails, CorpusSegment, SegmentEditResult, SegmentHistory, TextEdit, TextEditResult, TextHistory } from "../shared/corpus";
+import type { BookKind, StoredPage } from "../shared/library";
+import { clockTime } from "../shared/video";
 
 /**
  * The corpus tools Ask AI gets: fix a page's transcription, read its history,
  * and put an earlier version back. Pages are named as in `midad page <book> <page>`.
+ * A video's pages are transcript segments, which have their own tools: the
+ * corpus stores them apart from book pages, with word timings and no scan.
  */
 
 /** A problem the model can fix by changing its call; shown to it as the tool's error. */
@@ -22,6 +25,14 @@ export interface CorpusTextApi {
   getText(input: PageText & { rev?: string }): Promise<string>;
   editText(input: PageText & { edits: TextEdit[]; note: string }): Promise<TextEditResult>;
   textHistory(input: PageText): Promise<TextHistory>;
+  getSegment(input: SegmentText & { rev?: string }): Promise<CorpusSegment>;
+  editSegment(input: SegmentText & { change: { edits: TextEdit[] } | { text: string }; note: string }): Promise<SegmentEditResult>;
+  segmentHistory(input: SegmentText): Promise<SegmentHistory>;
+}
+
+interface SegmentText {
+  videoId: string;
+  segmentId: string;
 }
 
 export const validateEdits = (edits: TextEdit[]): TextEdit[] => {
@@ -49,26 +60,69 @@ const describePage = (page: StoredPage, title: string) =>
 
 const STATE_ORDER = ["approved", "needs_review", "done", "queued", "processing", "failed"];
 
+const describeSegment = (page: StoredPage, title: string) =>
+  `${title} segment ${page.position}${page.timing ? ` (at ${clockTime(page.timing.startMs)})` : ""}`;
+
+const notABook = (title: string) => new ToolError(`${title} is a video, not a book: its pages are transcript segments, read and fixed with corpus_segment_text and corpus_segment_edit.`);
+
+const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
 export const createCorpusTools = ({
   findBook,
   findPage,
-  bookTitle,
+  bookOf,
   corpus,
   syncPage,
+  syncSegment,
   scan,
 }: {
-  findBook: (query: string) => Promise<{ bookId: string; title: string }>;
+  findBook: (query: string) => Promise<{ bookId: string; title: string; kind: BookKind }>;
   findPage: (input: { book: string; position: number }) => Promise<StoredPage>;
-  bookTitle: (bookId: string) => Promise<string>;
+  bookOf: (bookId: string) => Promise<{ title: string; kind: BookKind }>;
   corpus: CorpusTextApi;
   /** Pulls the page's new text into the local library so the reader shows it. `edits` made the change, when they're an agent's own find-and-replace. */
   syncPage: (input: PageText & { edits: TextEdit[] | null }) => Promise<void>;
+  /** Stores the segment's new words and timings, as the corpus returned them, in the local library. */
+  syncSegment: (input: { bookId: string; segment: CorpusSegment; edits: TextEdit[] | null }) => Promise<void>;
   /** The page's scan, from Midad's scan cache or else the corpus. */
   scan: (input: PageText) => Promise<{ bytes: Uint8Array; contentType: string }>;
 }) => {
   const resolve = async ({ book, page }: { book: string; page: number }) => {
     const stored = await findPage({ book, position: page });
-    return { stored, where: describePage(stored, await bookTitle(stored.bookId)), target: { bookId: stored.bookId, fileId: stored.fileId } };
+    const { title, kind } = await bookOf(stored.bookId);
+    if (kind === "video") throw notABook(title);
+    return { stored, where: describePage(stored, title), target: { bookId: stored.bookId, fileId: stored.fileId } };
+  };
+
+  const findBookOnly = async (query: string) => {
+    const found = await findBook(query);
+    if (found.kind === "video") throw notABook(found.title);
+    return found;
+  };
+
+  const resolveSegment = async ({ video, segment }: { video: string; segment: number }) => {
+    const stored = await findPage({ book: video, position: segment });
+    const { title, kind } = await bookOf(stored.bookId);
+    if (kind !== "video") throw new ToolError(`${title} is a book, not a video: fix its pages with corpus_text and corpus_edit.`);
+    return { where: describeSegment(stored, title), target: { videoId: stored.bookId, segmentId: stored.fileId } };
+  };
+
+  const appliedToSegment = async ({ result, where, target, undo, edits }: { result: SegmentEditResult; where: string; target: SegmentText; undo: boolean; edits: TextEdit[] | null }) => {
+    if (result.kind === "failed") {
+      throw new ToolError(
+        `Edit ${result.failedEdit + 1} didn't apply (${result.reason}), so nothing was changed. Each "old" must match the segment's text exactly once, as it stands after the edits before it; read it with corpus_segment_text and include more surrounding words if it isn't unique.`,
+      );
+    }
+    if (result.kind === "conflict") {
+      throw new ToolError(`The corpus refused the edit (${result.message}). Nothing was changed. Read the segment again with corpus_segment_text and retry.`);
+    }
+    if (!result.changed) return `Nothing changed in ${where}: the text came out identical.`;
+    const synced = await syncSegment({ bookId: target.videoId, segment: result.segment, edits }).then(
+      () => "The reader shows the change now, and the word timings follow the new words.",
+      (err: unknown) => `The edit is saved, but the reader couldn't update yet (${errorText(err)}); it shows the change after the next sync.`,
+    );
+    const revert = result.revisionId ? ` corpus_segment_restore with rev ${result.revisionId} ${undo ? "undoes this restore" : "undoes it"}.` : "";
+    return `${undo ? "Restored" : "Edited"} ${where}.${revert} ${synced}`;
   };
 
   const applied = async ({ result, where, target, undo, edits }: { result: TextEditResult; where: string; target: PageText; undo: boolean; edits: TextEdit[] | null }) => {
@@ -92,7 +146,7 @@ export const createCorpusTools = ({
   return {
     /** The book's OCR settings and how far its pages have got, so the agent can see what the transcriptions were made with. */
     async book({ book }: { book: string }): Promise<string> {
-      const { bookId, title } = await findBook(book);
+      const { bookId, title } = await findBookOnly(book);
       const [d, globalRules] = await Promise.all([corpus.bookDetails(bookId), corpus.ocrPrompt().catch(() => null)]);
       const states = Object.entries(d.counts)
         .filter(([, n]) => (n ?? 0) > 0)
@@ -113,7 +167,7 @@ export const createCorpusTools = ({
     },
 
     async setInstructions({ book, instructions }: { book: string; instructions: string }): Promise<string> {
-      const { bookId, title } = await findBook(book);
+      const { bookId, title } = await findBookOnly(book);
       const before = (await corpus.bookDetails(bookId)).ocr_instructions?.trim() ?? "";
       const after = instructions.trim();
       if (before === after) return `${title}'s OCR instructions already read that; nothing changed.`;
@@ -166,6 +220,45 @@ export const createCorpusTools = ({
       const result = await corpus.editText({ ...target, edits: [{ old: current, new: earlier }], note: midadNote(`restore rev ${rev}`) });
       // A restore replaces the whole page in one edit, which says nothing about where words went.
       return applied({ result, where, target, undo: true, edits: null });
+    },
+
+    async segmentText({ video, segment, rev }: { video: string; segment: number; rev?: string }): Promise<string> {
+      const { where, target } = await resolveSegment({ video, segment });
+      const stored = await corpus.getSegment({ ...target, rev });
+      const words = stored.text.trim().split(/\s+/);
+      const unsure = stored.uncertain.flatMap((i) => (words[i] ? [words[i]] : []));
+      return [
+        `${where}, spoken ${clockTime(stored.start_ms)}–${clockTime(stored.end_ms)}${rev === undefined ? "" : `, as it was before rev ${rev}`}:`,
+        stored.text,
+        ...(unsure.length ? [`Words the speech model was unsure of: ${unsure.join(", ")}`] : []),
+      ].join("\n");
+    },
+
+    async segmentEdit({ video, segment, edits, note }: { video: string; segment: number; edits: TextEdit[]; note: string }): Promise<string> {
+      const valid = validateEdits(edits);
+      const { where, target } = await resolveSegment({ video, segment });
+      const result = await corpus.editSegment({ ...target, change: { edits: valid }, note: midadNote(note) });
+      return appliedToSegment({ result, where, target, undo: false, edits: valid });
+    },
+
+    async segmentHistory({ video, segment }: { video: string; segment: number }): Promise<string> {
+      const { where, target } = await resolveSegment({ video, segment });
+      const { textEditedAt, revisions } = await corpus.segmentHistory(target);
+      if (revisions.length === 0) return `${where} has no recorded changes.`;
+      const when = (ms: number) => new Date(ms).toISOString().slice(0, 16).replace("T", " ");
+      return [
+        `${where}${textEditedAt === null ? "" : `, hand-edited ${when(textEditedAt)} UTC`}. Changes, newest first:`,
+        ...revisions.map((r) => `rev ${r.id}\t${when(r.createdAt)}\t${r.change === "review" ? `review${r.model ? ` (${r.model})` : ""}` : "edit"}${r.note ? `\t${r.note}` : ""}`),
+        "Each rev names the text just before that change: corpus_segment_text with rev shows it, corpus_segment_restore with rev puts it back.",
+      ].join("\n");
+    },
+
+    async segmentRestore({ video, segment, rev }: { video: string; segment: number; rev: string }): Promise<string> {
+      const { where, target } = await resolveSegment({ video, segment });
+      const [current, earlier] = await Promise.all([corpus.getSegment(target), corpus.getSegment({ ...target, rev })]);
+      if (current.text === earlier.text) return `${where} already reads as it did before rev ${rev}; nothing to restore.`;
+      const result = await corpus.editSegment({ ...target, change: { text: earlier.text }, note: midadNote(`restore rev ${rev}`) });
+      return appliedToSegment({ result, where, target, undo: true, edits: null });
     },
   };
 };
