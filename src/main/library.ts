@@ -18,7 +18,6 @@ import type { TextEdit } from "../shared/corpus";
 import { bookIndex } from "../shared/fihris";
 import type { SyncInput } from "../shared/ipc";
 import { realignPage, type WordAt } from "../shared/realign";
-import { pageDiff } from "../shared/page-diff";
 import { parsePage } from "../shared/page";
 import type { CorpusSource } from "./corpus";
 import { segmentSource, type SegmentTiming } from "../shared/video";
@@ -507,7 +506,8 @@ export const createLibrary = ({
         ...preview,
         changedPages: preview.changedPages.map((p) => ({
           ...p,
-          diff: pageDiff({ before: parsePage(local.get(p.fileId) ?? ""), after: parsePage(corpusText.get(p.fileId) ?? "") }),
+          before: local.get(p.fileId) ?? "",
+          after: corpusText.get(p.fileId) ?? "",
         })),
       };
     },

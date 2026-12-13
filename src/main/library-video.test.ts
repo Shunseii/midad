@@ -109,10 +109,8 @@ describe("importing a lecture video", () => {
     corpus.segments[1] = edited;
     const preview = await library.previewSync({ bookId: "v1" });
     expect(preview).toMatchObject({ newPages: [], changedPages: [{ fileId: "seg-1", number: 2, position: 2 }], pending: 0 });
-    // The segment's words diff like a page's, so the sync dialog can show them.
-    expect(preview.changedPages[0]?.diff.map((l) => l.words.map((w) => [w.change, w.text]))).toEqual([
-      [["added", "رب"], ["same", "العالمين"], ["same", "والصلاة"], ["same", "والسلام"]],
-    ]);
+    // The segment's stored text comes along, so the review can compare it like a page's.
+    expect(preview.changedPages[0]?.after).toContain("رب العالمين والصلاة والسلام");
 
     await library.syncBook({ bookId: "v1", mode: "overwrite", fileIds: ["seg-1"] });
     const page = await library.getPage({ bookId: "v1", position: 2 });

@@ -1,91 +1,69 @@
-import type { Part } from "./annotations";
+import { lineText, type PageAnnotations, quoteSpan, type Span, wordsOf } from "./annotations";
+import { lettersOf } from "./harakat";
 import type { Page } from "./page";
-import { matchWords, pageWords, type WordAt } from "./realign";
+import { matchWords, pageWords, realignPage, type WordAt } from "./realign";
 
-export type WordChange = "same" | "removed" | "added";
+export const wordKey = ({ part, line, word }: WordAt): string => `${part}:${line}:${word}`;
 
-export interface DiffWord {
-  text: string;
-  change: WordChange;
-  /** Where the word was in the old text, for finding the reader's annotations on it. Null for added words. */
-  was: WordAt | null;
-}
-
-export interface DiffLine {
-  part: Part;
-  /** The line's number in the new text; null for a line that was removed whole. */
-  line: number | null;
-  words: DiffWord[];
-}
-
-type Step = DiffWord & { line: number | null };
-
-/** Old and new words in reading order: words that changed come out as the old one removed, then the new one added. */
-const steps = ({ before, after }: { before: Page; after: Page }): (Step & { part: Part })[] => {
+/**
+ * Which words a page's new text removed and added, by `wordKey`: old words with no equal word
+ * in the new text, and new words with no equal word in the old. A word that changed only
+ * slightly counts as one removed and one added, beside each other.
+ */
+export const changedWords = ({ before, after }: { before: Page; after: Page }): { removed: Set<string>; added: Set<string> } => {
   const a = pageWords(before);
   const b = pageWords(after);
-  const out: (Step & { part: Part })[] = [];
-  const removed = (i: number) => {
-    const w = a[i];
-    if (w) out.push({ text: w.text, change: "removed", was: w.at, part: w.at.part, line: null });
-  };
-  const added = (j: number) => {
-    const w = b[j];
-    if (w) out.push({ text: w.text, change: "added", was: null, part: w.at.part, line: w.at.line });
-  };
-  let i = 0;
-  let j = 0;
-  for (const [pi, pj] of matchWords({ a, b })) {
-    for (; i < pi; i++) removed(i);
-    for (; j < pj; j++) added(j);
-    const [old, now] = [a[pi], b[pj]];
-    if (old && now && old.text === now.text) out.push({ text: now.text, change: "same", was: old.at, part: now.at.part, line: now.at.line });
-    else {
-      removed(pi);
-      added(pj);
-    }
-    i = pi + 1;
-    j = pj + 1;
+  const keptOld = new Set<number>();
+  const keptNew = new Set<number>();
+  for (const [i, j] of matchWords({ a, b })) {
+    if (a[i]?.text !== b[j]?.text) continue;
+    keptOld.add(i);
+    keptNew.add(j);
   }
-  for (; i < a.length; i++) removed(i);
-  for (; j < b.length; j++) added(j);
-  return out;
+  return {
+    removed: new Set(a.filter((_, i) => !keptOld.has(i)).map((w) => wordKey(w.at))),
+    added: new Set(b.filter((_, j) => !keptNew.has(j)).map((w) => wordKey(w.at))),
+  };
+};
+
+const quoteOn = ({ page, span }: { page: Page; span: Span }): string | null => {
+  try {
+    return quoteSpan({ page, span });
+  } catch {
+    return null;
+  }
+};
+
+const letterOn = ({ page, at, letter }: { page: Page; at: WordAt; letter: number }): string | null => {
+  const word = wordsOf(lineText({ page, part: at.part, line: at.line }) ?? "")[at.word - 1];
+  return (word && lettersOf(word)[letter - 1]?.base) ?? null;
 };
 
 /**
- * A page's word diff, laid out on the new text's lines. Removed words sit beside the words they
- * were next to; a line removed whole is a line of its own. Only lines with a change are kept.
+ * Where the reader's annotations would land if the page took the new text, as a sync moves them:
+ * each follows its words, and is flagged (stale) when its words or letter are no longer the same.
  */
-export const pageDiff = ({ before, after }: { before: Page; after: Page }): DiffLine[] => {
-  const lines: (DiffLine & { oldLines: Set<number> })[] = [];
-  let pending: Step[] = [];
-  let pendingPart: Part = "matn";
-  const flush = () => {
-    if (pending.length) lines.push({ part: pendingPart, line: null, oldLines: new Set(pending.flatMap((s) => (s.was ? [s.was.line] : []))), words: pending });
-    pending = [];
+export const annotationsAfter = ({
+  before,
+  after,
+  annotations,
+}: {
+  before: { source: string; page: Page };
+  after: { source: string; page: Page };
+  annotations: PageAnnotations;
+}): PageAnnotations => {
+  const realign = realignPage({ before, after });
+  const follow = <T extends { span: Span; quote: string }>(a: T): T & { stale: boolean } => {
+    const span = realign.span(a.span) ?? a.span;
+    return { ...a, span, stale: quoteOn({ page: after.page, span }) !== a.quote };
   };
-  for (const step of steps({ before, after })) {
-    const current = lines.at(-1);
-    if (step.change === "removed") {
-      const oldLine = step.was?.line ?? 0;
-      if (pending.length && (pendingPart !== step.part || !pending.some((s) => s.was?.line === oldLine))) flush();
-      if (!pending.length && current && current.part === step.part && current.oldLines.has(oldLine)) current.words.push(step);
-      else {
-        pendingPart = step.part;
-        pending.push(step);
-      }
-      continue;
-    }
-    const oldLine = step.was?.line ?? null;
-    // A line removed whole stays a line of its own unless the next word took its place.
-    if (pending.length && (pendingPart !== step.part || (step.change === "same" && !pending.some((s) => s.was?.line === oldLine)))) flush();
-    if (current && !pending.length && current.part === step.part && current.line === step.line) current.words.push(step);
-    else lines.push({ part: step.part, line: step.line, oldLines: new Set(), words: [...pending, step] });
-    pending = [];
-    if (oldLine !== null) lines.at(-1)?.oldLines.add(oldLine);
-  }
-  flush();
-  return lines
-    .filter((l) => l.words.some((w) => w.change !== "same"))
-    .map(({ part, line, words }) => ({ part, line, words: words.map(({ text, change, was }) => ({ text, change, was })) }));
+  return {
+    ...annotations,
+    highlights: annotations.highlights.map(follow),
+    notes: annotations.notes.map(follow),
+    harakat: annotations.harakat.map((h) => {
+      const at = realign.word(h) ?? { part: h.part, line: h.line, word: h.word };
+      return { ...h, ...at, stale: letterOn({ page: after.page, at, letter: h.letter }) !== h.base };
+    }),
+  };
 };

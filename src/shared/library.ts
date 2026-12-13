@@ -1,7 +1,6 @@
 import type { IndexEntry } from "./fihris";
 import type { Part } from "./annotations";
 import type { Page } from "./page";
-import type { DiffLine } from "./page-diff";
 import type { SegmentTiming } from "./video";
 
 /** A corpus book (scanned pages) or a lecture video (transcript segments as pages). */
@@ -81,9 +80,9 @@ export interface SyncPreview {
   pending: number;
 }
 
-/** A sync's preview with what changed on each page, word by word. */
+/** A sync's preview with each changed page's stored text, the reader's copy and the corpus's, to compare. */
 export interface SyncPreviewWithDiff extends SyncPreview {
-  changedPages: (SyncPreview["changedPages"][number] & { diff: DiffLine[] })[];
+  changedPages: (SyncPreview["changedPages"][number] & { before: string; after: string })[];
 }
 
 export interface SyncResult {
