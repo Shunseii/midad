@@ -14,7 +14,7 @@ import type {
   LibraryBook,
   ScrollAnchor,
   StoredPage,
-  SyncPreview,
+  SyncPreviewWithDiff,
   SyncResult,
   WaitingBook,
 } from "./library";
@@ -49,7 +49,7 @@ export interface MidadApi {
   "library.get": (bookId: string) => Promise<BookDetail | null>;
   "library.page": (input: { bookId: string; position: number }) => Promise<StoredPage | null>;
   "library.import": (input: { corpusBookId: string; kind?: BookKind }) => Promise<ImportResult>;
-  "library.previewSync": (input: { bookId: string }) => Promise<SyncPreview>;
+  "library.previewSync": (input: { bookId: string }) => Promise<SyncPreviewWithDiff>;
   "library.sync": (input: SyncInput) => Promise<SyncResult>;
   "library.setProgress": (input: { bookId: string; position: number; anchor?: ScrollAnchor }) => Promise<void>;
   "library.firstLine": (input: { bookId: string; position: number }) => Promise<string | null>;

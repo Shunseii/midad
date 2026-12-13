@@ -9,6 +9,7 @@ import type {
   ScrollAnchor,
   StoredPage,
   SyncPreview,
+  SyncPreviewWithDiff,
   SyncResult,
   WaitingBook,
 } from "../shared/library";
@@ -17,6 +18,7 @@ import type { TextEdit } from "../shared/corpus";
 import { bookIndex } from "../shared/fihris";
 import type { SyncInput } from "../shared/ipc";
 import { realignPage, type WordAt } from "../shared/realign";
+import { pageDiff } from "../shared/page-diff";
 import { parsePage } from "../shared/page";
 import type { CorpusSource } from "./corpus";
 import { segmentSource, type SegmentTiming } from "../shared/video";
@@ -496,8 +498,18 @@ export const createLibrary = ({
       return { bookId: corpusBookId, imported: ready.length, pending: files.length - ready.length };
     },
 
-    async previewSync({ bookId }: { bookId: string }): Promise<SyncPreview> {
-      return previewFrom(bookId, await exportOf(bookId));
+    async previewSync({ bookId }: { bookId: string }): Promise<SyncPreviewWithDiff> {
+      const files = await exportOf(bookId);
+      const preview = previewFrom(bookId, files);
+      const local = new Map(localPages(bookId).map((p) => [p.file_id, p.source]));
+      const corpusText = new Map(files.map((f) => [f.file_id, f.text]));
+      return {
+        ...preview,
+        changedPages: preview.changedPages.map((p) => ({
+          ...p,
+          diff: pageDiff({ before: parsePage(local.get(p.fileId) ?? ""), after: parsePage(corpusText.get(p.fileId) ?? "") }),
+        })),
+      };
     },
 
     async syncBook(input: SyncInput): Promise<SyncResult> {

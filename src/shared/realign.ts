@@ -70,7 +70,7 @@ const matchInOrder = <A, B>({ a, b, same }: { a: A[]; b: B[]; same: (x: A, y: B)
   return pairs;
 };
 
-const pageWords = (page: Page): { at: WordAt; text: string }[] => {
+export const pageWords = (page: Page): { at: WordAt; text: string }[] => {
   const lines = (part: Part) => (part === "matn" ? page.matn.map((b) => b.line) : page.hashiya.map((_, i) => i + 1));
   return (["matn", "hashiya"] as const).flatMap((part) =>
     lines(part).flatMap((line) => wordsOf(lineText({ page, part, line }) ?? "").map((text, i) => ({ at: { part, line, word: i + 1 }, text }))),
@@ -132,7 +132,7 @@ const withinOneEdit = (x: string, y: string): boolean => {
 const MIN_LETTERS_FOR_ONE_EDIT = 4;
 
 /** The same word with its spelling touched: harakat, hamza seat, ة/ه, tatweel, or one letter of a longer word. */
-export const nearlySameWord = (x: string, y: string): boolean => {
+const nearlySameWord = (x: string, y: string): boolean => {
   const [fx, fy] = [foldArabic(x), foldArabic(y)];
   if (!fx || !fy) return x === y;
   if (fx === fy) return true;

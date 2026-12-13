@@ -217,6 +217,9 @@ describe("sync", () => {
     const preview = await library.previewSync({ bookId: "b1" });
     expect(preview.newPages.map((p) => p.fileId)).toEqual(["f2"]);
     expect(preview.changedPages.map((p) => p.fileId)).toEqual(["f1"]);
+    expect(preview.changedPages[0]?.diff).toEqual([
+      { part: "matn", line: 1, words: [{ text: "الأولى", change: "same", was: { part: "matn", line: 1, word: 1 } }, { text: "مصححة", change: "added", was: null }] },
+    ]);
     expect(preview.pending).toBe(1);
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askModel, boldRuns, CORPUS_TOOLS, citedGloss, citeSpan, citeSpans, claudeArgs, cutOffRecap, isArabicLine, isLostSession, markedPhrase, memoryIndex, SEGMENT_TOOLS, SYSTEM_PROMPT, parseCitations, readingContext, sessionRecap, streamEvent, systemPrompt } from "./ask";
+import { askModel, boldRuns, CORPUS_TOOLS, citedGloss, citeSpan, citeSpans, claudeArgs, cutOffRecap, isArabicLine, isLostSession, markedPhrase, memoryIndex, SEGMENT_TOOLS, SYSTEM_PROMPT, parseCitations, syncFixQuestion, readingContext, sessionRecap, streamEvent, systemPrompt } from "./ask";
 import { quoteSpan } from "./annotations";
 import { noteSpot } from "./conversations";
 import { parsePage } from "./page";
@@ -636,3 +636,28 @@ describe("Bahar in the system prompt", () => {
   });
 });
 
+
+describe("syncFixQuestion", () => {
+  const flagged = [
+    { kind: "highlight" as const, id: "h1", on: "اللفظ المركب" },
+    { kind: "harakat" as const, id: "k1", on: "letter 2 of بالوضع" },
+  ];
+
+  it("names each flagged annotation and asks for the repair the system prompt describes", () => {
+    const question = syncFixQuestion({ kind: "book", flagged });
+    expect(question).toContain("A sync just overwrote this page");
+    expect(question).toContain("highlight h1 on اللفظ المركب\nharakat k1 on letter 2 of بالوضع");
+    expect(question).toContain("run corpus_history for this page, read its text from before the sync with corpus_text and that rev");
+    expect(question).toContain("checking the unflagged ones too");
+    // The steps it points at are the system prompt's own.
+    expect(SYSTEM_PROMPT).toContain("When the reader asks you to check their annotations after a sync");
+  });
+
+  it("uses the segment tools for a video", () => {
+    const question = syncFixQuestion({ kind: "video", flagged });
+    expect(question).toContain("overwrote this segment");
+    expect(question).toContain("run corpus_segment_history for this segment");
+    expect(question).toContain("with corpus_segment_text and that rev");
+    expect(systemPrompt("video")).toContain("corpus_segment_history");
+  });
+});

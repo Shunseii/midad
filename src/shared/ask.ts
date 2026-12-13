@@ -200,6 +200,28 @@ export const systemPrompt = (kind: "book" | "video"): string => {
   return VIDEO_OPENING + SYSTEM_PROMPT.slice(BOOK_OPENING.length).replace(SCAN_RULES, TRANSCRIPT_RULES);
 };
 
+export interface FlaggedAnnotation {
+  kind: "highlight" | "note" | "harakat";
+  id: string;
+  /** Where it is, in words: the words it covered, or the letter its marks were on. */
+  on: string;
+}
+
+/**
+ * The message Fix with Ask AI opens a chat with, once a sync has overwritten a page under the
+ * reader's annotations. The repair steps are in the system prompt; this names the page's flagged
+ * annotations and asks for them.
+ */
+export const syncFixQuestion = ({ kind, flagged }: { kind: BookKind; flagged: FlaggedAnnotation[] }): string => {
+  const [page, history, text] = kind === "video" ? ["segment", "corpus_segment_history", "corpus_segment_text"] : ["page", "corpus_history", "corpus_text"];
+  return [
+    `A sync just overwrote this ${page} with the corpus's text, and Midad flagged ${flagged.length === 1 ? "this annotation" : "these annotations"} (text changed):`,
+    ...flagged.map((a) => `${a.kind} ${a.id} on ${a.on}`),
+    "",
+    `Check my annotations after this sync: run ${history} for this ${page}, read its text from before the sync with ${text} and that rev, and move every annotation on the ${page} back onto its own words, checking the unflagged ones too. Then tell me what you moved.`,
+  ].join("\n");
+};
+
 export const readingContext = ({
   bookId,
   title,
