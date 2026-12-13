@@ -48,7 +48,7 @@ const headingOn = (position) => {
   return n % 3 === 0 ? `باب ${n} ${LONG_TITLE}` : `باب ${n} في العلم`;
 };
 
-const pageSource = ({ position, heading }) => {
+export const pageSource = ({ position, heading }) => {
   const matn = Array.from({ length: 16 }, (_, i) => line(position + i));
   if (heading) matn.splice(3, 0, `## ${heading}`);
   return [...matn, "", "---", "### الحاشية", `(١) ${line(position + 99)}`].join("\n");
