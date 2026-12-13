@@ -95202,9 +95202,9 @@
       "name": "Swatch",
       "parentId": "0Q9BRGA4",
       "style": {
-        "background": "{color.danger-soft}",
-        "border-radius": 3,
-        "height": 10,
+        "border-bottom": "2px solid {color.danger}",
+        "border-radius": 0,
+        "height": 6,
         "width": 16
       },
       "type": "frame"
@@ -212976,12 +212976,10 @@
     },
     "rIGBwOhf": {
       "content": "المركب",
-      "css": "transition: background-color {transition.duration-sweep} {ease.out} 0ms;\n\n@starting-style {\n  background-color: transparent;\n}",
       "index": "a3",
       "name": "Removed word · Highlight",
       "parentId": "wdlgVeGt",
       "style": {
-        "background": "{color.danger-soft}",
         "border-radius": "{radius.sm}",
         "box-shadow": "inset 0 -0.55em 0 {color.mark-1}",
         "color": "{color.danger}",
@@ -233143,12 +233141,10 @@
     },
     "wB7RKyms": {
       "content": "بالخفظ",
-      "css": "transition: background-color {transition.duration-sweep} {ease.out} 120ms;\n\n@starting-style {\n  background-color: transparent;\n}",
       "index": "a3",
       "name": "Removed word",
       "parentId": "kCDCDsP4",
       "style": {
-        "background": "{color.danger-soft}",
         "border-radius": "{radius.sm}",
         "color": "{color.danger}",
         "padding": "0 {spacing.0.5}",

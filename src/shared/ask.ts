@@ -1,4 +1,4 @@
-import { lineText, type Part, type Span, wordsOf } from "./annotations";
+import { lineText, type PageAnnotations, type Part, type Span, wordsOf } from "./annotations";
 import { activityFor } from "./activity";
 import { locatePhrases, phraseWordCount } from "./find";
 import type { BookKind } from "./library";
@@ -203,9 +203,18 @@ export const systemPrompt = (kind: "book" | "video"): string => {
 export interface FlaggedAnnotation {
   kind: "highlight" | "note" | "harakat";
   id: string;
-  /** Where it is, in words: the words it covered, or the letter its marks were on. */
+  /** Where it was before the sync, in words: the words it covered, or the letter its marks were on. */
   on: string;
 }
+
+/** A page's annotations a sync flagged (text changed), as Fix with Ask AI names them. */
+export const flaggedAnnotations = ({ highlights, notes, harakat }: PageAnnotations): FlaggedAnnotation[] => [
+  ...highlights.filter((h) => h.stale).map((h) => ({ kind: "highlight" as const, id: h.id, on: h.quote })),
+  ...notes.filter((n) => n.stale).map((n) => ({ kind: "note" as const, id: n.id, on: n.quote })),
+  ...harakat
+    .filter((h) => h.stale)
+    .map((h) => ({ kind: "harakat" as const, id: h.id, on: `the ${h.base} at letter ${h.letter} of ${h.part === "hashiya" ? "ḥāshiya " : ""}line ${h.line}, word ${h.word}` })),
+];
 
 /**
  * The message Fix with Ask AI opens a chat with, once a sync has overwritten a page under the
@@ -216,7 +225,7 @@ export const syncFixQuestion = ({ kind, flagged }: { kind: BookKind; flagged: Fl
   const [page, history, text] = kind === "video" ? ["segment", "corpus_segment_history", "corpus_segment_text"] : ["page", "corpus_history", "corpus_text"];
   return [
     `A sync just overwrote this ${page} with the corpus's text, and Midad flagged ${flagged.length === 1 ? "this annotation" : "these annotations"} (text changed):`,
-    ...flagged.map((a) => `${a.kind} ${a.id} on ${a.on}`),
+    ...flagged.map((a) => `${a.kind} ${a.id}, which was on ${a.on}`),
     "",
     `Check my annotations after this sync: run ${history} for this ${page}, read its text from before the sync with ${text} and that rev, and move every annotation on the ${page} back onto its own words, checking the unflagged ones too. Then tell me what you moved.`,
   ].join("\n");

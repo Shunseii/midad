@@ -146,7 +146,8 @@ interface Point {
 
 /** What a link into the reader can ask for: where to scroll the page once it has loaded, by offset or by a word. */
 /** `launched`: Midad reopened straight into the book, so the layout comes back exactly as it was left. */
-export type ReaderState = ({ scrollTop: number } | { anchor: ScrollAnchor } | { scrollTop?: never; anchor?: never }) & { launched?: boolean };
+/** `ask`: a question to open Ask AI with, in a new conversation, once the page is showing. */
+export type ReaderState = ({ scrollTop: number } | { anchor: ScrollAnchor } | { scrollTop?: never; anchor?: never }) & { launched?: boolean; ask?: string };
 
 /** How long scrolling has to settle before the place on the page is saved. */
 const SAVE_PLACE_MS = 400;
@@ -930,6 +931,21 @@ export const ReaderRoute = () => {
     setPanelOpen(true);
     setAskShown(true);
   };
+
+  // Arriving with a question (Fix with Ask AI after a sync) asks it in a new conversation the reader watches.
+  // The question is taken out of the history entry, so coming back to it doesn't ask again.
+  const location = useLocation();
+  const arrivedAsk = useRef(arrivedWith?.ask ?? null);
+  useEffect(() => {
+    const question = arrivedAsk.current;
+    if (!question || !book.data) return;
+    arrivedAsk.current = null;
+    conversation.startNew();
+    openAsk(null);
+    void conversation.ask({ question, position, quotes: [] });
+    const { ask: _, ...rest } = arrivedWith ?? {};
+    void navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: rest });
+  });
 
   const markerAt = (): MarkerAt => {
     const m = marker.data;

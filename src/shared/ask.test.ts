@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askModel, boldRuns, CORPUS_TOOLS, citedGloss, citeSpan, citeSpans, claudeArgs, cutOffRecap, isArabicLine, isLostSession, markedPhrase, memoryIndex, SEGMENT_TOOLS, SYSTEM_PROMPT, parseCitations, syncFixQuestion, readingContext, sessionRecap, streamEvent, systemPrompt } from "./ask";
+import { askModel, boldRuns, CORPUS_TOOLS, citedGloss, citeSpan, citeSpans, claudeArgs, cutOffRecap, isArabicLine, isLostSession, markedPhrase, memoryIndex, SEGMENT_TOOLS, SYSTEM_PROMPT, parseCitations, syncFixQuestion, flaggedAnnotations, readingContext, sessionRecap, streamEvent, systemPrompt } from "./ask";
 import { quoteSpan } from "./annotations";
 import { noteSpot } from "./conversations";
 import { parsePage } from "./page";
@@ -640,13 +640,13 @@ describe("Bahar in the system prompt", () => {
 describe("syncFixQuestion", () => {
   const flagged = [
     { kind: "highlight" as const, id: "h1", on: "اللفظ المركب" },
-    { kind: "harakat" as const, id: "k1", on: "letter 2 of بالوضع" },
+    { kind: "harakat" as const, id: "k1", on: "the ل at letter 2 of line 3, word 2" },
   ];
 
   it("names each flagged annotation and asks for the repair the system prompt describes", () => {
     const question = syncFixQuestion({ kind: "book", flagged });
     expect(question).toContain("A sync just overwrote this page");
-    expect(question).toContain("highlight h1 on اللفظ المركب\nharakat k1 on letter 2 of بالوضع");
+    expect(question).toContain("highlight h1, which was on اللفظ المركب\nharakat k1, which was on the ل at letter 2 of line 3, word 2");
     expect(question).toContain("run corpus_history for this page, read its text from before the sync with corpus_text and that rev");
     expect(question).toContain("checking the unflagged ones too");
     // The steps it points at are the system prompt's own.
@@ -659,5 +659,25 @@ describe("syncFixQuestion", () => {
     expect(question).toContain("run corpus_segment_history for this segment");
     expect(question).toContain("with corpus_segment_text and that rev");
     expect(systemPrompt("video")).toContain("corpus_segment_history");
+  });
+});
+
+describe("flaggedAnnotations", () => {
+  const anchored = { bookId: "b", position: 1, author: "me" as const, createdAt: 0, span: { part: "matn" as const, start: { line: 2, word: 1 }, end: { line: 2, word: 2 } } };
+  it("names only the flagged highlights, notes and harakat, by their words or letter", () => {
+    const flagged = flaggedAnnotations({
+      highlights: [
+        { ...anchored, id: "h1", quote: "اللفظ المركب", stale: true, color: "yellow" },
+        { ...anchored, id: "h2", quote: "هو", stale: false, color: "green" },
+      ],
+      notes: [{ ...anchored, id: "n1", kind: "words", quote: "المفيد", stale: true, body: "x", updatedAt: 0 }],
+      pageNote: null,
+      harakat: [{ id: "k1", bookId: "b", position: 1, part: "matn", line: 3, word: 2, letter: 2, marks: "َ", base: "ل", stale: true, author: "me", createdAt: 0 }],
+    });
+    expect(flagged).toEqual([
+      { kind: "highlight", id: "h1", on: "اللفظ المركب" },
+      { kind: "note", id: "n1", on: "المفيد" },
+      { kind: "harakat", id: "k1", on: "the ل at letter 2 of line 3, word 2" },
+    ]);
   });
 });
