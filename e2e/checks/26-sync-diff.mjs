@@ -155,6 +155,11 @@ export const checks = [
       const chip = `${side("after")} [data-line-chip="3"]`;
       await page.ev(`document.querySelector('${chip}').scrollIntoView({ block: "center" })`);
       await page.waitStill(chip);
+      assert.equal(
+        await page.ev(`(() => { const h = document.querySelector('${side("after")} [data-side-heading]').getBoundingClientRect(); const box = document.querySelector('${side("after")}').parentElement.getBoundingClientRect(); return h.top >= box.top - 1 && h.bottom <= box.bottom; })()`),
+        true,
+        "the After heading scrolled out of view with the page",
+      );
       await page.click(chip);
       await page.waitFor(`document.querySelector('${editor}')?.textContent.includes("line 3")`, { message: "the line note didn't open" });
       await replaceNoteText(page, "Line three, edited.");

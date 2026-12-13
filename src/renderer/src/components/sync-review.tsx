@@ -485,7 +485,7 @@ const ReviewView = ({ book, review, onClose, onDone }: { book: LibraryBook; revi
                 const shown = side === "before" ? beforeAnnotations : afterAnnotations;
                 return (
                   <section key={side} data-side={side} className="flex min-w-0 flex-1 flex-col gap-2">
-                    <div className="flex items-baseline gap-2">
+                    <div data-side-heading className="sticky -top-5 z-10 -mt-5 flex items-baseline gap-2 bg-bg pt-5 pb-1">
                       <h3 className="text-sm font-medium">{side === "before" ? "Before" : "After"}</h3>
                       <span className="text-xs text-ink-3">
                         {side === "before"
