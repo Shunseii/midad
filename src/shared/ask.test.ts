@@ -197,6 +197,13 @@ describe("systemPrompt", () => {
     expect(book).not.toMatch(/corpus_segment_|\btranscript\b/);
   });
 
+  it("has a book's chat check a page against its scan close up, scan first, and call what it can't read uncertain", () => {
+    expect(book).toContain("look closely with corpus_scan's region");
+    expect(book).toContain("read the scan first, on its own, close up, line by line and footnote by footnote, and only then compare it with the text");
+    expect(book).toContain("footnotes in full: their numbers and wording");
+    expect(book).toContain("a word you can't make out even close up is uncertain, never a match");
+  });
+
   it("tells a video's chat it reads a transcript, with no scan and no page tools", () => {
     expect(video).toMatch(/^You are a reading companion inside Midad, a desktop reader for classical Arabic books and videos\. The reader is reading along with a video/);
     expect(video).not.toMatch(/corpus_(scan|text|edit|book|history|restore|set_instructions)\b/);

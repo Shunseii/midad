@@ -186,8 +186,19 @@ if (kind === "video") {
     "corpus_scan",
     {
       description:
-        "The page's scan: the photo of the printed page the transcription was made from. Look at it to check what the page really says, such as a gloss's wording or which words it sits over.",
-      inputSchema: pageArgs,
+        "The page's scan: the photo of the printed page the transcription was made from. Look at it to check what the page really says, such as a gloss's wording or which words it sits over. The whole page is shown scaled down, too small for fine detail (a final ة against اً, a joined lām, dots, harakat, footnote numbers). Pass region to see part of it at full detail: its edges as fractions of the page from the top and from the left, e.g. a line about a third of the way down is { top: 0.3, bottom: 0.36, left: 0, right: 1 }. A region is cropped from the original and enlarged, so a narrow strip shows more detail.",
+      inputSchema: {
+        ...pageArgs,
+        region: z
+          .object({
+            top: z.number().min(0).max(1),
+            bottom: z.number().min(0).max(1),
+            left: z.number().min(0).max(1),
+            right: z.number().min(0).max(1),
+          })
+          .optional()
+          .describe("The part of the page to look at closely, each edge a fraction of the page (0 to 1) from its top or left edge. Leave out for the whole page."),
+      },
       annotations: { readOnlyHint: true },
     },
     async (args) => {

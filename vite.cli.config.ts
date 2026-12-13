@@ -11,7 +11,11 @@ export default defineConfig({
     lib: { entry: { midad: "src/cli/main.ts", "corpus-mcp": "src/mcp/main.ts" }, formats: ["es"], fileName: (_format, name) => `${name}.mjs` },
     rollupOptions: {
       external: [...builtinModules, ...builtinModules.map((m) => `node:${m}`), "node:sqlite"],
-      output: { banner: "#!/usr/bin/env -S node --no-warnings" },
+      output: {
+        banner: (chunk) =>
+          // Bundled CommonJS packages (the scan decoders) require Node built-ins, which an ES module can only do through createRequire.
+          `${chunk.isEntry ? "#!/usr/bin/env -S node --no-warnings\n" : ""}import { createRequire as __createRequire } from "node:module";\nconst require = __createRequire(import.meta.url);`,
+      },
     },
   },
 });

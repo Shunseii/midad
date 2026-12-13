@@ -1,3 +1,4 @@
+import { PNG } from "pngjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CorpusSegment, TextEditResult } from "../shared/corpus";
 import type { StoredPage } from "../shared/library";
@@ -93,11 +94,28 @@ describe("scan", () => {
     expect(scan).toHaveBeenCalledWith({ bookId: "wiqaya-1", fileId: "file-21" });
   });
 
+  it("shows part of the scan close up when given a region, saying which part", async () => {
+    const png = new PNG({ width: 100, height: 200 });
+    png.data.fill(255);
+    scanned = { bytes: new Uint8Array(PNG.sync.write(png)), contentType: "image/png" };
+    const close = await tools.scan({ book: "الوقاية", page: 21, region: { top: 0.3, bottom: 0.4, left: 0, right: 1 } });
+    expect(close.mimeType).toBe("image/jpeg");
+    expect(close.where).toBe("شرح الوقاية page 21 (printed 40), top 30% to 40%, left 0% to 100% of the page (100×20 of its 100×200 pixels, shown 3.0×)");
+  });
+
+  it("refuses a region outside the page before fetching the scan, and one it can't crop", async () => {
+    await expect(tools.scan({ book: "الوقاية", page: 21, region: { top: 0.5, bottom: 0.2, left: 0, right: 1 } })).rejects.toThrow(/too small/);
+    expect(scan).not.toHaveBeenCalled();
+    await expect(tools.scan({ book: "الوقاية", page: 21, region: { top: 0, bottom: 0.5, left: 0, right: 1 } })).rejects.toThrow(/couldn't be read to crop it/);
+    scanned = { bytes: new Uint8Array(3), contentType: "image/webp" };
+    await expect(tools.scan({ book: "الوقاية", page: 21, region: { top: 0, bottom: 0.5, left: 0, right: 1 } })).rejects.toThrow(/can't be cropped; look at the whole page/);
+  });
+
   it("refuses a scan Claude can't read, saying why", async () => {
     scanned = { bytes: new Uint8Array(3), contentType: "image/heic" };
     await expect(tools.scan({ book: "الوقاية", page: 21 })).rejects.toThrow(/image\/heic file, which can't be shown/);
     scanned = { bytes: new Uint8Array(6 * 1024 * 1024), contentType: "image/png" };
-    await expect(tools.scan({ book: "الوقاية", page: 21 })).rejects.toThrow(/too large to show here \(6 MB\)/);
+    await expect(tools.scan({ book: "الوقاية", page: 21 })).rejects.toThrow(/too large to show here whole \(6 MB\); look at it in parts with region/);
   });
 });
 

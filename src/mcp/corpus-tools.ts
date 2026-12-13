@@ -1,6 +1,7 @@
 import type { CorpusBookDetails, CorpusSegment, SegmentEditResult, SegmentHistory, TextEdit, TextEditResult, TextHistory } from "../shared/corpus";
 import type { BookKind, StoredPage } from "../shared/library";
 import { clockTime } from "../shared/video";
+import { cropScan, regionProblem, type ScanRegion } from "./scan-crop";
 
 /**
  * The corpus tools Ask AI gets: fix a page's transcription, read its history,
@@ -54,6 +55,7 @@ export const midadNote = (note: string): string => {
 /** The image types and size Claude can look at. */
 const SCAN_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const SCAN_MAX_BYTES = 5 * 1024 * 1024;
+const CROPPABLE_TYPES = new Set(["image/jpeg", "image/png"]);
 
 const describePage = (page: StoredPage, title: string) =>
   `${title} page ${page.position}${page.number === null ? "" : ` (printed ${page.number})`}`;
@@ -192,11 +194,29 @@ export const createCorpusTools = ({
       return applied({ result, where, target, undo: false, edits: valid });
     },
 
-    async scan({ book, page }: { book: string; page: number }): Promise<{ where: string; data: string; mimeType: string }> {
+    async scan({ book, page, region }: { book: string; page: number; region?: ScanRegion }): Promise<{ where: string; data: string; mimeType: string }> {
+      const problem = region ? regionProblem(region) : null;
+      if (problem) throw new ToolError(problem);
       const { where, target } = await resolve({ book, page });
       const image = await scan(target);
+      if (region) {
+        if (!CROPPABLE_TYPES.has(image.contentType)) throw new ToolError(`The scan of ${where} is a ${image.contentType} file, which can't be cropped; look at the whole page instead.`);
+        let crop: ReturnType<typeof cropScan>;
+        try {
+          crop = cropScan({ bytes: image.bytes, contentType: image.contentType, region });
+        } catch {
+          throw new ToolError(`The scan of ${where} couldn't be read to crop it; look at the whole page instead.`);
+        }
+        const pct = (n: number) => `${Math.round(n * 100)}%`;
+        const part = `top ${pct(region.top)} to ${pct(region.bottom)}, left ${pct(region.left)} to ${pct(region.right)}`;
+        return {
+          where: `${where}, ${part} of the page (${crop.crop.width}×${crop.crop.height} of its ${crop.page.width}×${crop.page.height} pixels, shown ${crop.zoom.toFixed(1)}×)`,
+          data: Buffer.from(crop.bytes).toString("base64"),
+          mimeType: "image/jpeg",
+        };
+      }
       if (!SCAN_TYPES.has(image.contentType)) throw new ToolError(`The scan of ${where} is a ${image.contentType} file, which can't be shown here.`);
-      if (image.bytes.byteLength > SCAN_MAX_BYTES) throw new ToolError(`The scan of ${where} is too large to show here (${Math.round(image.bytes.byteLength / 1e6)} MB).`);
+      if (image.bytes.byteLength > SCAN_MAX_BYTES) throw new ToolError(`The scan of ${where} is too large to show here whole (${Math.round(image.bytes.byteLength / 1e6)} MB); look at it in parts with region.`);
       return { where, data: Buffer.from(image.bytes).toString("base64"), mimeType: image.contentType };
     },
 
