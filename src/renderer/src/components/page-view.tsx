@@ -219,6 +219,13 @@ interface LineProps {
   layoutKey: string;
   onWordHover: (target: WordTarget, note: Note | null) => void;
   onWordClick: (input: { target: WordTarget; highlight: Highlight | null; note: Note | null }) => void;
+  wordMarks?: ReadonlyMap<string, WordMark>;
+}
+
+/** An extra mark drawn on one word, over the reader's own (a sync review's removed or added words), keyed by `part:line:word`. */
+export interface WordMark {
+  kind: string;
+  className: string;
 }
 
 const tintedAt = ({ notes, tinted, part, ref }: { notes: Note[]; tinted: ReadonlySet<string>; part: Part; ref: WordRef }) =>
@@ -283,7 +290,7 @@ const NoteCorner = ({ edge, active, dim }: { edge: "start" | "end"; active: bool
   />
 );
 
-const Line = ({ part, line, text, glosses, annotations, sweep, display, tinted, dimNoteIcons, layoutKey, onWordHover, onWordClick }: LineProps) => {
+const Line = ({ part, line, text, glosses, annotations, sweep, display, tinted, dimNoteIcons, layoutKey, onWordHover, onWordClick, wordMarks }: LineProps) => {
   const sweepAt = (h: Highlight | null, ref: WordRef) => (sweep && h?.id === sweep.id ? sweep.order.get(`${part}:${ref.line}:${ref.word}`) : undefined);
   const tokens = tokenize(text);
   const wordAt = (i: number) => {
@@ -358,12 +365,14 @@ const Line = ({ part, line, text, glosses, annotations, sweep, display, tinted, 
     const at = sweepAt(highlight, ref);
     const targetLetter = t && t.part === part && t.line === line && t.word === token.word ? t.letter : null;
     const anchored = anchoredAt(token.word);
+    const extra = wordMarks?.get(`${part}:${line}:${token.word}`);
     return (
       <span key={i} data-word-box className="relative whitespace-nowrap">
         <span
           data-part={part}
           data-line={line}
           data-w={token.word}
+          data-mark={extra?.kind}
           onMouseEnter={(e) => {
             onWordHover(target(e), note);
             hoverWords(token.word, true);
@@ -381,6 +390,7 @@ const Line = ({ part, line, text, glosses, annotations, sweep, display, tinted, 
             note && "note-span",
             tint && "note-tint",
             glossClasses(token.word),
+            extra?.className,
           )}
         >
           <WordText text={token.text} mine={mine} display={display} targetLetter={targetLetter} />
@@ -443,7 +453,8 @@ const rowStyle = (row: ScreenRow) => ({ top: row.top, height: row.height });
 /** What the line numbers need to show and add line notes. */
 export interface LineNotes {
   byLine: ReadonlyMap<number, Note>;
-  onAdd: (line: number) => void;
+  /** Left out where a line note can't be added: then only lines with a note show it. */
+  onAdd?: (line: number) => void;
   handlers: NoteMarkHandlers;
 }
 
@@ -469,12 +480,12 @@ const LineNumber = ({ line, notes }: { line: number; notes?: LineNotes }) => {
         aria-hidden
         className={cx(
           "w-5 text-center font-sans text-xs font-normal tabular-nums text-ink-3 transition-opacity duration-pop ease-out @3xl:w-7",
-          notes && (note ? "@max-3xl:opacity-0" : "@max-3xl:group-hover/line:opacity-0"),
+          notes && (note ? "@max-3xl:opacity-0" : notes.onAdd && "@max-3xl:group-hover/line:opacity-0"),
         )}
       >
         {line}
       </span>
-      {notes && (
+      {notes && (note || notes.onAdd) && (
         <Tooltip>
           <TooltipTrigger
             render={
@@ -486,7 +497,7 @@ const LineNumber = ({ line, notes }: { line: number; notes?: LineNotes }) => {
                 onMouseDown={(e) => e.stopPropagation()}
                 onMouseEnter={(e) => note && notes.handlers.onHover(target(e.currentTarget))}
                 onMouseLeave={() => note && notes.handlers.onHover(null)}
-                onClick={(e) => (note ? notes.handlers.onOpen(target(e.currentTarget)) : notes.onAdd(line))}
+                onClick={(e) => (note ? notes.handlers.onOpen(target(e.currentTarget)) : notes.onAdd?.(line))}
                 className={cx(
                   "flex size-3 items-center justify-center rounded-sm font-sans outline-none @max-3xl:absolute @max-3xl:inset-y-0 @max-3xl:left-0 @max-3xl:h-full @max-3xl:w-5 transition-[opacity,color,scale] duration-pop ease-out hover:text-accent focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-accent active:scale-90 motion-reduce:transition-opacity",
                   note ? "pointer-events-auto text-accent" : "text-ink-3 opacity-0 group-hover/line:opacity-100",
@@ -673,7 +684,8 @@ const MarkableLine = ({
   markerWord: number | null;
   /** Changes when the text may have reflowed (e.g. harakat shown or hidden). */
   layoutKey: string;
-  onMark: (word: number) => void;
+  /** Left out where the last-read mark can't be set: no mark button shows. */
+  onMark?: (word: number) => void;
   onClearMark: () => void;
   /** The notes that end on this line. */
   notes: Note[];
@@ -748,7 +760,7 @@ const MarkableLine = ({
           handlers={noteMarks.handlers}
         />
       ))}
-      {hover && hover.word !== marked?.word && (
+      {onMark && hover && hover.word !== marked?.word && (
         <span
           data-margin
           style={rowStyle(hover)}
@@ -845,6 +857,7 @@ export const PageView = ({
   onPageNote,
   ribbon,
   variant = "page",
+  wordMarks,
 }: {
   stored: StoredPage;
   /** The chapter this page falls in, for the running header. */
@@ -857,7 +870,8 @@ export const PageView = ({
   display: Display;
   /** The word on this page holding the last-read marker, if any. */
   marker: { part: Part; line: number; word: number } | null;
-  onMark: (at: { part: Part; line: number; word: number }) => void;
+  /** Left out where the last-read mark can't be set. */
+  onMark?: (at: { part: Part; line: number; word: number }) => void;
   onClearMark: () => void;
   onWordHover: LineProps["onWordHover"];
   onWordClick: LineProps["onWordClick"];
@@ -865,13 +879,15 @@ export const PageView = ({
   /** Focus mode keeps the note marks faint until hovered. */
   dimNoteMarks: boolean;
   noteMarkHandlers: NoteMarkHandlers;
-  onAddLineNote: (line: number) => void;
+  onAddLineNote?: (line: number) => void;
   /** Opens the page's note, or starts one. */
   onPageNote: () => void;
   /** The bookmark ribbon, hung from the page's top corner. */
   ribbon?: ReactNode;
   /** A page on its own, or one segment of a video's continuous transcript: a hairline and its start time instead of the running header. */
   variant?: "page" | "segment";
+  /** Marks drawn over some words, on top of the reader's own. */
+  wordMarks?: ReadonlyMap<string, WordMark>;
 }) => {
   const { page } = stored;
   // Line notes are shown by their line's number, not on their words.
@@ -887,14 +903,14 @@ export const PageView = ({
   const fresh = freshHighlight ? annotations.highlights.find((h) => h.id === freshHighlight) : undefined;
   const sweep = fresh ? sweepOrder({ page, highlight: fresh }) : null;
   const layoutKey = `${display.showHarakat}-${display.showMine}-${display.textScale}-${display.glosses}-${display.hashiyaMarkers}-${display.noteIcons}-${width}`;
-  const lineProps = { glosses: page.glosses, annotations, sweep, display, tinted, dimNoteIcons: dimNoteMarks, layoutKey, onWordHover, onWordClick };
+  const lineProps = { glosses: page.glosses, annotations, sweep, display, tinted, dimNoteIcons: dimNoteMarks, layoutKey, onWordHover, onWordClick, wordMarks };
   const t = (s: string) => (display.showHarakat ? s : stripHarakat(s));
   const markable = (part: Part, line: number) => ({
     part,
     line,
     markerWord: marker?.part === part && marker.line === line ? marker.word : null,
     layoutKey,
-    onMark: (word: number) => onMark({ part, line, word }),
+    onMark: onMark && ((word: number) => onMark({ part, line, word })),
     onClearMark,
     notes: display.noteIcons === "corners" ? [] : annotations.notes.filter((n) => n.span.part === part && n.span.end.line === line),
     numbered: part === "matn" && display.lineNumbers,

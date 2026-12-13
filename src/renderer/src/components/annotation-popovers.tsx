@@ -40,7 +40,8 @@ export const SelectionToolbar = ({
   onAsk: () => void;
   onHighlight: (color: HighlightColor) => void;
   onRemoveHighlight: () => void;
-  onNote: () => void;
+  /** Left out where a new note can't be made on these words yet. */
+  onNote?: () => void;
   /** Only given when the selection touches a highlight. */
   onClearHighlights?: () => void;
   /** Only given when the selection has harakat the reader or the agent added. */
@@ -85,10 +86,14 @@ export const SelectionToolbar = ({
             Remove
           </Button>
         )}
-        <div className="mx-1 h-5 w-px bg-line" />
-        <Button variant="ghost" size="sm" icon={NotebookPen} onClick={onNote}>
-          Note
-        </Button>
+        {onNote && (
+          <>
+            <div className="mx-1 h-5 w-px bg-line" />
+            <Button variant="ghost" size="sm" icon={NotebookPen} onClick={onNote}>
+              Note
+            </Button>
+          </>
+        )}
         {mode === "selection" && onPlay && (
           <Button variant="ghost" size="sm" icon={Play} onClick={onPlay}>
             Play from here
@@ -224,7 +229,7 @@ export const NoteEditor = ({
   onDelete,
   onClose,
 }: {
-  note: Note | null;
+  note: Pick<Note, "id" | "body" | "updatedAt"> | null;
   /** The note's text as saved now, which another device or the agent may have changed since the editor opened. */
   savedBody?: string;
   lineLabel: string;

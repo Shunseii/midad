@@ -223,9 +223,15 @@ export const flaggedAnnotations = ({ highlights, notes, harakat }: PageAnnotatio
  */
 export const syncFixQuestion = ({ kind, flagged }: { kind: BookKind; flagged: FlaggedAnnotation[] }): string => {
   const [page, history, text] = kind === "video" ? ["segment", "corpus_segment_history", "corpus_segment_text"] : ["page", "corpus_history", "corpus_text"];
+  const found =
+    flagged.length === 0
+      ? [`A sync just overwrote this ${page} with the corpus's text. Midad flagged no annotation, but the words may still have shifted under some.`]
+      : [
+          `A sync just overwrote this ${page} with the corpus's text, and Midad flagged ${flagged.length === 1 ? "this annotation" : "these annotations"} (text changed):`,
+          ...flagged.map((a) => `${a.kind} ${a.id}, which was on ${a.on}`),
+        ];
   return [
-    `A sync just overwrote this ${page} with the corpus's text, and Midad flagged ${flagged.length === 1 ? "this annotation" : "these annotations"} (text changed):`,
-    ...flagged.map((a) => `${a.kind} ${a.id}, which was on ${a.on}`),
+    ...found,
     "",
     `Check my annotations after this sync: run ${history} for this ${page}, read its text from before the sync with ${text} and that rev, and move every annotation on the ${page} back onto its own words, checking the unflagged ones too. Then tell me what you moved.`,
   ].join("\n");

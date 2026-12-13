@@ -653,6 +653,13 @@ describe("syncFixQuestion", () => {
     expect(SYSTEM_PROMPT).toContain("When the reader asks you to check their annotations after a sync");
   });
 
+  it("still asks for every annotation to be checked when none was flagged", () => {
+    const question = syncFixQuestion({ kind: "book", flagged: [] });
+    expect(question).toContain("Midad flagged no annotation");
+    expect(question).not.toContain("which was on");
+    expect(question).toContain("move every annotation on the page back onto its own words");
+  });
+
   it("uses the segment tools for a video", () => {
     const question = syncFixQuestion({ kind: "video", flagged });
     expect(question).toContain("overwrote this segment");
