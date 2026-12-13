@@ -204,6 +204,15 @@ describe("systemPrompt", () => {
     expect(video).toContain("There is no scan, so nothing lets you check the words against a source");
   });
 
+  it("has both kinds read numbered lines from midad before citing words they check or fix, and treat a citation as a quote", () => {
+    for (const prompt of [book, video]) {
+      expect(prompt).toContain("including when you check the text or fix it, read the page with midad page --words first and cite every word or phrase you discuss");
+      expect(prompt).toContain("take line numbers only from midad; never count lines yourself");
+      expect(prompt).toContain("A citation is how you quote");
+      expect(prompt).toContain("A citation is part of the English sentence it sits in, so it never needs a line of its own.");
+    }
+  });
+
   it("lets a video's chat fix misheard words with the segment tools, the same way as a book's pages", () => {
     for (const tool of ["corpus_segment_text", "corpus_segment_edit", "corpus_segment_history"]) expect(video).toContain(tool);
     expect(video).toContain("If you notice a mistake yourself, say what you think was said and ask the reader before fixing it");
