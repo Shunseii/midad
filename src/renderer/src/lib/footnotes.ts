@@ -23,3 +23,12 @@ export const splitFootnoteRef = (text: string): { before: string; marker: string
   if (!match?.[1]) return null;
   return { before: text.slice(0, match.index), marker: toArabicIndic(match[1]), after: text.slice(match.index + match[0].length) };
 };
+
+/** A title without the footnote references and asterisks that point from it to a footnote. */
+export const withoutNoteMarkers = (title: string): string =>
+  title
+    .replace(/\(\s*(?:[٠-٩۰-۹0-9]+|\*+)\s*\)/g, " ")
+    .replace(/\*+/g, " ")
+    .replace(/\s+([.:،؛,])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();

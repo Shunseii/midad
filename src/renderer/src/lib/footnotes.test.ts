@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { footnotesByMarker, splitFootnoteRef } from "./footnotes";
+import { footnotesByMarker, splitFootnoteRef, withoutNoteMarkers } from "./footnotes";
 
 describe("footnotesByMarker", () => {
   it("keys each footnote by its marker", () => {
@@ -47,5 +47,20 @@ describe("Persian digits", () => {
   it("raises a reference written in Persian digits and matches its Arabic-Indic footnote", () => {
     expect(splitFootnoteRef("الأصابع(۱)،")).toEqual({ before: "الأصابع", marker: "١", after: "،" });
     expect(footnotesByMarker([{ marker: "۲", text: "حاشية" }]).get("٢")).toBe("حاشية");
+  });
+});
+
+describe("withoutNoteMarkers", () => {
+  it("drops the footnote references and asterisks a title points to its footnotes with", () => {
+    expect(withoutNoteMarkers("كتاب الطهارة(١)")).toBe("كتاب الطهارة");
+    expect(withoutNoteMarkers("باب (٢) الربا (٣)")).toBe("باب الربا");
+    expect(withoutNoteMarkers("باب(٢) السلم*")).toBe("باب السلم");
+    expect(withoutNoteMarkers("التقسيم الثاني: باعتبار الاستعمال *.")).toBe("التقسيم الثاني: باعتبار الاستعمال.");
+    expect(withoutNoteMarkers("التقسيم الثالث*: باعتبار ظهور المعنى وخفائه.")).toBe("التقسيم الثالث: باعتبار ظهور المعنى وخفائه.");
+    expect(withoutNoteMarkers("فصل (*)")).toBe("فصل");
+  });
+
+  it("keeps numbers that are part of the title", () => {
+    expect(withoutNoteMarkers("حرف السين لافظه ٢٣٤")).toBe("حرف السين لافظه ٢٣٤");
   });
 });

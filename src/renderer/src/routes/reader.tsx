@@ -10,6 +10,7 @@ import type { BookDetail, Bookmark as SavedBookmark, ScrollAnchor, StoredPage } 
 import { DisplayMenu, stepScale, WHEEL_STEP, ZOOM_SHOWN_MS, ZoomLevel } from "../components/display-menu";
 import { InlinePanel, SideSheet } from "../components/side-sheet";
 import { SidePanel, SidePanelBody } from "../components/side-panel";
+import { withoutNoteMarkers } from "../lib/footnotes";
 import { useMediaQuery } from "../lib/media";
 import { NoteEditor, NoteLayer, NotePeek, NoteRowPeek, SelectionToolbar } from "../components/annotation-popovers";
 import { AnnotationsPanel, type NoteDraft, type PanelTab, spanLabel } from "../components/annotations-panel";
@@ -91,7 +92,9 @@ const TOP_LEVEL = 2;
  * The book's own index of topics when it has one Midad can read; otherwise its top-level headings,
  * then its running headers for books without headings.
  */
-const tableOfContents = (book: BookDetail): TocEntry[] => {
+const tableOfContents = (book: BookDetail): TocEntry[] => contentsEntries(book).map((entry) => ({ ...entry, text: withoutNoteMarkers(entry.text) }));
+
+const contentsEntries = (book: BookDetail): TocEntry[] => {
   if (book.index) return book.index.map((e) => ({ text: e.text, level: TOP_LEVEL, position: e.position, number: e.number, startMs: book.pages[e.position - 1]?.startMs ?? null }));
   const headings = book.pages.flatMap((p) =>
     p.headings.filter((h) => h.level <= TOP_LEVEL).map((h) => ({ text: h.text, level: h.level, position: p.position, number: p.number, startMs: p.startMs })),
