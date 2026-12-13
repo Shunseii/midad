@@ -144,6 +144,62 @@ describe("a re-OCR or sync", () => {
   });
 });
 
+describe("a sync that changes a word only slightly", () => {
+  const NEW_FIRST_LINE = ["## باب الكلام\n", "## باب الكلام\nسطر جديد هنا\n"] as const;
+
+  it("follows a word whose harakat changed onto its new line", async () => {
+    await annotations.addHighlight({ bookId: "b1", position: 1, span: matn(4, 4), color: "yellow" });
+    await reOcr(BEFORE.replace("<ruby><rt>أي ابن آجروم</rt></ruby>\n", "").replace("المركب", "المُرَكَّب"));
+    expect((await onPage()).highlights[0]).toMatchObject({ span: matn(3, 4), stale: true });
+  });
+
+  it("follows a word with tatweel removed", async () => {
+    await reOcr(BEFORE.replace("الله تعالى", "الله تعـالى"));
+    await annotations.addNote({ bookId: "b1", position: 1, span: matn(2, 5), body: "x" });
+    await reOcr(BEFORE.replace(...NEW_FIRST_LINE));
+    expect((await onPage()).notes[0]).toMatchObject({ span: matn(3, 5), stale: true });
+  });
+
+  it("follows a word whose one misread letter was fixed", async () => {
+    await reOcr(BEFORE.replace("المصنف", "المصتف"));
+    await annotations.addNote({ bookId: "b1", position: 1, span: matn(2, 2), body: "x" });
+    await reOcr(BEFORE.replace(...NEW_FIRST_LINE));
+    expect((await onPage()).notes[0]).toMatchObject({ span: matn(3, 2), stale: true });
+  });
+
+  it("follows words onto a merged line when one of them changed its hamza and ta marbuta", async () => {
+    await annotations.addHighlight({ bookId: "b1", position: 1, span: matn(5, 2, 3), color: "green" });
+    await reOcr(BEFORE.replace("المفيد\nبالوضع وأقسامه ثلاثة", "المفيد بالوضع واقسامه ثلاثه"));
+    expect((await onPage()).highlights[0]).toMatchObject({ span: matn(4, 7, 8), stale: true });
+  });
+
+  it("moves harakat on a word whose own harakat changed", async () => {
+    await annotations.setHarakat({ bookId: "b1", position: 1, part: "matn", line: 4, word: 5, letter: 3, marks: "ُ" });
+    await reOcr(BEFORE.replace(...NEW_FIRST_LINE).replace("المفيد", "المُفيد"));
+    expect((await onPage()).harakat[0]).toMatchObject({ line: 5, word: 5 });
+  });
+
+  it("leaves a note on a genuinely different word where it was", async () => {
+    await annotations.addNote({ bookId: "b1", position: 1, span: matn(2, 2), body: "x" });
+    await reOcr(BEFORE.replace(...NEW_FIRST_LINE).replace("المصنف", "المؤلف"));
+    expect((await onPage()).notes[0]).toMatchObject({ span: matn(2, 2), stale: true });
+  });
+
+  it("leaves a note on a short word that changed a letter where it was", async () => {
+    await annotations.addNote({ bookId: "b1", position: 1, span: matn(2, 1), body: "x" });
+    await reOcr(BEFORE.replace(...NEW_FIRST_LINE).replace("قال", "قيل"));
+    expect((await onPage()).notes[0]).toMatchObject({ span: matn(2, 1), stale: true });
+  });
+
+  it("keeps an unchanged word matched to itself rather than to a near copy nearby", () => {
+    const side = (source: string) => ({ source, page: parsePage(source) });
+    const before = BEFORE.replace("المركب المفيد", "المركب المركبة المفيد");
+    const after = BEFORE.replace("المركب المفيد", "المركبة المفيد");
+    expect(realignPage({ before: side(before), after: side(after) }).word({ part: "matn", line: 4, word: 5 })).toEqual({ part: "matn", line: 4, word: 4 });
+    expect(realignPage({ before: side(before), after: side(after) }).word({ part: "matn", line: 4, word: 4 })).toBeNull();
+  });
+});
+
 describe("realignPage", () => {
   const side = (source: string) => ({ source, page: parsePage(source) });
 

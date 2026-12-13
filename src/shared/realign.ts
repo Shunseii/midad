@@ -1,4 +1,5 @@
 import { lineText, type Part, type Span, type WordRef, wordsOf } from "./annotations";
+import { foldArabic } from "./arabic";
 import type { TextEdit } from "./corpus";
 import type { Page } from "./page";
 
@@ -12,7 +13,9 @@ import type { Page } from "./page";
  *   them moves to exactly the same word. A pin that ends inside replaced text stretches to cover
  *   the replacement.
  * - Any other change (a re-OCR, a sync) is a word diff of the old and new text: unchanged words are
- *   matched and followed, and pins on words that changed are left for the "Text changed" check.
+ *   matched and followed. Between them, a word that changed only slightly (harakat, hamza seat,
+ *   ة/ه, tatweel, one letter in a longer word) is followed too. Pins on words that changed beyond
+ *   that are left for the "Text changed" check.
  */
 
 export interface WordAt {
@@ -116,15 +119,53 @@ export const editOffsets = ({ before, after, edits }: { before: string; after: s
   };
 };
 
-/** The offset map of a word diff: offsets in unchanged words move with them; others snap to the nearest unchanged word inward. */
+const withinOneEdit = (x: string, y: string): boolean => {
+  if (Math.abs(x.length - y.length) > 1) return false;
+  const [short, long] = x.length <= y.length ? [x, y] : [y, x];
+  let i = 0;
+  while (i < short.length && short[i] === long[i]) i += 1;
+  const rest = short.length === long.length ? short.slice(i + 1) : short.slice(i);
+  return rest === long.slice(i + 1);
+};
+
+/** Words too short to tell a one-letter fix from a different word. */
+const MIN_LETTERS_FOR_ONE_EDIT = 4;
+
+/** The same word with its spelling touched: harakat, hamza seat, ة/ه, tatweel, or one letter of a longer word. */
+export const nearlySameWord = (x: string, y: string): boolean => {
+  const [fx, fy] = [foldArabic(x), foldArabic(y)];
+  if (!fx || !fy) return x === y;
+  if (fx === fy) return true;
+  return Math.min(fx.length, fy.length) >= MIN_LETTERS_FOR_ONE_EDIT && withinOneEdit(fx, fy);
+};
+
+/**
+ * Pairs the words of two texts in order: equal words first, then, between each two equal pairs,
+ * words that are nearly the same, so a near copy never outbids an exact match.
+ */
+export const matchWords = <T extends { text: string }>({ a, b }: { a: T[]; b: T[] }): Map<number, number> => {
+  const exact = matchInOrder({ a, b, same: (x, y) => x.text === y.text });
+  const pairs = new Map<number, number>();
+  const anchors = [[-1, -1], ...exact, [a.length, b.length]];
+  for (let k = 0; k < anchors.length - 1; k++) {
+    const [i0, j0] = anchors[k] as [number, number];
+    const [i1, j1] = anchors[k + 1] as [number, number];
+    if (k > 0) pairs.set(i0, j0);
+    const gap = matchInOrder({ a: a.slice(i0 + 1, i1), b: b.slice(j0 + 1, j1), same: (x, y) => nearlySameWord(x.text, y.text) });
+    for (const [i, j] of gap) pairs.set(i0 + 1 + i, j0 + 1 + j);
+  }
+  return pairs;
+};
+
+/** The offset map of a word diff: offsets in matched words move with them; others snap to the nearest matched word inward. */
 const diffOffsets = ({ before, after }: { before: string; after: string }): OffsetMap => {
   const a = tokensOf(visibleText(before));
   const b = tokensOf(visibleText(after));
-  const pairs = matchInOrder({ a, b, same: (x, y) => x.text === y.text });
+  const pairs = matchWords({ a, b });
   const moved = [...pairs].map(([i, j]) => ({ from: a[i] as Token, to: b[j] as Token }));
   return (offset, side) => {
     const inside = moved.find(({ from }) => offset >= from.start && offset <= from.end);
-    if (inside) return inside.to.start + (offset - inside.from.start);
+    if (inside) return offset === inside.from.end ? inside.to.end : Math.min(inside.to.start + (offset - inside.from.start), inside.to.end);
     if (side === "start") {
       const next = moved.find(({ from }) => from.start >= offset);
       return next ? next.to.start : null;
