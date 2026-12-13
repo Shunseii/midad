@@ -669,7 +669,7 @@
       "type": "frame"
     },
     "07Z114S2": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a2",
       "name": "Page 9",
       "parentId": "DazT5tuH",
@@ -4405,7 +4405,7 @@
       "type": "frame"
     },
     "0zYhJnu0": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a3",
       "name": "Page 14",
       "parentId": "hSjWyEbX",
@@ -37790,7 +37790,7 @@
       "type": "frame"
     },
     "8i88Q0oY": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a3",
       "name": "Page 14",
       "parentId": "WQNV5igc",
@@ -39423,7 +39423,7 @@
       "type": "frame"
     },
     "95bqqTTG": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a2",
       "name": "Page 9",
       "parentId": "fFqXlMIq",
@@ -44031,7 +44031,7 @@
       "type": "text"
     },
     "A9kntkI0": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a0",
       "name": "Page 5",
       "parentId": "h9MLzFjd",
@@ -44883,7 +44883,7 @@
       "type": "text"
     },
     "ANGDJzbE": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a2",
       "name": "Page 9",
       "parentId": "XS6QU9Yp",
@@ -46412,7 +46412,7 @@
       "type": "instance"
     },
     "AnH8BhE3": {
-      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}\n\n&:active {\n  scale: 0.94;\n}",
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}\n\n&:active {\n  scale: 0.94;\n}",
       "index": "a0",
       "name": "IconButton · Close",
       "parentId": "z1AdfsRX",
@@ -55646,7 +55646,7 @@
       "type": "text"
     },
     "CvUEdYRm": {
-      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}\n\n&:active {\n  scale: 0.94;\n}",
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}\n\n&:active {\n  scale: 0.94;\n}",
       "index": "a0",
       "name": "IconButton · Close",
       "parentId": "soINnIKh",
@@ -57669,7 +57669,7 @@
       "type": "frame"
     },
     "DNBnmeTE": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a2",
       "name": "Page 9",
       "parentId": "h9MLzFjd",
@@ -64763,7 +64763,7 @@
       "type": "frame"
     },
     "F7LziUaf": {
-      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}\n\n&:active {\n  scale: 0.94;\n}",
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}\n\n&:active {\n  scale: 0.94;\n}",
       "index": "a0",
       "name": "IconButton · Close",
       "parentId": "B6uVA5mI",
@@ -65525,7 +65525,7 @@
       "type": "instance"
     },
     "FGz77a1b": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a1",
       "name": "Page 6",
       "parentId": "WQNV5igc",
@@ -67579,7 +67579,7 @@
       "type": "text"
     },
     "FkUN9MJd": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a1",
       "name": "Page 6",
       "parentId": "hSjWyEbX",
@@ -68163,7 +68163,7 @@
       "type": "text"
     },
     "FuOc65BC": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a3",
       "name": "Page 14",
       "parentId": "h9MLzFjd",
@@ -74737,7 +74737,7 @@
       "type": "frame"
     },
     "HPgVNMdP": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a2",
       "name": "Page 9",
       "parentId": "hSjWyEbX",
@@ -82065,7 +82065,7 @@
       "type": "text"
     },
     "JB5jSEhU": {
-      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}\n\n&:active {\n  scale: 0.94;\n}",
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}\n\n&:active {\n  scale: 0.94;\n}",
       "index": "a0",
       "name": "IconButton · Close",
       "parentId": "7kh0VTAI",
@@ -88596,7 +88596,7 @@
       "type": "text"
     },
     "KoUxNtjO": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a0",
       "name": "Page 5",
       "parentId": "WQNV5igc",
@@ -94895,7 +94895,7 @@
       "y": 3180
     },
     "MMfKf0eO": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a2",
       "name": "Page 9",
       "parentId": "WQNV5igc",
@@ -95743,7 +95743,7 @@
       "type": "frame"
     },
     "MaFgOZzv": {
-      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}\n\n&:active {\n  scale: 0.94;\n}",
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}\n\n&:active {\n  scale: 0.94;\n}",
       "index": "a0",
       "name": "IconButton · Close",
       "parentId": "FXE8SWer",
@@ -98011,7 +98011,7 @@
       "type": "instance"
     },
     "N6ut7PfV": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a3",
       "name": "Page 14",
       "parentId": "nzYz3Chp",
@@ -100791,7 +100791,7 @@
       "type": "frame"
     },
     "NhuG9Fbs": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a2",
       "name": "Page 9",
       "parentId": "nDUz46li",
@@ -110493,7 +110493,7 @@
       "type": "text"
     },
     "Q3N7kw2r": {
-      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}\n\n&:active {\n  scale: 0.94;\n}",
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}\n\n&:active {\n  scale: 0.94;\n}",
       "index": "a0",
       "name": "IconButton · Close",
       "parentId": "claZ0zXS",
@@ -111724,7 +111724,7 @@
       "type": "text"
     },
     "QHvHDfs3": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a0",
       "name": "Page 5",
       "parentId": "nDUz46li",
@@ -115127,7 +115127,7 @@
       "type": "text"
     },
     "R78NjClu": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a0",
       "name": "Page 5",
       "parentId": "XS6QU9Yp",
@@ -121582,7 +121582,7 @@
       "type": "text"
     },
     "SjIQHOET": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a1",
       "name": "Page 6",
       "parentId": "fFqXlMIq",
@@ -140837,7 +140837,7 @@
       "type": "instance"
     },
     "XA8Myqvv": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a1",
       "name": "Page 6",
       "parentId": "nzYz3Chp",
@@ -148517,7 +148517,7 @@
       "type": "instance"
     },
     "Z2aGxzDJ": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a3",
       "name": "Page 14",
       "parentId": "nDUz46li",
@@ -158150,7 +158150,7 @@
       "type": "text"
     },
     "bSaNYBlb": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a2",
       "name": "Page 9",
       "parentId": "nzYz3Chp",
@@ -162596,7 +162596,7 @@
       "type": "frame"
     },
     "cXfTeSnv": {
-      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}\n\n&:active {\n  scale: 0.94;\n}",
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}\n\n&:active {\n  scale: 0.94;\n}",
       "index": "a0",
       "name": "IconButton · Close",
       "parentId": "Zn4WnENE",
@@ -168195,7 +168195,7 @@
       "type": "frame"
     },
     "e28sRD10": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a0",
       "name": "Page 5",
       "parentId": "fFqXlMIq",
@@ -176638,7 +176638,7 @@
       "type": "text"
     },
     "fwBZ44Pc": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a0",
       "name": "Page 5",
       "parentId": "hSjWyEbX",
@@ -222327,7 +222327,7 @@
       "type": "text"
     },
     "qxB3w6cj": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a0",
       "name": "Page 5",
       "parentId": "nzYz3Chp",
@@ -224407,7 +224407,7 @@
       "type": "icon"
     },
     "rPJOuYWJ": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a0",
       "name": "Page 5",
       "parentId": "DazT5tuH",
@@ -224625,7 +224625,7 @@
       "type": "instance"
     },
     "rRbaaVtn": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a1",
       "name": "Page 6",
       "parentId": "DazT5tuH",
@@ -233118,7 +233118,7 @@
       "type": "frame"
     },
     "tLyneCtm": {
-      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}\n\n&:active {\n  scale: 0.94;\n}",
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}\n\n&:active {\n  scale: 0.94;\n}",
       "index": "a0",
       "name": "IconButton · Close",
       "parentId": "5Wxxkbs2",
@@ -234173,7 +234173,7 @@
       "type": "frame"
     },
     "tcPcVrlt": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a1",
       "name": "Page 6",
       "parentId": "XS6QU9Yp",
@@ -248270,7 +248270,7 @@
       "type": "frame"
     },
     "wvTeWvsE": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a1",
       "name": "Page 6",
       "parentId": "h9MLzFjd",
@@ -248760,7 +248760,7 @@
       "type": "frame"
     },
     "x1WMqBnE": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a3",
       "name": "Page 14",
       "parentId": "XS6QU9Yp",
@@ -251432,7 +251432,7 @@
       "type": "frame"
     },
     "xcQ3x6Tx": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a3",
       "name": "Page 14",
       "parentId": "DazT5tuH",
@@ -257304,7 +257304,7 @@
       "type": "icon"
     },
     "z6Y53pRP": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a3",
       "name": "Page 14",
       "parentId": "fFqXlMIq",
@@ -258635,7 +258635,7 @@
       "type": "icon"
     },
     "zUXxdeLl": {
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in oklab, {color.ink} 8%, transparent);\n}",
       "index": "a1",
       "name": "Page 6",
       "parentId": "nDUz46li",
