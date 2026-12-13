@@ -1891,6 +1891,17 @@
       },
       "type": "frame"
     },
+    "0Q9BRGA4": {
+      "index": "a0",
+      "name": "Legend · Removed",
+      "parentId": "l72octX5",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": "{spacing.1}"
+      },
+      "type": "frame"
+    },
     "0QhR8n4p": {
       "index": "a1",
       "name": "Line 2",
@@ -2712,6 +2723,20 @@
         "position": "absolute",
         "top": 0,
         "width": 8
+      },
+      "type": "frame"
+    },
+    "0bxZJxdr": {
+      "css": "transition:\n  opacity {transition.duration-panel} {ease.out} 0ms,\n  translate {transition.duration-panel} {ease.out} 0ms;\n\n@starting-style {\n  opacity: 0;\n  translate: 0 6px;\n}",
+      "index": "a0",
+      "name": "Page 12",
+      "parentId": "8OtOMHSc",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": "{spacing.2}",
+        "min-height": 36,
+        "padding": "{spacing.1.5} {spacing.1}"
       },
       "type": "frame"
     },
@@ -3787,6 +3812,18 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "0ufNckpL": {
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}\n\n&:active {\n  scale: 0.98;\n}\n\n&:focus-visible {\n  outline: 2px solid {color.accent};\n  outline-offset: 1px;\n}",
+      "index": "a4",
+      "name": "Disclosure",
+      "parentId": "wereYIjU",
+      "style": {
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "padding": "{spacing.1}"
+      },
+      "type": "frame"
     },
     "0ufuzAlT": {
       "componentId": "RV1DOgzp",
@@ -5360,6 +5397,17 @@
       },
       "type": "frame"
     },
+    "1IDFthjP": {
+      "content": "والتنوين",
+      "index": "a5",
+      "name": "Word",
+      "parentId": "kCDCDsP4",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
+    },
     "1IEi3E0U": {
       "content": "دْ",
       "index": "a4",
@@ -6677,6 +6725,19 @@
       },
       "type": "instance"
     },
+    "1bpdo09z": {
+      "componentId": "ua9C67i7",
+      "index": "a0",
+      "name": "Button",
+      "parentId": "O1UaikHH",
+      "props": {
+        "label": "Done",
+        "size": "sm",
+        "variant": "primary",
+        "withIcon": "no"
+      },
+      "type": "instance"
+    },
     "1cEpauxr": {
       "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
       "index": "a1",
@@ -6701,6 +6762,17 @@
         "width": "100%"
       },
       "type": "instance"
+    },
+    "1cTL68o0": {
+      "index": "a0",
+      "name": "Header",
+      "parentId": "SSQDOEJc",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.1}"
+      },
+      "type": "frame"
     },
     "1ccPXV2x": {
       "index": "a004",
@@ -6776,6 +6848,24 @@
         "shape": "line"
       },
       "type": "instance"
+    },
+    "1ePXpzf5": {
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  border-color {transition.duration-press} {ease.out};",
+      "index": "a0",
+      "name": "Checkbox",
+      "parentId": "wereYIjU",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface}",
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.sm}",
+        "display": "flex",
+        "flex-shrink": 0,
+        "height": 14,
+        "justify-content": "center",
+        "width": 14
+      },
+      "type": "frame"
     },
     "1f4WZHVx": {
       "index": "aVVV",
@@ -8431,6 +8521,21 @@
       },
       "type": "text"
     },
+    "26xVPfmJ": {
+      "css": "transition: rotate {transition.duration-pop} {ease.out};",
+      "icon": "chevron-right",
+      "index": "a0",
+      "name": "Chevron",
+      "parentId": "2R802ocI",
+      "set": "lucide",
+      "style": {
+        "color": "{color.ink-3}",
+        "flex-shrink": 0,
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
+    },
     "27MzGVDN": {
       "index": "a002",
       "name": "Spacer",
@@ -9230,6 +9335,17 @@
       },
       "type": "text"
     },
+    "2HTKQaI3": {
+      "content": "Page 12",
+      "index": "a0",
+      "name": "Label",
+      "parentId": "0bxZJxdr",
+      "style": {
+        "font-size": "{text.sm}",
+        "width": 64
+      },
+      "type": "text"
+    },
     "2HXDTUhm": {
       "content": "بابُ الكلامِ",
       "index": "a002",
@@ -9889,6 +10005,18 @@
       "parentId": "KVYTnlV1",
       "style": {
         "flex": 1
+      },
+      "type": "frame"
+    },
+    "2R802ocI": {
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}\n\n&:active {\n  scale: 0.98;\n}\n\n&:focus-visible {\n  outline: 2px solid {color.accent};\n  outline-offset: 1px;\n}",
+      "index": "a3",
+      "name": "Disclosure",
+      "parentId": "8nJTZv9W",
+      "style": {
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "padding": "{spacing.1}"
       },
       "type": "frame"
     },
@@ -11278,6 +11406,22 @@
       },
       "type": "text"
     },
+    "2kWkOIPo": {
+      "css": "transition:\n  opacity {transition.duration-pop} {ease.out},\n  translate {transition.duration-pop} {ease.out};\n\n@starting-style {\n  opacity: 0;\n  translate: 0 -4px;\n}",
+      "index": "a1",
+      "name": "Diff",
+      "parentId": "zWJB595D",
+      "style": {
+        "background": "{color.bg}",
+        "border-radius": "{radius.lg}",
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.2}",
+        "margin-inline-start": "{spacing.6}",
+        "padding": "{spacing.3}"
+      },
+      "type": "frame"
+    },
     "2kq6eT49": {
       "index": "a3V",
       "name": "Note corner · end",
@@ -11973,6 +12117,19 @@
         "line-height": "52px"
       },
       "type": "text"
+    },
+    "2tqrGEki": {
+      "componentId": "tkp520KP",
+      "index": "a3",
+      "name": "Skeleton",
+      "parentId": "IMZH4RyC",
+      "props": {
+        "shape": "line"
+      },
+      "style": {
+        "width": "70%"
+      },
+      "type": "instance"
     },
     "2u2yuTwt": {
       "index": "a008",
@@ -12846,6 +13003,18 @@
       },
       "type": "text"
     },
+    "35btxXdj": {
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}\n\n&:active {\n  scale: 0.98;\n}\n\n&:focus-visible {\n  outline: 2px solid {color.accent};\n  outline-offset: 1px;\n}",
+      "index": "a4",
+      "name": "Disclosure",
+      "parentId": "oRUbC86c",
+      "style": {
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "padding": "{spacing.1}"
+      },
+      "type": "frame"
+    },
     "35cbVPvz": {
       "index": "a001",
       "name": "Page column",
@@ -13129,6 +13298,19 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "39sQrghH": {
+      "componentId": "tkp520KP",
+      "index": "a0",
+      "name": "Skeleton",
+      "parentId": "IMZH4RyC",
+      "props": {
+        "shape": "line"
+      },
+      "style": {
+        "width": 180
+      },
+      "type": "instance"
     },
     "3A1pN2Ld": {
       "css": "transition: border-color 150ms {ease.out};\n\n&:hover {\n  border-color: {color.ink-3};\n}",
@@ -14248,6 +14430,20 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "3P4hA72P": {
+      "css": "transition:\n  opacity {transition.duration-panel} {ease.out} 0ms,\n  translate {transition.duration-panel} {ease.out} 0ms;\n\n@starting-style {\n  opacity: 0;\n  translate: 0 6px;\n}",
+      "index": "a0",
+      "name": "Page 15",
+      "parentId": "PygYuAwD",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": "{spacing.2}",
+        "min-height": 36,
+        "padding": "{spacing.1.5} {spacing.1}"
+      },
+      "type": "frame"
     },
     "3PSMdQ5E": {
       "content": "3 of 24",
@@ -16387,6 +16583,17 @@
       },
       "type": "frame"
     },
+    "3zZozZb5": {
+      "content": "Sync with corpus",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "h9m89JOA",
+      "style": {
+        "font-size": "{text.lg}",
+        "font-weight": 600
+      },
+      "type": "text"
+    },
     "3zd6klqz": {
       "index": "a0",
       "name": "Line number",
@@ -16797,6 +17004,21 @@
         "width": 10
       },
       "type": "frame"
+    },
+    "45DXh6WX": {
+      "index": "b09",
+      "name": "Corpus sync · Overwritten · Text changed",
+      "style": {
+        "align-items": "center",
+        "background": "{color.bg}",
+        "display": "flex",
+        "height": 620,
+        "justify-content": "center",
+        "width": 720
+      },
+      "type": "frame",
+      "x": 4300,
+      "y": 20000
     },
     "467FtwJ2": {
       "index": "a001",
@@ -20959,6 +21181,17 @@
       },
       "type": "frame"
     },
+    "54vrBf6O": {
+      "index": "a0",
+      "name": "Header",
+      "parentId": "sKcVMdoR",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.1}"
+      },
+      "type": "frame"
+    },
     "553B4Q3J": {
       "index": "a001",
       "name": "Body",
@@ -23087,6 +23320,21 @@
         "padding": "4px 10px"
       },
       "type": "frame"
+    },
+    "5dW4o1OJ": {
+      "css": "transition:\n  scale {transition.duration-pop} {ease.out} 120ms,\n  opacity {transition.duration-pop} {ease.out} 120ms;\n\n@starting-style {\n  scale: 0.6;\n  opacity: 0;\n}",
+      "icon": "check",
+      "index": "a1",
+      "name": "Done",
+      "parentId": "3P4hA72P",
+      "set": "lucide",
+      "style": {
+        "color": "{color.ok}",
+        "flex-shrink": 0,
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
     },
     "5dcum58D": {
       "css": "transition:\n  color {transition.duration-press} {ease.out},\n  scale {transition.duration-press} {ease.out},\n  opacity {transition.duration-press} {ease.out};\ncursor: pointer;\n\n&:hover, &:focus-visible, &[data-state=\"active\"] {\n  color: {color.accent};\n  opacity: 1;\n}\n\n&:active {\n  scale: 0.92;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: color, opacity;\n}",
@@ -26779,6 +27027,17 @@
       },
       "type": "text"
     },
+    "6Zbo80h4": {
+      "content": "Page 21",
+      "index": "a0",
+      "name": "Label",
+      "parentId": "aIu3dbmK",
+      "style": {
+        "font-size": "{text.sm}",
+        "width": 64
+      },
+      "type": "text"
+    },
     "6aDw5KRG": {
       "index": "ak",
       "name": "Highlight dot",
@@ -26852,6 +27111,17 @@
         "text-align": "right"
       },
       "type": "frame"
+    },
+    "6cCBTo1e": {
+      "content": "فالاسم",
+      "index": "a0",
+      "name": "Word",
+      "parentId": "kCDCDsP4",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
     },
     "6cIbRrjy": {
       "content": "Continue reading",
@@ -27660,6 +27930,21 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "6oURwzMQ": {
+      "index": "b06",
+      "name": "Corpus sync · Loading",
+      "style": {
+        "align-items": "center",
+        "background": "{color.bg}",
+        "display": "flex",
+        "height": 620,
+        "justify-content": "center",
+        "width": 720
+      },
+      "type": "frame",
+      "x": 280,
+      "y": 20000
     },
     "6oVedkNg": {
       "index": "a008",
@@ -34286,6 +34571,16 @@
       },
       "type": "frame"
     },
+    "8OtOMHSc": {
+      "index": "a1",
+      "name": "Page list",
+      "parentId": "Hb9rXD51",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column"
+      },
+      "type": "frame"
+    },
     "8P4d1zXq": {
       "componentId": "v8FmfBf5",
       "index": "a1",
@@ -34717,6 +35012,18 @@
         "font-size": 12,
         "font-weight": 400,
         "line-height": "16px"
+      },
+      "type": "text"
+    },
+    "8WyT62jq": {
+      "content": "2 words changed",
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "8nJTZv9W",
+      "style": {
+        "color": "{color.ink-3}",
+        "flex": 1,
+        "font-size": "{text.xs}"
       },
       "type": "text"
     },
@@ -35884,6 +36191,20 @@
         "width": 12
       },
       "type": "icon"
+    },
+    "8nJTZv9W": {
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "index": "a0",
+      "name": "Row",
+      "parentId": "OmZnLwrb",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "gap": "{spacing.2}",
+        "padding": "{spacing.1}"
+      },
+      "type": "frame"
     },
     "8nZ0Y0St": {
       "index": "a0",
@@ -37834,7 +38155,7 @@
         "width": 720
       },
       "type": "frame",
-      "x": 280,
+      "x": 1900,
       "y": 20000
     },
     "9HA6irqg": {
@@ -38298,6 +38619,17 @@
         "width": 6
       },
       "type": "frame"
+    },
+    "9QIXQo12": {
+      "content": "Sync with corpus",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "54vrBf6O",
+      "style": {
+        "font-size": "{text.lg}",
+        "font-weight": 600
+      },
+      "type": "text"
     },
     "9QWeMBac": {
       "index": "a1",
@@ -41308,6 +41640,17 @@
       },
       "type": "frame"
     },
+    "A8QdgmeP": {
+      "index": "a1",
+      "name": "Page list",
+      "parentId": "lJ5UlcQT",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.1}"
+      },
+      "type": "frame"
+    },
     "A8aF02J1": {
       "index": "b06",
       "name": "Note dot",
@@ -44005,6 +44348,21 @@
       },
       "type": "frame"
     },
+    "AsoNpoIE": {
+      "css": "transition:\n  scale {transition.duration-pop} {ease.out} 160ms,\n  opacity {transition.duration-pop} {ease.out} 160ms;\n\n@starting-style {\n  scale: 0.6;\n  opacity: 0;\n}",
+      "icon": "check",
+      "index": "a1",
+      "name": "Done",
+      "parentId": "DtrqgKV1",
+      "set": "lucide",
+      "style": {
+        "color": "{color.ok}",
+        "flex-shrink": 0,
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
+    },
     "AtDRWrri": {
       "content": "3",
       "index": "a000",
@@ -45591,6 +45949,20 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "BGTDaJow": {
+      "content": "المركَّب",
+      "css": "transition: background-color {transition.duration-sweep} {ease.out} 40ms;\n\n@starting-style {\n  background-color: transparent;\n}",
+      "index": "a4",
+      "name": "Added word",
+      "parentId": "wdlgVeGt",
+      "style": {
+        "background": "{color.ok-soft}",
+        "border-radius": "{radius.sm}",
+        "color": "{color.ok}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
     },
     "BH5hTXFz": {
       "index": "a0",
@@ -47237,6 +47609,17 @@
         "font-weight": 400,
         "line-height": "28px",
         "text-align": "right"
+      },
+      "type": "text"
+    },
+    "Bb8Wt7dC": {
+      "content": "Added",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "MS1yj7Ym",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}"
       },
       "type": "text"
     },
@@ -50489,6 +50872,24 @@
       },
       "type": "frame"
     },
+    "CO2wH0Sh": {
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  border-color {transition.duration-press} {ease.out};",
+      "index": "a0",
+      "name": "Checkbox",
+      "parentId": "oRUbC86c",
+      "style": {
+        "align-items": "center",
+        "background": "{color.accent}",
+        "border": "1px solid {color.accent}",
+        "border-radius": "{radius.sm}",
+        "display": "flex",
+        "flex-shrink": 0,
+        "height": 14,
+        "justify-content": "center",
+        "width": 14
+      },
+      "type": "frame"
+    },
     "CO5aWQd9": {
       "content": "ةِ",
       "index": "a00007",
@@ -52212,6 +52613,16 @@
         "flex": 1
       },
       "type": "frame"
+    },
+    "CrSTNB4F": {
+      "content": "Page 12",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "oRUbC86c",
+      "style": {
+        "font-size": "{text.sm}"
+      },
+      "type": "text"
     },
     "CrrMkylU": {
       "index": "a004",
@@ -55793,6 +56204,17 @@
       },
       "type": "icon"
     },
+    "DmRGckEd": {
+      "content": "Removed",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "0Q9BRGA4",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}"
+      },
+      "type": "text"
+    },
     "DmT2gPQr": {
       "css": "transition: transform {transition.duration-panel} {ease.out};",
       "index": "a0",
@@ -56267,6 +56689,20 @@
         "width": 14
       },
       "type": "icon"
+    },
+    "DtrqgKV1": {
+      "css": "transition:\n  opacity {transition.duration-panel} {ease.out} 40ms,\n  translate {transition.duration-panel} {ease.out} 40ms;\n\n@starting-style {\n  opacity: 0;\n  translate: 0 6px;\n}",
+      "index": "a1",
+      "name": "Page 34",
+      "parentId": "PygYuAwD",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": "{spacing.2}",
+        "min-height": 36,
+        "padding": "{spacing.1.5} {spacing.1}"
+      },
+      "type": "frame"
     },
     "Du4B8yPD": {
       "content": "يصلحُ",
@@ -58776,6 +59212,18 @@
         "align-items": "center",
         "display": "flex",
         "justify-content": "flex-end"
+      },
+      "type": "frame"
+    },
+    "EWwPrRo7": {
+      "index": "a0",
+      "name": "Swatch",
+      "parentId": "pLY4WUTc",
+      "style": {
+        "border-bottom": "2px dotted {color.accent}",
+        "border-radius": 0,
+        "height": 6,
+        "width": 16
       },
       "type": "frame"
     },
@@ -63922,6 +64370,18 @@
       },
       "type": "frame"
     },
+    "Fp94Ecve": {
+      "content": "Nothing to fix",
+      "index": "a2",
+      "name": "Status",
+      "parentId": "nhEz9Rli",
+      "style": {
+        "color": "{color.ink-3}",
+        "flex": 1,
+        "font-size": "{text.xs}"
+      },
+      "type": "text"
+    },
     "FptuSVcb": {
       "componentId": "RV1DOgzp",
       "index": "a000",
@@ -65469,6 +65929,18 @@
         "font-size": 12,
         "font-weight": 400,
         "line-height": "16px"
+      },
+      "type": "text"
+    },
+    "GChiMgzU": {
+      "content": "1 annotation flagged Text changed",
+      "index": "a2",
+      "name": "Status",
+      "parentId": "aIu3dbmK",
+      "style": {
+        "color": "{color.warn}",
+        "flex": 1,
+        "font-size": "{text.xs}"
       },
       "type": "text"
     },
@@ -67281,6 +67753,17 @@
         "width": 14
       },
       "type": "frame"
+    },
+    "Gffas9kG": {
+      "content": "وأقسامه",
+      "index": "a0",
+      "name": "Word",
+      "parentId": "b7RbYUHo",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
     },
     "GgIKSlJq": {
       "index": "a001",
@@ -71068,6 +71551,20 @@
       },
       "type": "instance"
     },
+    "Hb9rXD51": {
+      "index": "a1",
+      "name": "Overwritten pages",
+      "parentId": "thx4yTtH",
+      "style": {
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.xl}",
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.3}",
+        "padding": "{spacing.4}"
+      },
+      "type": "frame"
+    },
     "HbDbcImn": {
       "index": "a1",
       "name": "TOC · كتاب الطهارة(١)",
@@ -71713,6 +72210,17 @@
         "height": 1
       },
       "type": "frame"
+    },
+    "HlfI6Ebd": {
+      "content": "شرح العقيدة الطحاوية. Your copy only changes when you choose to pull or overwrite.",
+      "index": "a1",
+      "name": "Description",
+      "parentId": "vUQmfV3A",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-size": "{text.sm}"
+      },
+      "type": "text"
     },
     "Hm2VyphV": {
       "css": "transform-origin: center;\ntransition:\n  scale {transition.duration-sweep} {ease.out},\n  opacity {transition.duration-sweep} {ease.out};\n\n@starting-style {\n  scale: 1 0;\n  opacity: 0;\n}\n\n*:hover > & {\n  scale: 1 1.25;\n}\n\n&[data-state=\"removed\"] {\n  scale: 1 0;\n  opacity: 0;\n  transition-duration: {transition.duration-pop-exit};\n  transition-timing-function: {ease.in};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition-property: opacity;\n\n  @starting-style {\n    scale: 1;\n  }\n}",
@@ -72998,6 +73506,22 @@
       },
       "type": "text"
     },
+    "I5jFwttW": {
+      "content": "وفعل",
+      "index": "a3",
+      "name": "Word · Note",
+      "parentId": "b7RbYUHo",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}",
+        "text-decoration": "underline",
+        "text-decoration-color": "{color.accent}",
+        "text-decoration-style": "dotted",
+        "text-decoration-thickness": "2px",
+        "text-underline-offset": "6px"
+      },
+      "type": "text"
+    },
     "I60ErK2M": {
       "index": "a000",
       "name": "Panel header",
@@ -74033,6 +74557,20 @@
         "font-size": "{text.sm}",
         "gap": "{spacing.2}",
         "padding": "{spacing.1}"
+      },
+      "type": "frame"
+    },
+    "IMZH4RyC": {
+      "index": "a1",
+      "name": "Changed pages",
+      "parentId": "y3me7lAR",
+      "style": {
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.xl}",
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.3}",
+        "padding": "{spacing.4}"
       },
       "type": "frame"
     },
@@ -75668,6 +76206,17 @@
         "font-size": 15,
         "font-weight": 400,
         "line-height": "24px"
+      },
+      "type": "text"
+    },
+    "IlBPAEuU": {
+      "content": "Overwriting replaces your copy of the page with the corpus text. Open a page to see what changed and which of your annotations sit on it.",
+      "index": "a1",
+      "name": "Hint",
+      "parentId": "lknOczFD",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}"
       },
       "type": "text"
     },
@@ -78572,6 +79121,18 @@
         "width": 5
       },
       "type": "frame"
+    },
+    "JUGSi5Oe": {
+      "content": "Nothing to fix",
+      "index": "a2",
+      "name": "Status",
+      "parentId": "DtrqgKV1",
+      "style": {
+        "color": "{color.ink-3}",
+        "flex": 1,
+        "font-size": "{text.xs}"
+      },
+      "type": "text"
     },
     "JUWpuWgq": {
       "index": "a3V",
@@ -83097,6 +83658,18 @@
       },
       "type": "text"
     },
+    "Kif6Vt6b": {
+      "content": "اللفظ",
+      "index": "a2",
+      "name": "Word · Highlight",
+      "parentId": "wdlgVeGt",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "box-shadow": "inset 0 -0.55em 0 {color.mark-1}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
+    },
     "Kizptjmi": {
       "index": "Za000",
       "name": "Line number",
@@ -83126,6 +83699,17 @@
         "text-align": "right"
       },
       "type": "frame"
+    },
+    "KjA02qZy": {
+      "content": "جاء",
+      "index": "a5",
+      "name": "Word",
+      "parentId": "b7RbYUHo",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
     },
     "KjEpgo51": {
       "css": "view-transition-name: reader-header;",
@@ -85665,6 +86249,18 @@
         "font-weight": 400,
         "line-height": "28px",
         "text-align": "right"
+      },
+      "type": "text"
+    },
+    "LM3jW6rK": {
+      "content": "2 annotations flagged Text changed",
+      "index": "a2",
+      "name": "Status",
+      "parentId": "0bxZJxdr",
+      "style": {
+        "color": "{color.warn}",
+        "flex": 1,
+        "font-size": "{text.xs}"
       },
       "type": "text"
     },
@@ -88866,6 +89462,17 @@
       },
       "type": "text"
     },
+    "MDY4DBFO": {
+      "content": "Every annotation on these pages is still on its words.",
+      "index": "a1",
+      "name": "Hint",
+      "parentId": "trmPiotC",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}"
+      },
+      "type": "text"
+    },
     "MDcstAmu": {
       "index": "a004",
       "name": "Spacer",
@@ -89244,6 +89851,21 @@
         "line-height": "52px"
       },
       "type": "text"
+    },
+    "MJ3puQSk": {
+      "css": "transition: rotate {transition.duration-pop} {ease.out};",
+      "icon": "chevron-right",
+      "index": "a0",
+      "name": "Chevron",
+      "parentId": "0ufNckpL",
+      "set": "lucide",
+      "style": {
+        "color": "{color.ink-3}",
+        "flex-shrink": 0,
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
     },
     "MJQsaVij": {
       "content": "المفيدُ بالوضعِ",
@@ -89761,6 +90383,17 @@
       },
       "type": "frame"
     },
+    "MS1yj7Ym": {
+      "index": "a1",
+      "name": "Legend · Added",
+      "parentId": "l72octX5",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": "{spacing.1}"
+      },
+      "type": "frame"
+    },
     "MSIMPlac": {
       "componentId": "RV1DOgzp",
       "index": "a004V",
@@ -90182,6 +90815,18 @@
         "display": "inline"
       },
       "type": "text"
+    },
+    "MZkv4QTK": {
+      "index": "a0",
+      "name": "Swatch",
+      "parentId": "zrefWgTg",
+      "style": {
+        "background": "{color.mark-1}",
+        "border-radius": 3,
+        "height": 10,
+        "width": 16
+      },
+      "type": "frame"
     },
     "MZlqIIVB": {
       "index": "a000",
@@ -94552,6 +95197,18 @@
       },
       "type": "frame"
     },
+    "NaON08Tp": {
+      "index": "a0",
+      "name": "Swatch",
+      "parentId": "0Q9BRGA4",
+      "style": {
+        "background": "{color.danger-soft}",
+        "border-radius": 3,
+        "height": 10,
+        "width": 16
+      },
+      "type": "frame"
+    },
     "NafqgC46": {
       "index": "Za000",
       "name": "Line number",
@@ -96356,6 +97013,16 @@
       },
       "type": "text"
     },
+    "O1UaikHH": {
+      "index": "a2",
+      "name": "Actions",
+      "parentId": "thx4yTtH",
+      "style": {
+        "display": "flex",
+        "justify-content": "flex-end"
+      },
+      "type": "frame"
+    },
     "O1VpyHy5": {
       "index": "a1",
       "name": "Segmented control",
@@ -96691,6 +97358,18 @@
         "color": "{color.ink-3}",
         "font-family": "{font.body}",
         "font-size": 12
+      },
+      "type": "text"
+    },
+    "O7qtlnGz": {
+      "content": "1 word changed",
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "wereYIjU",
+      "style": {
+        "color": "{color.ink-3}",
+        "flex": 1,
+        "font-size": "{text.xs}"
       },
       "type": "text"
     },
@@ -98194,6 +98873,17 @@
       },
       "type": "text"
     },
+    "OWLR4n0a": {
+      "content": "Overwrote 2 pages",
+      "index": "a0",
+      "name": "Count",
+      "parentId": "trmPiotC",
+      "style": {
+        "font-size": "{text.sm}",
+        "font-weight": 500
+      },
+      "type": "text"
+    },
     "OWMNdvtI": {
       "index": "a1",
       "name": "Ornament",
@@ -99254,6 +99944,17 @@
       },
       "type": "frame"
     },
+    "OmZnLwrb": {
+      "index": "a1",
+      "name": "Page 15",
+      "parentId": "A8QdgmeP",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.2}"
+      },
+      "type": "frame"
+    },
     "OmbTiBOC": {
       "content": "5",
       "index": "a000",
@@ -99297,6 +99998,17 @@
         "padding": "4px 10px"
       },
       "type": "frame"
+    },
+    "OnM4wPg4": {
+      "content": "Sync with corpus",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "vUQmfV3A",
+      "style": {
+        "font-size": "{text.lg}",
+        "font-weight": 600
+      },
+      "type": "text"
     },
     "OoVSq5Fk": {
       "content": "بابُ الكلامِ",
@@ -103925,12 +104637,33 @@
       },
       "type": "frame"
     },
+    "Py3ROpgV": {
+      "content": "Your note",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "pLY4WUTc",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}"
+      },
+      "type": "text"
+    },
     "PyG79kTu": {
       "index": "a004",
       "name": "Spacer",
       "parentId": "CUtfH8TA",
       "style": {
         "flex": 1
+      },
+      "type": "frame"
+    },
+    "PygYuAwD": {
+      "index": "a1",
+      "name": "Page list",
+      "parentId": "bhQQNi4U",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column"
       },
       "type": "frame"
     },
@@ -105800,6 +106533,21 @@
       },
       "type": "text"
     },
+    "QNUNoJu5": {
+      "index": "b07",
+      "name": "Corpus sync · Up to date",
+      "style": {
+        "align-items": "center",
+        "background": "{color.bg}",
+        "display": "flex",
+        "height": 620,
+        "justify-content": "center",
+        "width": 720
+      },
+      "type": "frame",
+      "x": 1100,
+      "y": 20000
+    },
     "QO3obqbq": {
       "content": "2",
       "index": "a0",
@@ -106130,6 +106878,17 @@
         "font-size": 12,
         "font-weight": 400,
         "line-height": "16px"
+      },
+      "type": "text"
+    },
+    "QTHwXU11": {
+      "content": "هو",
+      "index": "a1",
+      "name": "Word",
+      "parentId": "wdlgVeGt",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}"
       },
       "type": "text"
     },
@@ -106646,6 +107405,17 @@
         "font-weight": 400,
         "line-height": "28px",
         "text-align": "right"
+      },
+      "type": "text"
+    },
+    "Qclu96R0": {
+      "content": "شرح العقيدة الطحاوية. Your copy only changes when you choose to pull or overwrite.",
+      "index": "a1",
+      "name": "Description",
+      "parentId": "1cTL68o0",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-size": "{text.sm}"
       },
       "type": "text"
     },
@@ -108204,6 +108974,16 @@
         "font-size": 14
       },
       "type": "text"
+    },
+    "R0yXVbQu": {
+      "index": "a2",
+      "name": "Actions",
+      "parentId": "Y2LQd3dY",
+      "style": {
+        "display": "flex",
+        "justify-content": "flex-end"
+      },
+      "type": "frame"
     },
     "R1MmswLg": {
       "index": "a001",
@@ -111932,7 +112712,7 @@
         "width": 720
       },
       "type": "frame",
-      "x": 1100,
+      "x": 2700,
       "y": 20000
     },
     "RzXvjuTG": {
@@ -112187,6 +112967,17 @@
         "position": "absolute",
         "text-indent": 0,
         "top": 0
+      },
+      "type": "text"
+    },
+    "S3zMW5wA": {
+      "content": "لمعنى",
+      "index": "a6",
+      "name": "Word",
+      "parentId": "b7RbYUHo",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}"
       },
       "type": "text"
     },
@@ -112515,6 +113306,16 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "SBFLaNuG": {
+      "content": "Page 21",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "wereYIjU",
+      "style": {
+        "font-size": "{text.sm}"
+      },
+      "type": "text"
     },
     "SBUqLoqK": {
       "componentId": "RV1DOgzp",
@@ -113672,6 +114473,23 @@
       },
       "type": "text"
     },
+    "SSQDOEJc": {
+      "index": "a0",
+      "name": "Dialog",
+      "parentId": "QNUNoJu5",
+      "style": {
+        "background": "{color.surface}",
+        "border-radius": "{radius.2xl}",
+        "box-shadow": "var(--elevation-float)",
+        "color": "{color.ink}",
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.5}",
+        "padding": "{spacing.6}",
+        "width": 560
+      },
+      "type": "frame"
+    },
     "SSbPvlMM": {
       "index": "a01",
       "name": "Highlight",
@@ -114328,6 +115146,20 @@
         "min-width": 0
       },
       "type": "frame"
+    },
+    "Sfu9DEgx": {
+      "content": "وحرف",
+      "css": "transition: background-color {transition.duration-sweep} {ease.out} 80ms;\n\n@starting-style {\n  background-color: transparent;\n}",
+      "index": "a4",
+      "name": "Added word",
+      "parentId": "b7RbYUHo",
+      "style": {
+        "background": "{color.ok-soft}",
+        "border-radius": "{radius.sm}",
+        "color": "{color.ok}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
     },
     "SgT9Vdcs": {
       "index": "a5",
@@ -115659,6 +116491,17 @@
       },
       "type": "text"
     },
+    "SzQ7Sdam": {
+      "content": "بالوضع",
+      "index": "a6",
+      "name": "Word",
+      "parentId": "wdlgVeGt",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
+    },
     "SzSz2P6V": {
       "index": "a3",
       "name": "Shelf",
@@ -116068,6 +116911,17 @@
         "font-variant-numeric": "tabular-nums",
         "font-weight": 400,
         "line-height": "16px"
+      },
+      "type": "text"
+    },
+    "T4X8zz70": {
+      "content": "3 pages differ from the corpus",
+      "index": "a0",
+      "name": "Count",
+      "parentId": "lknOczFD",
+      "style": {
+        "font-size": "{text.sm}",
+        "font-weight": 500
       },
       "type": "text"
     },
@@ -116959,6 +117813,17 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "THS0RhEW": {
+      "content": "Your highlight",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "zrefWgTg",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}"
+      },
+      "type": "text"
     },
     "THaicb70": {
       "content": "Check clocks",
@@ -119098,6 +119963,22 @@
       },
       "type": "frame"
     },
+    "Tlp1OIz2": {
+      "css": "transition: rotate {transition.duration-pop} {ease.out};",
+      "icon": "chevron-right",
+      "index": "a0",
+      "name": "Chevron",
+      "parentId": "35btxXdj",
+      "set": "lucide",
+      "style": {
+        "color": "{color.ink-3}",
+        "flex-shrink": 0,
+        "height": 14,
+        "rotate": "90deg",
+        "width": 14
+      },
+      "type": "icon"
+    },
     "Tlp5DmS0": {
       "index": "a3V",
       "name": "Note corner · end",
@@ -119634,6 +120515,22 @@
         "flex": 1
       },
       "type": "frame"
+    },
+    "TszdZEbT": {
+      "content": "اسم",
+      "index": "a2",
+      "name": "Word · Note",
+      "parentId": "b7RbYUHo",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}",
+        "text-decoration": "underline",
+        "text-decoration-color": "{color.accent}",
+        "text-decoration-style": "dotted",
+        "text-decoration-thickness": "2px",
+        "text-underline-offset": "6px"
+      },
+      "type": "text"
     },
     "Tt5JFYur": {
       "content": "، ",
@@ -123460,6 +124357,17 @@
       },
       "type": "text"
     },
+    "UnFj8kze": {
+      "content": "Page 15",
+      "index": "a0",
+      "name": "Label",
+      "parentId": "nhEz9Rli",
+      "style": {
+        "font-size": "{text.sm}",
+        "width": 64
+      },
+      "type": "text"
+    },
     "UnKcs4bs": {
       "content": "مقدمة",
       "index": "a002",
@@ -125231,6 +126139,18 @@
       },
       "type": "frame"
     },
+    "VEZp2I0t": {
+      "content": "5 words changed",
+      "index": "a2",
+      "name": "Meta",
+      "parentId": "oRUbC86c",
+      "style": {
+        "color": "{color.ink-3}",
+        "flex": 1,
+        "font-size": "{text.xs}"
+      },
+      "type": "text"
+    },
     "VEh5nZxD": {
       "css": "transition: transform {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  transform: scaleY(1.6);\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
       "index": "aU",
@@ -125995,6 +126915,17 @@
         "font-size": 26,
         "font-weight": 400,
         "line-height": "52px"
+      },
+      "type": "text"
+    },
+    "VQENyXyk": {
+      "content": "يعرف",
+      "index": "a1",
+      "name": "Word",
+      "parentId": "kCDCDsP4",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}"
       },
       "type": "text"
     },
@@ -130024,6 +130955,17 @@
         "gap": "{spacing.1.5}"
       },
       "type": "frame"
+    },
+    "WUzQHSsG": {
+      "content": "Touches 1 annotation",
+      "index": "a3",
+      "name": "Touches",
+      "parentId": "wereYIjU",
+      "style": {
+        "color": "{color.warn}",
+        "font-size": "{text.xs}"
+      },
+      "type": "text"
     },
     "WV0XjiGW": {
       "content": "3",
@@ -134697,6 +135639,19 @@
       },
       "type": "instance"
     },
+    "Xd9Cwl5M": {
+      "componentId": "ua9C67i7",
+      "index": "a0",
+      "name": "Button",
+      "parentId": "R0yXVbQu",
+      "props": {
+        "label": "Done",
+        "size": "sm",
+        "variant": "primary",
+        "withIcon": "no"
+      },
+      "type": "instance"
+    },
     "XdiDrVrs": {
       "content": "وأقسامُه ",
       "index": "a0",
@@ -136191,6 +137146,21 @@
       },
       "type": "frame"
     },
+    "Y12w2asL": {
+      "css": "transition:\n  scale {transition.duration-pop} {ease.out} 160ms,\n  opacity {transition.duration-pop} {ease.out} 160ms;\n\n@starting-style {\n  scale: 0.6;\n  opacity: 0;\n}",
+      "icon": "check",
+      "index": "a1",
+      "name": "Done",
+      "parentId": "nhEz9Rli",
+      "set": "lucide",
+      "style": {
+        "color": "{color.ok}",
+        "flex-shrink": 0,
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
+    },
     "Y1NRTISN": {
       "index": "a2",
       "name": "Note corner · start",
@@ -136246,6 +137216,23 @@
         "line-height": "52px"
       },
       "type": "text"
+    },
+    "Y2LQd3dY": {
+      "index": "a0",
+      "name": "Dialog",
+      "parentId": "sIzWvG5q",
+      "style": {
+        "background": "{color.surface}",
+        "border-radius": "{radius.2xl}",
+        "box-shadow": "var(--elevation-float)",
+        "color": "{color.ink}",
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.5}",
+        "padding": "{spacing.6}",
+        "width": 560
+      },
+      "type": "frame"
     },
     "Y2RY21ij": {
       "index": "a0",
@@ -144788,6 +145775,20 @@
       },
       "type": "text"
     },
+    "aIu3dbmK": {
+      "css": "transition:\n  opacity {transition.duration-panel} {ease.out} 80ms,\n  translate {transition.duration-panel} {ease.out} 80ms;\n\n@starting-style {\n  opacity: 0;\n  translate: 0 6px;\n}",
+      "index": "a2",
+      "name": "Page 21",
+      "parentId": "8OtOMHSc",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": "{spacing.2}",
+        "min-height": 36,
+        "padding": "{spacing.1.5} {spacing.1}"
+      },
+      "type": "frame"
+    },
     "aIzRCYpJ": {
       "css": "transition:\n  border-color {transition.duration-press} {ease.out},\n  opacity {transition.duration-press} {ease.out};",
       "index": "a4",
@@ -145396,6 +146397,19 @@
       },
       "type": "frame"
     },
+    "aTIvrt3i": {
+      "componentId": "tkp520KP",
+      "index": "a2",
+      "name": "Skeleton",
+      "parentId": "IMZH4RyC",
+      "props": {
+        "shape": "line"
+      },
+      "style": {
+        "width": "100%"
+      },
+      "type": "instance"
+    },
     "aTalqE5T": {
       "content": "5",
       "index": "a000",
@@ -145502,6 +146516,17 @@
         "font-size": 26,
         "font-weight": 400,
         "line-height": "52px"
+      },
+      "type": "text"
+    },
+    "aVNeiKqe": {
+      "content": "Sync with corpus",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "rhAnUmlT",
+      "style": {
+        "font-size": "{text.lg}",
+        "font-weight": 600
       },
       "type": "text"
     },
@@ -145876,6 +146901,20 @@
       },
       "type": "text"
     },
+    "abevWWQC": {
+      "content": "بالخفض",
+      "css": "transition: background-color {transition.duration-sweep} {ease.out} 160ms;\n\n@starting-style {\n  background-color: transparent;\n}",
+      "index": "a4",
+      "name": "Added word",
+      "parentId": "kCDCDsP4",
+      "style": {
+        "background": "{color.ok-soft}",
+        "border-radius": "{radius.sm}",
+        "color": "{color.ok}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
+    },
     "abha9Gdr": {
       "css": "transition: border-color 150ms {ease.out};\n\n&:hover {\n  border-color: {color.ink-3};\n}",
       "index": "a004",
@@ -145906,6 +146945,17 @@
         "width": 0
       },
       "type": "frame"
+    },
+    "abrtr9T6": {
+      "content": "الكلام",
+      "index": "a0",
+      "name": "Word",
+      "parentId": "wdlgVeGt",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
     },
     "accOWBrq": {
       "componentId": "RV1DOgzp",
@@ -147742,6 +148792,21 @@
         "line-height": "20px"
       },
       "type": "text"
+    },
+    "b7RbYUHo": {
+      "index": "a2",
+      "name": "Line",
+      "parentId": "2kWkOIPo",
+      "style": {
+        "direction": "rtl",
+        "display": "flex",
+        "flex-wrap": "wrap",
+        "font-family": "{font.ar}",
+        "font-size": 16,
+        "gap": "{spacing.1}",
+        "line-height": "28px"
+      },
+      "type": "frame"
     },
     "b7VCfUwX": {
       "index": "a0",
@@ -150144,6 +151209,20 @@
       },
       "type": "frame"
     },
+    "bhQQNi4U": {
+      "index": "a1",
+      "name": "Overwritten pages",
+      "parentId": "Y2LQd3dY",
+      "style": {
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.xl}",
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.3}",
+        "padding": "{spacing.4}"
+      },
+      "type": "frame"
+    },
     "bhmdcju0": {
       "index": "ab",
       "name": "Segment tick",
@@ -152305,6 +153384,24 @@
         "width": 10
       },
       "type": "frame"
+    },
+    "cGL2Qp2H": {
+      "componentId": "ua9C67i7",
+      "index": "a0",
+      "name": "Button",
+      "overrides": {
+        "O46dZG6P": {
+          "icon": "refresh-cw"
+        }
+      },
+      "parentId": "mUoPd81r",
+      "props": {
+        "label": "Overwrite 1 page",
+        "size": "sm",
+        "variant": "secondary",
+        "withIcon": "yes"
+      },
+      "type": "instance"
     },
     "cGSMYqbu": {
       "content": "بابُ الفاعلِ",
@@ -155439,6 +156536,24 @@
       },
       "type": "frame"
     },
+    "d7LrmK4d": {
+      "componentId": "ua9C67i7",
+      "index": "a3",
+      "name": "Button",
+      "overrides": {
+        "O46dZG6P": {
+          "icon": "sparkles"
+        }
+      },
+      "parentId": "aIu3dbmK",
+      "props": {
+        "label": "Fix with Ask AI",
+        "size": "sm",
+        "variant": "secondary",
+        "withIcon": "yes"
+      },
+      "type": "instance"
+    },
     "d7jCCRIW": {
       "css": "transition: transform {transition.duration-pop-exit} {ease.out};\n\n*:hover > & {\n  transform: scaleY(1.6);\n  transition-duration: {transition.duration-pop};\n}\n\n@media (prefers-reduced-motion: reduce) {\n  transition: none;\n}",
       "index": "a7",
@@ -157104,6 +158219,18 @@
         "font-size": 12,
         "font-weight": 400,
         "line-height": "16px"
+      },
+      "type": "text"
+    },
+    "dYcnIGuL": {
+      "content": "⋯",
+      "index": "a1",
+      "name": "Skipped lines",
+      "parentId": "2kWkOIPo",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}",
+        "text-align": "center"
       },
       "type": "text"
     },
@@ -159532,6 +160659,20 @@
       },
       "type": "text"
     },
+    "eFjGywTa": {
+      "icon": "triangle-alert",
+      "index": "a1",
+      "name": "Flag",
+      "parentId": "aIu3dbmK",
+      "set": "lucide",
+      "style": {
+        "color": "{color.warn}",
+        "flex-shrink": 0,
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
+    },
     "eFp0N2jx": {
       "index": "a003",
       "name": "TOC · بابُ الإعرابِ",
@@ -160556,6 +161697,17 @@
         "width": 18
       },
       "type": "icon"
+    },
+    "eVUChl2v": {
+      "content": "Annotations on words that changed are flagged Text changed. Ask AI reads the page from before the sync and moves them back.",
+      "index": "a1",
+      "name": "Hint",
+      "parentId": "fADUS5Dz",
+      "style": {
+        "color": "{color.ink-3}",
+        "font-size": "{text.xs}"
+      },
+      "type": "text"
     },
     "eWIfyLEg": {
       "content": "Interlinear glosses printed small under their words, as the book does",
@@ -163268,6 +164420,17 @@
         "display": "flex",
         "height": 28,
         "padding": "0 10px"
+      },
+      "type": "frame"
+    },
+    "fADUS5Dz": {
+      "index": "a0",
+      "name": "Heading",
+      "parentId": "Hb9rXD51",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.0.5}"
       },
       "type": "frame"
     },
@@ -166620,6 +167783,17 @@
       },
       "type": "frame"
     },
+    "fw4W0A5v": {
+      "content": "Page 34",
+      "index": "a0",
+      "name": "Label",
+      "parentId": "DtrqgKV1",
+      "style": {
+        "font-size": "{text.sm}",
+        "width": 64
+      },
+      "type": "text"
+    },
     "fw88BC7v": {
       "content": "Highlight: the colour sweeps right to left across the words like a marker (background-size 0 to 100% from the right, ease-out; 80ms plus 25ms a word, capped at 220ms, so these four words take 180ms). Contents indicator slides between entries (280ms ease-move). Last-read marker glides to its new line (170ms ease-out) when it was already on the page; placed fresh it fades and scales in where it is (150ms ease-out). Reduced motion: all three fade in place.",
       "index": "a2",
@@ -168113,6 +169287,24 @@
         "line-height": "52px"
       },
       "type": "text"
+    },
+    "gJB1JMLI": {
+      "css": "transition:\n  background {transition.duration-press} {ease.out},\n  border-color {transition.duration-press} {ease.out};",
+      "index": "a0",
+      "name": "Checkbox",
+      "parentId": "8nJTZv9W",
+      "style": {
+        "align-items": "center",
+        "background": "{color.surface}",
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.sm}",
+        "display": "flex",
+        "flex-shrink": 0,
+        "height": 14,
+        "justify-content": "center",
+        "width": 14
+      },
+      "type": "frame"
     },
     "gJFADIWa": {
       "componentId": "46QiZLNZ",
@@ -171545,6 +172737,17 @@
         "line-height": "20px"
       },
       "type": "text"
+    },
+    "h9m89JOA": {
+      "index": "a0",
+      "name": "Header",
+      "parentId": "thx4yTtH",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.1}"
+      },
+      "type": "frame"
     },
     "h9vVyRJb": {
       "componentId": "RV1DOgzp",
@@ -181460,6 +182663,17 @@
       },
       "type": "text"
     },
+    "jgCrV4yL": {
+      "content": "Sync with corpus",
+      "index": "a0",
+      "name": "Title",
+      "parentId": "1cTL68o0",
+      "style": {
+        "font-size": "{text.lg}",
+        "font-weight": 600
+      },
+      "type": "text"
+    },
     "jgFaauQQ": {
       "content": "٠:٣٨",
       "index": "a0",
@@ -181649,6 +182863,17 @@
         "font-size": 26,
         "font-weight": 400,
         "line-height": "52px"
+      },
+      "type": "text"
+    },
+    "jiTZHre7": {
+      "content": "Overwrote 3 pages",
+      "index": "a0",
+      "name": "Count",
+      "parentId": "fADUS5Dz",
+      "style": {
+        "font-size": "{text.sm}",
+        "font-weight": 500
       },
       "type": "text"
     },
@@ -183162,6 +184387,17 @@
       },
       "type": "frame"
     },
+    "k5XhQfzg": {
+      "content": "Touches 2 annotations",
+      "index": "a3",
+      "name": "Touches",
+      "parentId": "oRUbC86c",
+      "style": {
+        "color": "{color.warn}",
+        "font-size": "{text.xs}"
+      },
+      "type": "text"
+    },
     "k5hBk2JK": {
       "index": "a001",
       "name": "Spacer",
@@ -183476,6 +184712,21 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "kCDCDsP4": {
+      "index": "a3",
+      "name": "Line",
+      "parentId": "2kWkOIPo",
+      "style": {
+        "direction": "rtl",
+        "display": "flex",
+        "flex-wrap": "wrap",
+        "font-family": "{font.ar}",
+        "font-size": 16,
+        "gap": "{spacing.1}",
+        "line-height": "28px"
+      },
+      "type": "frame"
     },
     "kCaYHe7k": {
       "componentId": "RV1DOgzp",
@@ -187282,6 +188533,19 @@
       },
       "type": "frame"
     },
+    "l72octX5": {
+      "index": "a4",
+      "name": "Legend",
+      "parentId": "2kWkOIPo",
+      "style": {
+        "border-top": "1px solid {color.line}",
+        "display": "flex",
+        "flex-wrap": "wrap",
+        "gap": "{spacing.3}",
+        "padding-top": "{spacing.2}"
+      },
+      "type": "frame"
+    },
     "l7PW8gIN": {
       "content": "شرح الآجرومية · الدرس الأول",
       "index": "a0",
@@ -187959,6 +189223,17 @@
       },
       "type": "text"
     },
+    "lIIMqcaZ": {
+      "index": "a0",
+      "name": "Heading row",
+      "parentId": "lJ5UlcQT",
+      "style": {
+        "align-items": "flex-start",
+        "display": "flex",
+        "gap": "{spacing.3}"
+      },
+      "type": "frame"
+    },
     "lIRmq7Mm": {
       "componentId": "RV1DOgzp",
       "index": "a6",
@@ -188002,6 +189277,20 @@
         "top": 10,
         "translate": "50% 0",
         "width": 1
+      },
+      "type": "frame"
+    },
+    "lJ5UlcQT": {
+      "index": "a1",
+      "name": "Changed pages",
+      "parentId": "sKcVMdoR",
+      "style": {
+        "border": "1px solid {color.line}",
+        "border-radius": "{radius.xl}",
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.3}",
+        "padding": "{spacing.4}"
       },
       "type": "frame"
     },
@@ -189225,6 +190514,18 @@
       },
       "type": "frame"
     },
+    "lcZpE9rf": {
+      "content": "Nothing to fix",
+      "index": "a2",
+      "name": "Status",
+      "parentId": "3P4hA72P",
+      "style": {
+        "color": "{color.ink-3}",
+        "flex": 1,
+        "font-size": "{text.xs}"
+      },
+      "type": "text"
+    },
     "ldJNP8kl": {
       "content": "Today",
       "index": "a4",
@@ -189870,6 +191171,18 @@
         "top": 9,
         "translate": "50% 0",
         "width": 3
+      },
+      "type": "frame"
+    },
+    "lknOczFD": {
+      "index": "a0",
+      "name": "Heading",
+      "parentId": "lIIMqcaZ",
+      "style": {
+        "display": "flex",
+        "flex": 1,
+        "flex-direction": "column",
+        "gap": "{spacing.0.5}"
       },
       "type": "frame"
     },
@@ -192708,6 +194021,16 @@
       },
       "type": "text"
     },
+    "mUoPd81r": {
+      "index": "a2",
+      "name": "Actions",
+      "parentId": "lJ5UlcQT",
+      "style": {
+        "display": "flex",
+        "justify-content": "flex-end"
+      },
+      "type": "frame"
+    },
     "mUtRo0RY": {
       "index": "a4",
       "name": "Note bar",
@@ -194097,6 +195420,20 @@
       },
       "type": "text"
     },
+    "mr83sTHl": {
+      "content": "Your copy matches the corpus.",
+      "index": "a1",
+      "name": "Up to date",
+      "parentId": "SSQDOEJc",
+      "style": {
+        "background": "{color.surface-2}",
+        "border-radius": "{radius.xl}",
+        "color": "{color.ink-2}",
+        "font-size": "{text.sm}",
+        "padding": "{spacing.4}"
+      },
+      "type": "text"
+    },
     "mr8P9p3c": {
       "index": "a0",
       "name": "Line number",
@@ -194192,6 +195529,17 @@
         "display": "flex",
         "flex-direction": "column",
         "gap": 4
+      },
+      "type": "frame"
+    },
+    "msJP9OcK": {
+      "index": "a2",
+      "name": "Page 21",
+      "parentId": "A8QdgmeP",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.2}"
       },
       "type": "frame"
     },
@@ -195776,6 +197124,17 @@
       },
       "type": "frame"
     },
+    "nIxV4tAY": {
+      "content": "Page 15",
+      "index": "a0",
+      "name": "Label",
+      "parentId": "3P4hA72P",
+      "style": {
+        "font-size": "{text.sm}",
+        "width": 64
+      },
+      "type": "text"
+    },
     "nJ1MWMzt": {
       "content": ".",
       "index": "a9",
@@ -197279,6 +198638,20 @@
         "variant": "ghost"
       },
       "type": "instance"
+    },
+    "nhEz9Rli": {
+      "css": "transition:\n  opacity {transition.duration-panel} {ease.out} 40ms,\n  translate {transition.duration-panel} {ease.out} 40ms;\n\n@starting-style {\n  opacity: 0;\n  translate: 0 6px;\n}",
+      "index": "a1",
+      "name": "Page 15",
+      "parentId": "8OtOMHSc",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": "{spacing.2}",
+        "min-height": 36,
+        "padding": "{spacing.1.5} {spacing.1}"
+      },
+      "type": "frame"
     },
     "nhL8EY5H": {
       "content": "1",
@@ -199975,6 +201348,21 @@
       },
       "type": "frame"
     },
+    "oL1L1hqS": {
+      "content": "Select all",
+      "index": "a1",
+      "name": "Select all toggle",
+      "parentId": "lIIMqcaZ",
+      "style": {
+        "border-radius": "{radius.md}",
+        "color": "{color.accent}",
+        "font-size": "{text.xs}",
+        "font-weight": 500,
+        "padding": "{spacing.1} {spacing.1.5}",
+        "white-space": "nowrap"
+      },
+      "type": "text"
+    },
     "oL7X7grX": {
       "index": "a001",
       "name": "Spacer",
@@ -200443,6 +201831,20 @@
         "text-align": "right"
       },
       "type": "text"
+    },
+    "oRUbC86c": {
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "index": "a0",
+      "name": "Row",
+      "parentId": "zWJB595D",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "gap": "{spacing.2}",
+        "padding": "{spacing.1}"
+      },
+      "type": "frame"
     },
     "oRWp0FvD": {
       "componentId": "RV1DOgzp",
@@ -203886,6 +205288,17 @@
       },
       "type": "frame"
     },
+    "pLY4WUTc": {
+      "index": "a3",
+      "name": "Legend · Your note",
+      "parentId": "l72octX5",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": "{spacing.1}"
+      },
+      "type": "frame"
+    },
     "pM0NKBJw": {
       "index": "a5",
       "name": "Spacer",
@@ -204886,6 +206299,19 @@
       },
       "type": "frame"
     },
+    "pcVTvBtx": {
+      "componentId": "tkp520KP",
+      "index": "a1",
+      "name": "Skeleton",
+      "parentId": "IMZH4RyC",
+      "props": {
+        "shape": "line"
+      },
+      "style": {
+        "width": "100%"
+      },
+      "type": "instance"
+    },
     "pcnyjd0b": {
       "index": "a4",
       "name": "Note corner · end",
@@ -205117,6 +206543,24 @@
         "font-weight": 500
       },
       "type": "text"
+    },
+    "pgZ5SOuM": {
+      "componentId": "ua9C67i7",
+      "index": "a3",
+      "name": "Button",
+      "overrides": {
+        "O46dZG6P": {
+          "icon": "sparkles"
+        }
+      },
+      "parentId": "0bxZJxdr",
+      "props": {
+        "label": "Fix with Ask AI",
+        "size": "sm",
+        "variant": "secondary",
+        "withIcon": "yes"
+      },
+      "type": "instance"
     },
     "pgZc3YbG": {
       "index": "a5",
@@ -211356,6 +212800,17 @@
       },
       "type": "text"
     },
+    "rGoERcor": {
+      "content": "شرح العقيدة الطحاوية. Your copy only changes when you choose to pull or overwrite.",
+      "index": "a1",
+      "name": "Description",
+      "parentId": "h9m89JOA",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-size": "{text.sm}"
+      },
+      "type": "text"
+    },
     "rGu5AcIx": {
       "index": "Za000",
       "name": "Line number",
@@ -211516,6 +212971,23 @@
         "font-size": 26,
         "font-weight": 400,
         "line-height": "52px"
+      },
+      "type": "text"
+    },
+    "rIGBwOhf": {
+      "content": "المركب",
+      "css": "transition: background-color {transition.duration-sweep} {ease.out} 0ms;\n\n@starting-style {\n  background-color: transparent;\n}",
+      "index": "a3",
+      "name": "Removed word · Highlight",
+      "parentId": "wdlgVeGt",
+      "style": {
+        "background": "{color.danger-soft}",
+        "border-radius": "{radius.sm}",
+        "box-shadow": "inset 0 -0.55em 0 {color.mark-1}",
+        "color": "{color.danger}",
+        "padding": "0 {spacing.0.5}",
+        "text-decoration": "line-through",
+        "text-decoration-color": "color-mix(in oklab, {color.danger} 60%, transparent)"
       },
       "type": "text"
     },
@@ -213340,6 +214812,17 @@
         "withDot": "no"
       },
       "type": "instance"
+    },
+    "rhAnUmlT": {
+      "index": "a0",
+      "name": "Header",
+      "parentId": "y3me7lAR",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.1}"
+      },
+      "type": "frame"
     },
     "rhfdRlaR": {
       "content": "3 of 24",
@@ -216113,6 +217596,21 @@
       },
       "type": "text"
     },
+    "sIzWvG5q": {
+      "index": "b0A",
+      "name": "Corpus sync · Overwritten · Nothing to fix",
+      "style": {
+        "align-items": "center",
+        "background": "{color.bg}",
+        "display": "flex",
+        "height": 620,
+        "justify-content": "center",
+        "width": 720
+      },
+      "type": "frame",
+      "x": 5100,
+      "y": 20000
+    },
     "sJCeMZYB": {
       "content": "9",
       "index": "a000",
@@ -216245,6 +217743,35 @@
         "position": "absolute",
         "top": -31,
         "width": 7
+      },
+      "type": "frame"
+    },
+    "sKbgGkiD": {
+      "index": "a0",
+      "name": "Swatch",
+      "parentId": "MS1yj7Ym",
+      "style": {
+        "background": "{color.ok-soft}",
+        "border-radius": 3,
+        "height": 10,
+        "width": 16
+      },
+      "type": "frame"
+    },
+    "sKcVMdoR": {
+      "index": "a0",
+      "name": "Dialog",
+      "parentId": "t1rsRi8y",
+      "style": {
+        "background": "{color.surface}",
+        "border-radius": "{radius.2xl}",
+        "box-shadow": "var(--elevation-float)",
+        "color": "{color.ink}",
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.5}",
+        "padding": "{spacing.6}",
+        "width": 560
       },
       "type": "frame"
     },
@@ -216773,6 +218300,16 @@
         "width": 248
       },
       "type": "frame"
+    },
+    "sR8usljH": {
+      "content": "Page 15",
+      "index": "a1",
+      "name": "Label",
+      "parentId": "8nJTZv9W",
+      "style": {
+        "font-size": "{text.sm}"
+      },
+      "type": "text"
     },
     "sRtQWVQG": {
       "componentId": "4aJZW1V7",
@@ -218840,6 +220377,17 @@
       },
       "type": "frame"
     },
+    "t12EumKE": {
+      "content": "المفيد",
+      "index": "a5",
+      "name": "Word",
+      "parentId": "wdlgVeGt",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
+    },
     "t1CAPJqn": {
       "css": "transition:\n  background-color 150ms var(--ease-out),\n  opacity 200ms var(--ease-out),\n  grid-template-rows 200ms var(--ease-out);\n\n&:hover {\n  background: {color.bg};\n}\n\n&[data-state=\"deleting\"] {\n  opacity: 0;\n}",
       "index": "a3",
@@ -218868,6 +220416,21 @@
         "line-height": "16px"
       },
       "type": "text"
+    },
+    "t1rsRi8y": {
+      "index": "b08",
+      "name": "Corpus sync · Pages differ · Diff open",
+      "style": {
+        "align-items": "center",
+        "background": "{color.bg}",
+        "display": "flex",
+        "height": 820,
+        "justify-content": "center",
+        "width": 720
+      },
+      "type": "frame",
+      "x": 3500,
+      "y": 20000
     },
     "t1xzg0OH": {
       "index": "a0",
@@ -219787,6 +221350,17 @@
         "overflow": "hidden"
       },
       "type": "frame"
+    },
+    "tEfqFRPY": {
+      "content": "ثلاثة",
+      "index": "a1",
+      "name": "Word",
+      "parentId": "b7RbYUHo",
+      "style": {
+        "border-radius": "{radius.sm}",
+        "padding": "0 {spacing.0.5}"
+      },
+      "type": "text"
     },
     "tEpC5OeI": {
       "index": "a002",
@@ -221052,6 +222626,20 @@
       },
       "type": "text"
     },
+    "tZD0HJcV": {
+      "icon": "triangle-alert",
+      "index": "a1",
+      "name": "Flag",
+      "parentId": "0bxZJxdr",
+      "set": "lucide",
+      "style": {
+        "color": "{color.warn}",
+        "flex-shrink": 0,
+        "height": 14,
+        "width": 14
+      },
+      "type": "icon"
+    },
     "tZPkamwc": {
       "content": "بابُ الكلامِ",
       "index": "a001",
@@ -221681,6 +223269,23 @@
       },
       "type": "instance"
     },
+    "thx4yTtH": {
+      "index": "a0",
+      "name": "Dialog",
+      "parentId": "45DXh6WX",
+      "style": {
+        "background": "{color.surface}",
+        "border-radius": "{radius.2xl}",
+        "box-shadow": "var(--elevation-float)",
+        "color": "{color.ink}",
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.5}",
+        "padding": "{spacing.6}",
+        "width": 560
+      },
+      "type": "frame"
+    },
     "tiXTTiGJ": {
       "index": "a002",
       "name": "TOC · بابُ الكلامِ",
@@ -222213,6 +223818,17 @@
         "right": "18.41%",
         "translate": "50% 0",
         "width": 5
+      },
+      "type": "frame"
+    },
+    "trmPiotC": {
+      "index": "a0",
+      "name": "Heading",
+      "parentId": "bhQQNi4U",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.0.5}"
       },
       "type": "frame"
     },
@@ -228777,6 +230393,17 @@
       },
       "type": "text"
     },
+    "vUQmfV3A": {
+      "index": "a0",
+      "name": "Header",
+      "parentId": "Y2LQd3dY",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.1}"
+      },
+      "type": "frame"
+    },
     "vUeggO1w": {
       "index": "a1",
       "name": "Passage · line 1",
@@ -231376,6 +233003,20 @@
       },
       "type": "frame"
     },
+    "w7lYXBqX": {
+      "icon": "check",
+      "index": "a0",
+      "name": "Check",
+      "parentId": "CO2wH0Sh",
+      "set": "lucide",
+      "style": {
+        "color": "{color.on-accent}",
+        "flex-shrink": 0,
+        "height": 10,
+        "width": 10
+      },
+      "type": "icon"
+    },
     "w8H6TTAf": {
       "index": "a0",
       "name": "Combo",
@@ -231497,6 +233138,22 @@
         "line-height": 1,
         "padding": "0 2px",
         "vertical-align": "super"
+      },
+      "type": "text"
+    },
+    "wB7RKyms": {
+      "content": "بالخفظ",
+      "css": "transition: background-color {transition.duration-sweep} {ease.out} 120ms;\n\n@starting-style {\n  background-color: transparent;\n}",
+      "index": "a3",
+      "name": "Removed word",
+      "parentId": "kCDCDsP4",
+      "style": {
+        "background": "{color.danger-soft}",
+        "border-radius": "{radius.sm}",
+        "color": "{color.danger}",
+        "padding": "0 {spacing.0.5}",
+        "text-decoration": "line-through",
+        "text-decoration-color": "color-mix(in oklab, {color.danger} 60%, transparent)"
       },
       "type": "text"
     },
@@ -232306,6 +233963,17 @@
       },
       "type": "frame"
     },
+    "wMtIA24Z": {
+      "content": "شرح العقيدة الطحاوية. Your copy only changes when you choose to pull or overwrite.",
+      "index": "a1",
+      "name": "Description",
+      "parentId": "rhAnUmlT",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-size": "{text.sm}"
+      },
+      "type": "text"
+    },
     "wN4qvZyR": {
       "componentId": "RV1DOgzp",
       "css": "transition: opacity {transition.duration-press} {ease.out};",
@@ -232745,6 +234413,17 @@
         "padding": "0 4px"
       },
       "type": "frame"
+    },
+    "wTKAGv1F": {
+      "content": "شرح العقيدة الطحاوية. Your copy only changes when you choose to pull or overwrite.",
+      "index": "a1",
+      "name": "Description",
+      "parentId": "54vrBf6O",
+      "style": {
+        "color": "{color.ink-2}",
+        "font-size": "{text.sm}"
+      },
+      "type": "text"
     },
     "wTWKaqhr": {
       "content": "1",
@@ -233322,6 +235001,21 @@
       },
       "type": "text"
     },
+    "wdlgVeGt": {
+      "index": "a0",
+      "name": "Line",
+      "parentId": "2kWkOIPo",
+      "style": {
+        "direction": "rtl",
+        "display": "flex",
+        "flex-wrap": "wrap",
+        "font-family": "{font.ar}",
+        "font-size": 16,
+        "gap": "{spacing.1}",
+        "line-height": "28px"
+      },
+      "type": "frame"
+    },
     "weM9u7fe": {
       "index": "a2",
       "name": "Now playing",
@@ -233347,6 +235041,20 @@
         "position": "absolute",
         "top": 0,
         "width": 28
+      },
+      "type": "frame"
+    },
+    "wereYIjU": {
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.surface-2};\n}",
+      "index": "a0",
+      "name": "Row",
+      "parentId": "msJP9OcK",
+      "style": {
+        "align-items": "center",
+        "border-radius": "{radius.md}",
+        "display": "flex",
+        "gap": "{spacing.2}",
+        "padding": "{spacing.1}"
       },
       "type": "frame"
     },
@@ -239036,6 +240744,23 @@
       },
       "type": "frame"
     },
+    "y3me7lAR": {
+      "index": "a0",
+      "name": "Dialog",
+      "parentId": "6oURwzMQ",
+      "style": {
+        "background": "{color.surface}",
+        "border-radius": "{radius.2xl}",
+        "box-shadow": "var(--elevation-float)",
+        "color": "{color.ink}",
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.5}",
+        "padding": "{spacing.6}",
+        "width": 560
+      },
+      "type": "frame"
+    },
     "y3xHNLZq": {
       "content": "ALL BOOKS",
       "index": "a0",
@@ -244433,6 +246158,17 @@
       },
       "type": "text"
     },
+    "zWJB595D": {
+      "index": "a0",
+      "name": "Page 12",
+      "parentId": "A8QdgmeP",
+      "style": {
+        "display": "flex",
+        "flex-direction": "column",
+        "gap": "{spacing.2}"
+      },
+      "type": "frame"
+    },
     "zWKrwe3F": {
       "index": "a000",
       "name": "Title",
@@ -245751,6 +247487,17 @@
         "label": "المرادُ بالوضعِ: القصدُ"
       },
       "type": "instance"
+    },
+    "zrefWgTg": {
+      "index": "a2",
+      "name": "Legend · Your highlight",
+      "parentId": "l72octX5",
+      "style": {
+        "align-items": "center",
+        "display": "flex",
+        "gap": "{spacing.1}"
+      },
+      "type": "frame"
     },
     "zrgLaKqj": {
       "index": "a1",
