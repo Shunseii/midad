@@ -417,3 +417,78 @@ describe("re-pinning after a text fix", () => {
     expect(app.user.store.getCell("highlights", h.id, "textRev")).toBe(textRev(fixed));
   });
 });
+
+describe("a page deleted from the corpus and scanned again", () => {
+  const RESCAN = PAGE.replace("الكلام هو", "إن الكلام هو");
+  const rescanned = (over: Partial<ExportFile> = {}): ExportFile => ({ ...file(RESCAN), file_id: "f1b", ...over });
+  const corpusOf = (files: ExportFile[]): CorpusSource => ({
+    getBook: async (id) => ({ id, title: "t", work: null }),
+    exportBook: async () => structuredClone(files),
+  });
+
+  it("is offered as a change to the old page, not as a new page", async () => {
+    const app = open({ clientId: "app", corpus: corpusOf([rescanned()]) });
+    const preview = await app.library.previewSync({ bookId: "b1" });
+    expect(preview.newPages).toEqual([]);
+    expect(preview.changedPages).toEqual([{ fileId: "f1b", number: 1, position: 1, replaces: "f1", before: PAGE, after: RESCAN }]);
+  });
+
+  it("is not added by a sync of new pages, so the book never has the page twice", async () => {
+    const app = open({ clientId: "app", corpus: corpusOf([rescanned()]) });
+    expect(await app.library.syncBook({ bookId: "b1", mode: "new" })).toMatchObject({ added: 0 });
+    expect((await app.library.getBook("b1"))?.pages.map((p) => p.fileId)).toEqual(["f1"]);
+  });
+
+  it("replaces the old page on overwrite, bringing what the reader kept on it to the same words", async () => {
+    const app = open({ clientId: "app", corpus: corpusOf([rescanned()]) });
+    const h = await app.annotations.addHighlight({ bookId: "b1", position: 1, span: matn(1, 3, 4), color: "green" });
+    const n = await app.annotations.addNote({ bookId: "b1", position: 1, span: matn(1, 5), body: "note" });
+    await app.annotations.addNote({ bookId: "b1", position: 1, page: true, body: "page note" });
+    await app.bookmarks.set({ bookId: "b1", position: 1, name: "here" });
+    await app.markers.set({ bookId: "b1", position: 1, line: 1, word: 3 });
+    await app.library.setProgress({ bookId: "b1", position: 1 });
+
+    expect(await app.library.syncBook({ bookId: "b1", mode: "overwrite", fileIds: ["f1b"] })).toMatchObject({ overwritten: 1 });
+
+    expect((await app.library.getBook("b1"))?.pages.map((p) => p.fileId)).toEqual(["f1b"]);
+    const kept = await app.annotations.listForPage({ bookId: "b1", position: 1 });
+    expect(kept.highlights).toMatchObject([{ id: h.id, span: matn(1, 4, 5), quote: "اللفظ المركب", stale: false }]);
+    expect(kept.notes).toMatchObject([{ id: n.id, span: matn(1, 6), stale: false }]);
+    expect(kept.pageNote).toMatchObject({ body: "page note" });
+    expect(await app.bookmarks.list({ bookId: "b1" })).toMatchObject([{ position: 1, name: "here" }]);
+    expect(await app.markers.get({ bookId: "b1" })).toMatchObject({ position: 1, line: 1, word: 4 });
+    expect((await app.library.listBooks())[0]?.progress).toMatchObject({ position: 1 });
+    expect((await app.library.previewSync({ bookId: "b1" })).changedPages).toEqual([]);
+  });
+
+  it("folds in a copy an earlier sync already added as a new page", async () => {
+    const pulled = open({ clientId: "app", corpus: corpusOf([file(PAGE), rescanned()]) });
+    await pulled.library.syncBook({ bookId: "b1", mode: "new" });
+    const h = await pulled.annotations.addHighlight({ bookId: "b1", position: 1, span: matn(1, 3, 4), color: "green" });
+    expect((await pulled.library.getBook("b1"))?.pages.map((p) => p.fileId).sort()).toEqual(["f1", "f1b"]);
+
+    const app = open({ clientId: "app", corpus: corpusOf([rescanned()]) });
+    const [change] = (await app.library.previewSync({ bookId: "b1" })).changedPages;
+    expect(change).toMatchObject({ fileId: "f1b", replaces: "f1", before: PAGE, after: RESCAN });
+    await app.library.syncBook({ bookId: "b1", mode: "overwrite", fileIds: ["f1b"] });
+
+    expect((await app.library.getBook("b1"))?.pages.map((p) => p.fileId)).toEqual(["f1b"]);
+    expect((await app.annotations.listForPage({ bookId: "b1", position: 1 })).highlights).toMatchObject([{ id: h.id, span: matn(1, 4, 5) }]);
+  });
+
+  it("stays a new page when the page number doesn't say which old page it replaces", async () => {
+    const twoScans = open({ clientId: "app", corpus: corpusOf([rescanned(), rescanned({ file_id: "f1c" })]) });
+    expect((await twoScans.library.previewSync({ bookId: "b1" })).newPages.map((p) => p.fileId)).toEqual(["f1b", "f1c"]);
+    const unnumbered = open({ clientId: "app", corpus: corpusOf([rescanned({ page_number: null })]) });
+    const preview = await unnumbered.library.previewSync({ bookId: "b1" });
+    expect(preview.newPages.map((p) => p.fileId)).toEqual(["f1b"]);
+    expect(preview.changedPages).toEqual([]);
+  });
+
+  it("leaves the old page alone while its new scan is still being read", async () => {
+    const app = open({ clientId: "app", corpus: corpusOf([rescanned({ state: "queued", text: null })]) });
+    expect(await app.library.previewSync({ bookId: "b1" })).toMatchObject({ newPages: [], changedPages: [], pending: 1 });
+    await app.library.syncBook({ bookId: "b1", mode: "overwrite", fileIds: ["f1b"] });
+    expect((await app.library.getBook("b1"))?.pages.map((p) => p.fileId)).toEqual(["f1"]);
+  });
+});

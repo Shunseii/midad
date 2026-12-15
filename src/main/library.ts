@@ -21,7 +21,8 @@ import { realignPage, type WordAt } from "../shared/realign";
 import { parsePage } from "../shared/page";
 import type { CorpusSource } from "./corpus";
 import { segmentSource, type SegmentTiming } from "../shared/video";
-import { tidyHarakat } from "./annotations";
+import { pageNoteId, tidyHarakat } from "./annotations";
+import { bookmarkId } from "./bookmarks";
 import { dropRemovedBook } from "./book-removal";
 import { migrateLegacyTable, openUserStore, textRev, type UserStore } from "./user-store";
 
@@ -388,10 +389,40 @@ export const createLibrary = ({
   };
 
   const localPages = (bookId: string) =>
-    db.prepare("SELECT file_id, position, source FROM pages WHERE book_id = ?").all(bookId) as unknown as Pick<
+    db.prepare("SELECT file_id, position, number, source FROM pages WHERE book_id = ?").all(bookId) as unknown as Pick<
       PageRow,
-      "file_id" | "position" | "source"
+      "file_id" | "position" | "number" | "source"
     >[];
+
+  /**
+   * Moves everything kept about a page to another page of the book, as it stood: re-pinning is
+   * separate. A page note or bookmark the other page already has stays; a page note gains the
+   * moved one's text.
+   */
+  const movePageRows = ({ bookId, from, to }: { bookId: string; from: string; to: string }) => {
+    user.store.transaction(() => {
+      for (const table of ["highlights", "notes", "harakat"] as const) {
+        for (const id of user.onPage({ table, bookId, fileId: from })) if (user.row({ table, id })?.kind !== "page") user.store.setCell(table, id, "fileId", to);
+      }
+      const reId = ({ table, idOf }: { table: "notes" | "bookmarks"; idOf: typeof pageNoteId }) => {
+        const [oldId, newId] = [idOf({ bookId, fileId: from }), idOf({ bookId, fileId: to })];
+        const moving = user.row({ table, id: oldId });
+        if (!moving) return;
+        const there = user.row({ table, id: newId });
+        if (!there) user.rewriteRow({ table, id: newId, row: { ...moving, fileId: to } });
+        else if (table === "notes") user.store.setCell("notes", newId, "body", `${String(there.body)}\n\n${String(moving.body)}`);
+        user.store.delRow(table, oldId);
+      };
+      reId({ table: "notes", idOf: pageNoteId });
+      reId({ table: "bookmarks", idOf: bookmarkId });
+      for (const table of ["markers", "progress"] as const) {
+        if (user.row({ table, id: bookId })?.fileId === from) user.store.setCell(table, bookId, "fileId", to);
+      }
+      for (const [id, row] of user.rows({ table: "memoryOccurrences" })) {
+        if (row.bookId === bookId && row.fileId === from) user.store.setCell("memoryOccurrences", id, "fileId", to);
+      }
+    });
+  };
 
   const bookExists = (bookId: string) =>
     db.prepare("SELECT 1 FROM books WHERE book_id = ?").get(bookId) !== undefined;
@@ -425,12 +456,32 @@ export const createLibrary = ({
 
   const BOOK_SELECT = `SELECT b.*, (SELECT COUNT(*) FROM pages p WHERE p.book_id = b.book_id) AS page_count FROM books b`;
 
+  /**
+   * A page deleted from the corpus and scanned again comes back as a new file. When exactly one
+   * local page the corpus no longer has, and exactly one corpus page, share a page number, the
+   * new file replaces the old page, keeping what was pinned to it.
+   */
+  const replacementsFor = ({ local, files }: { local: Pick<PageRow, "file_id" | "position" | "number" | "source">[]; files: ExportFile[] }) => {
+    const inCorpus = new Set(files.map((f) => f.file_id));
+    const gone = local.filter((p) => !inCorpus.has(p.file_id) && p.number !== null);
+    const only = <T,>(items: T[]) => (items.length === 1 ? items[0] : undefined);
+    return new Map(
+      gone.flatMap((page) => {
+        const sameNumber = only(gone.filter((g) => g.number === page.number)) && only(files.filter((f) => f.page_number === page.number));
+        return sameNumber && isReady(sameNumber) ? [[sameNumber.file_id, page] as const] : [];
+      }),
+    );
+  };
+
   const previewFrom = (bookId: string, files: ExportFile[]): SyncPreview => {
     const local = new Map(localPages(bookId).map((p) => [p.file_id, p]));
     const ready = files.filter(isReady);
+    const replacing = replacementsFor({ local: [...local.values()], files });
     return {
-      newPages: ready.filter((f) => !local.has(f.file_id)).map((f) => ({ fileId: f.file_id, number: f.page_number })),
+      newPages: ready.filter((f) => !local.has(f.file_id) && !replacing.has(f.file_id)).map((f) => ({ fileId: f.file_id, number: f.page_number })),
       changedPages: ready.flatMap((f) => {
+        const old = replacing.get(f.file_id);
+        if (old) return [{ fileId: f.file_id, number: f.page_number, position: old.position, replaces: old.file_id }];
         const mine = local.get(f.file_id);
         return mine && mine.source !== f.text
           ? [{ fileId: f.file_id, number: f.page_number, position: mine.position }]
@@ -506,7 +557,7 @@ export const createLibrary = ({
         ...preview,
         changedPages: preview.changedPages.map((p) => ({
           ...p,
-          before: local.get(p.fileId) ?? "",
+          before: local.get(p.replaces ?? p.fileId) ?? "",
           after: corpusText.get(p.fileId) ?? "",
         })),
       };
@@ -518,14 +569,18 @@ export const createLibrary = ({
       const files = await exportOf(bookId);
       const preview = previewFrom(bookId, files);
       const byId = new Map(files.filter(isReady).map((f) => [f.file_id, f]));
+      const replaces = new Map(preview.changedPages.flatMap((p) => (p.replaces ? [[p.fileId, p.replaces] as const] : [])));
+      const localSource = () => new Map(localPages(bookId).map((p) => [p.file_id, p.source]));
 
       // The user store's pins move first: if the process dies before the text is written, the next
       // sync sees the page still changed and moves only what is still pinned to the old text.
       if (input.mode === "overwrite") {
-        const local = new Map(localPages(bookId).map((p) => [p.file_id, p.source]));
+        const local = localSource();
         for (const fileId of input.fileIds) {
           const f = byId.get(fileId);
-          const before = local.get(fileId);
+          const old = replaces.get(fileId);
+          if (old) movePageRows({ bookId, from: old, to: fileId });
+          const before = local.get(old ?? fileId);
           if (f && before !== undefined && before !== f.text) repinUserStore({ bookId, fileId, before, after: f.text, edits: input.edits?.[fileId] ?? null });
         }
         onRepinned?.();
@@ -543,12 +598,13 @@ export const createLibrary = ({
             }
           }
         } else {
-          const local = new Map(localPages(bookId).map((p) => [p.file_id, p.source]));
+          const local = localSource();
           for (const fileId of input.fileIds) {
             const f = byId.get(fileId);
-            const before = local.get(fileId);
-            if (f && before !== undefined) {
-              writePage(bookId, f, "update");
+            const old = replaces.get(fileId);
+            if (f && local.has(old ?? fileId)) {
+              if (old) db.prepare("DELETE FROM pages WHERE book_id = ? AND file_id = ?").run(bookId, old);
+              writePage(bookId, f, local.has(fileId) ? "update" : "insert");
               overwritten += 1;
             }
           }

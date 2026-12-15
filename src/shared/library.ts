@@ -76,7 +76,8 @@ export interface StoredPage {
 
 export interface SyncPreview {
   newPages: { fileId: string; number: number | null }[];
-  changedPages: { fileId: string; number: number | null; position: number }[];
+  /** `replaces`: a page the corpus no longer has, whose new scan this is. */
+  changedPages: { fileId: string; number: number | null; position: number; replaces?: string }[];
   pending: number;
 }
 

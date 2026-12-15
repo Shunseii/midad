@@ -17,7 +17,7 @@ export const cleanBookmarkName = (name: string | null | undefined): string | nul
 };
 
 /** One bookmark per page, under the same id on every device. */
-const bookmarkId = ({ bookId, fileId }: { bookId: string; fileId: string }) => `${bookId}:${fileId}`;
+export const bookmarkId = ({ bookId, fileId }: { bookId: string; fileId: string }) => `${bookId}:${fileId}`;
 
 const legacyBookmarks = (db: DatabaseSync) =>
   (db.prepare("SELECT * FROM bookmarks").all() as { book_id: string; file_id: string; name: string | null; created_at: number }[]).map((b) => ({
