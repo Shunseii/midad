@@ -44,22 +44,33 @@ describe("pageMenuTargets", () => {
     expect(targets.highlightNote?.existing?.id).toBe("inner");
   });
 
-  it("finds a note on its words, and nothing on a plain word", () => {
+  it("finds a note on its words, and only the line's Add line note on a plain word", () => {
     const annotations = page({ notes: [note({ id: "n", from: 5, to: 6 })] });
     expect(pageMenuTargets({ annotations, hit: word(6) }).note?.id).toBe("n");
     const plain = pageMenuTargets({ annotations, hit: word(1) });
-    expect(hasPageMenu(plain)).toBe(false);
+    expect(plain).toMatchObject({ highlight: null, note: null, rowNotes: [], line: { line: 2, note: null } });
+    expect(hasPageMenu(plain)).toBe(true);
+  });
+
+  it("offers no line note off the matn", () => {
+    const hashiya = pageMenuTargets({ annotations: page({}), hit: { kind: "word", part: "hashiya", ref: { line: 1, word: 1 } } });
+    expect(hashiya.line).toBeNull();
+    expect(hasPageMenu(hashiya)).toBe(false);
   });
 
   it("doesn't treat a line note as covering the line's words", () => {
     const annotations = page({ notes: [note({ id: "l", from: 1, to: 8, kind: "line" })] });
-    expect(hasPageMenu(pageMenuTargets({ annotations, hit: word(3) }))).toBe(false);
+    const targets = pageMenuTargets({ annotations, hit: word(3) });
+    expect(targets.note).toBeNull();
+    expect(targets.line).toEqual({ line: 2, note: expect.objectContaining({ id: "l" }) });
   });
 
   it("finds a line note from its line's number chip", () => {
     const annotations = page({ notes: [note({ id: "l", from: 1, to: 8, line: 4, kind: "line" })] });
-    expect(pageMenuTargets({ annotations, hit: { kind: "line", line: 4 } }).note?.id).toBe("l");
-    expect(hasPageMenu(pageMenuTargets({ annotations, hit: { kind: "line", line: 3 } }))).toBe(false);
+    const noted = pageMenuTargets({ annotations, hit: { kind: "line", line: 4 } });
+    expect(noted.note?.id).toBe("l");
+    expect(noted.line).toBeNull();
+    expect(pageMenuTargets({ annotations, hit: { kind: "line", line: 3 } }).line).toEqual({ line: 3, note: null });
   });
 
   it("takes a margin mark's one note, or lists several", () => {

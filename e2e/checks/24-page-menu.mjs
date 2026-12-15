@@ -62,7 +62,7 @@ const freshPage = async (page) => {
 
 export const checks = [
   [
-    "right-clicking a plain word opens no menu",
+    "right-clicking a plain word offers only a note on its line, which opens the note editor by the line",
     async (page) => {
       await add(page, { kind: "highlights.add", input: { span: HIGHLIGHT, color: "yellow" } });
       await add(page, { kind: "notes.add", input: { span: NOTE, body: NOTE_BODY } });
@@ -70,8 +70,23 @@ export const checks = [
       await add(page, { kind: "notes.add", input: { span: BOTH, body: "على المظلل" } });
       await add(page, { kind: "notes.add", input: { line: { part: "matn", line: 8 }, body: "ملاحظة السطر" } });
       await freshPage(page);
-      await rightClickOn(page, word(10, 4));
-      assert.equal(await menuShown(page), false, "a menu opened on a word with nothing on it");
+      await rightClickOn(page, word(5, 2));
+      await page.waitFor(`!!document.querySelector("${MENU}[data-open]")`, { message: "right-clicking a plain word opened no menu" });
+      assert.deepEqual(await menuGroups(page), [{ label: "Line 5", items: ["Add line note"] }]);
+      await pick(page, "Add line note");
+      await page.waitFor(`document.activeElement?.matches('[role=dialog][aria-label=Note] textarea')`, { message: "Add line note didn't open the note editor with focus" });
+      await page.type("ملاحظة على السطر الخامس");
+      await page.press("Escape");
+      await page.waitFor(`document.querySelector('[data-line-chip="5"]')?.getAttribute("aria-label") === "Line 5 note"`, { message: "the new line note isn't by line 5's number" });
+      const saved = (await annotations(page)).notes.find((n) => n.body === "ملاحظة على السطر الخامس");
+      assert.equal(saved?.kind, "line", "Add line note saved a note on the words, not the line");
+      await page.move(5, 5);
+      await page.sleep(300);
+      await rightClickOn(page, word(5, 2));
+      await page.waitFor(`!!document.querySelector("${MENU}[data-open]")`);
+      assert.deepEqual(await menuGroups(page), [{ label: "Line 5", items: ["Edit line note"] }]);
+      await page.press("Escape");
+      await waitClosed(page, "Esc didn't close the menu");
     },
   ],
   [
@@ -79,7 +94,10 @@ export const checks = [
     async (page) => {
       const at = await rightClickOn(page, word(2, 2));
       await page.waitFor(`!!document.querySelector("${MENU}[data-open]")`, { message: "right-clicking the highlight opened no menu" });
-      assert.deepEqual(await menuGroups(page), [{ label: "Highlight", items: ["Copy passage", "Add note", "Remove highlight"] }]);
+      assert.deepEqual(await menuGroups(page), [
+        { label: "Highlight", items: ["Copy passage", "Add note", "Remove highlight"] },
+        { label: "Line 2", items: ["Add line note"] },
+      ]);
       await page.waitStill(MENU);
       const menu = await page.rectOf(MENU);
       // Near the window's right edge it opens leftwards from the pointer instead.
@@ -130,8 +148,9 @@ export const checks = [
       assert.deepEqual(await menuGroups(page), [
         { label: "Highlight", items: ["Copy passage", "Remove highlight"] },
         { label: "Note", items: ["Edit note", "Copy note text", "Copy passage", "Delete note"] },
+        { label: "Line 2", items: ["Add line note"] },
       ]);
-      assert.equal(await page.ev(`document.querySelectorAll("${MENU} [role=separator]").length`), 1, "the two groups aren't separated");
+      assert.equal(await page.ev(`document.querySelectorAll("${MENU} [role=separator]").length`), 2, "the groups aren't separated");
       await page.press("Escape");
       await waitClosed(page, "Esc didn't close the menu");
     },
@@ -165,7 +184,10 @@ export const checks = [
       await resetClipboard(page);
       await rightClickOn(page, word(4, 5));
       await page.waitFor(`!!document.querySelector("${MENU}[data-open]")`, { message: "right-clicking the noted words opened no menu" });
-      assert.deepEqual(await menuGroups(page), [{ label: "Note", items: ["Edit note", "Copy note text", "Copy passage", "Delete note"] }]);
+      assert.deepEqual(await menuGroups(page), [
+        { label: "Note", items: ["Edit note", "Copy note text", "Copy passage", "Delete note"] },
+        { label: "Line 4", items: ["Add line note"] },
+      ]);
       await pick(page, "Copy note text");
       await page.waitFor(`navigator.clipboard.readText().then((t) => t.length > 0)`, { message: "the note's text wasn't copied" });
       assert.equal(await clipboard(page), NOTE_BODY);

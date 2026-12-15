@@ -1518,7 +1518,9 @@ export const ReaderRoute = () => {
       return;
     }
     const hit = pageMenuHit(at);
-    const targets = hit && annotations.data ? pageMenuTargets({ annotations: annotations.data, hit }) : null;
+    const found = hit && annotations.data ? pageMenuTargets({ annotations: annotations.data, hit }) : null;
+    // Line notes sit by the line numbers, so without them there's nowhere to show one.
+    const targets = found && !(lineNumbers && !isVideo) ? { ...found, line: null } : found;
     const spoken = hit?.kind === "word" ? spokenAt({ part: hit.part, ...hit.ref }) : null;
     if ((!targets || !hasPageMenu(targets)) && spoken === null) return;
     e.preventDefault();
@@ -1614,6 +1616,16 @@ export const ReaderRoute = () => {
             icon: List,
             onSelect: () => setNoteEditor({ note: null, span: lastOfRow.span, rect: anchorFor({ span: lastOfRow.span, line: false }), mode: "row", row: rowNotes }),
           },
+        ],
+      });
+    const { line } = targets;
+    if (line)
+      groups.push({
+        label: `Line ${line.line}`,
+        items: [
+          line.note
+            ? { label: "Edit line note", icon: NotebookPen, onSelect: () => line.note && editNote(line.note) }
+            : { label: "Add line note", icon: NotebookPen, onSelect: () => startLineNote(line.line) },
         ],
       });
     return groups;
