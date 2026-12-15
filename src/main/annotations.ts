@@ -112,9 +112,8 @@ const letterAt = ({ page, ref }: { page: Page; ref: LetterRef }): string | null 
 const describeRef = (ref: LetterRef) => `${ref.part} line ${ref.line}, word ${ref.word}, letter ${ref.letter}`;
 
 const requireBody = (body: string): string => {
-  const trimmed = body.trim();
-  if (!trimmed) throw new Error("A note needs some text. Delete the note instead of emptying it.");
-  return trimmed;
+  if (!body.trim()) throw new Error("A note needs some text. Delete the note instead of emptying it.");
+  return body;
 };
 
 const revOf = (source: string | null) => (source === null ? "" : textRev(source));

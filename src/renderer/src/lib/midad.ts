@@ -206,8 +206,8 @@ export const useAnnotationActions = ({ bookId, position }: { bookId: string; pos
       client.setQueryData<PageAnnotations>(key, (current) =>
         current && {
           ...current,
-          notes: current.notes.map((n) => (n.id === id ? { ...n, body: body.trim(), updatedAt: Date.now() } : n)),
-          pageNote: current.pageNote?.id === id ? { ...current.pageNote, body: body.trim(), updatedAt: Date.now() } : current.pageNote,
+          notes: current.notes.map((n) => (n.id === id ? { ...n, body, updatedAt: Date.now() } : n)),
+          pageNote: current.pageNote?.id === id ? { ...current.pageNote, body, updatedAt: Date.now() } : current.pageNote,
         },
       );
     },

@@ -136,6 +136,13 @@ describe("notes", () => {
     expect((await onPage()).notes[0]?.body).toBe("x");
   });
 
+  it("keeps a body's whitespace as typed", async () => {
+    const n = await annotations.addNote({ bookId: "b1", position: 1, span: matn(2, 1), body: "  first line\n\n" });
+    expect((await onPage()).notes[0]?.body).toBe("  first line\n\n");
+    await annotations.updateNote({ id: n.id, body: "first line \n- second " });
+    expect((await onPage()).notes[0]?.body).toBe("first line \n- second ");
+  });
+
   it("refuses to edit or delete an unknown note", async () => {
     await expect(annotations.updateNote({ id: "nope", body: "x" })).rejects.toThrow(/no note/i);
     await expect(annotations.deleteNote({ id: "nope" })).rejects.toThrow(/no note/i);
@@ -174,7 +181,7 @@ describe("line notes", () => {
 
 describe("page notes", () => {
   it("are the page's own note, kept apart from the notes on its words", async () => {
-    const n = await annotations.addNote({ bookId: "b1", position: 1, page: true, body: "  the chapter's opening  " });
+    const n = await annotations.addNote({ bookId: "b1", position: 1, page: true, body: "the chapter's opening" });
     const { notes, pageNote } = await onPage();
     expect(notes).toHaveLength(0);
     expect(pageNote).toEqual({ id: n.id, bookId: "b1", position: 1, body: "the chapter's opening", author: "me", createdAt: 1000, updatedAt: 1000 });
