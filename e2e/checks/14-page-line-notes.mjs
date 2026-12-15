@@ -65,12 +65,11 @@ export const checks = [
       const chip = '[data-line-chip="3"]';
       assert.ok(await page.ev(`getComputedStyle(document.querySelector('${chip}')).opacity > 0.5`), "hovering the line didn't show its + button");
       await page.click(chip);
-      await page.waitFor(`document.activeElement?.matches(${JSON.stringify(editor)})`, { message: "the line-note editor didn't open" });
-      const lineText = await page.ev(`[...document.querySelectorAll('[data-part=matn][data-line="3"][data-w]')].map((w) => w.textContent.trim()).join(" ")`);
-      assert.ok(await page.ev(`document.querySelector("[data-new-note]").textContent.includes("Line 3")`), "the editor isn't labelled with the line");
-      assert.ok(await page.ev(`document.querySelector("[data-new-note]").textContent.replace(/\\s+/g, " ").includes(${JSON.stringify(lineText.split(" ")[0])})`), "the editor doesn't show the line");
+      const popover = `[role=dialog][aria-label=Note] textarea`;
+      await page.waitFor(`document.activeElement?.matches(${JSON.stringify(popover)})`, { message: "the line number didn't open the note popover with focus" });
+      assert.equal(await page.ev(`document.querySelectorAll("[data-new-note]").length`), 0, "the line note opened in the panel, not the popover");
       await page.type("The whole line is the definition.");
-      await page.click(`js:document.querySelector("[data-new-note]") && [...document.querySelectorAll("[data-new-note] button")].find((b) => b.textContent.trim() === "Save")`);
+      await page.press("Escape");
       await page.waitFor(`document.querySelector('${chip}')?.getAttribute("aria-label") === "Line 3 note"`, { message: "the line number doesn't show the line note" });
       assert.ok(await page.ev(`[...document.querySelectorAll("[role=button]")].some((c) => c.textContent.includes("Line 3") && c.textContent.includes("The whole line is the definition."))`), "no Line 3 card in the panel");
       assert.equal(await page.ev(`document.querySelectorAll('[data-line-block="matn-3"] [data-w].note-span, [data-line-block="matn-3"] [data-note-corner]').length`), 0, "the line note is drawn on the words");
@@ -80,6 +79,7 @@ export const checks = [
     "pointing at a line note's icon washes its line",
     async (page) => {
       const chip = await page.rectOf('[data-line-chip="3"]');
+      await page.move(chip.cx + 400, chip.cy + 300);
       await page.move(chip.cx, chip.cy);
       await page.waitFor(`document.querySelector('[data-line-block="matn-3"]')?.hasAttribute("data-line-washed")`, { message: "the line didn't wash" });
       await page.move(chip.cx + 400, chip.cy + 300);

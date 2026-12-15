@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
-import { existingNoteFor, type Highlight, type HighlightColor, type LetterRef, lineText, type Note, type NoteTarget, type PageAnnotations, type Part, quoteSpan, type Span, spanContains, spansOverlap, wordsOf } from "../../../shared/annotations";
+import { existingNoteFor, type Highlight, type HighlightColor, type LetterRef, type LineRef, lineSpan, lineText, type Note, type NoteTarget, type PageAnnotations, type Part, quoteSpan, type Span, spanContains, spansOverlap, wordsOf } from "../../../shared/annotations";
 import { isArabicLetter, lettersOf, markFromKey, mergeMarks } from "../../../shared/harakat";
 import type { BookDetail, Bookmark as SavedBookmark, ScrollAnchor, StoredPage } from "../../../shared/library";
 import { DisplayMenu, stepScale, WHEEL_STEP, ZOOM_SHOWN_MS, ZoomLevel } from "../components/display-menu";
@@ -137,6 +137,8 @@ interface NoteState {
   mode: "peek" | "edit" | "row";
   /** In row mode, the notes on the row. */
   row?: Note[];
+  /** A new line note: saved on the whole line rather than on its words. */
+  line?: LineRef;
 }
 
 interface Point {
@@ -1425,8 +1427,8 @@ export const ReaderRoute = () => {
     if (draft) setNoteDraft({ position, draft });
   };
   const startLineNote = (line: number) => {
-    const text = page.data ? lineText({ page: page.data.page, part: "matn", line }) : null;
-    if (text) openNotes({ kind: "line", line: { part: "matn", line }, text });
+    const span = page.data && lineSpan({ page: page.data.page, part: "matn", line });
+    if (span) setNoteEditor({ note: null, span, line: { part: "matn", line }, rect: anchorFor({ span, line: true }), mode: "edit" });
   };
   const openPageNote = () => openNotes(annotations.data?.pageNote ? null : { kind: "page" });
 
@@ -2519,7 +2521,7 @@ export const ReaderRoute = () => {
                 note={shown.note}
                 savedBody={shown.note ? annotations.data?.notes.find((n) => n.id === shown.note?.id)?.body : undefined}
                 lineLabel={lineLabel}
-                onCreate={(body) => noteWrites.create({ span: shown.span, body })}
+                onCreate={(body) => noteWrites.create({ ...(shown.line ? { line: shown.line } : { span: shown.span }), body })}
                 onUpdate={noteWrites.update}
                 onDelete={noteWrites.remove}
                 onClose={() => setNoteEditor(null)}
