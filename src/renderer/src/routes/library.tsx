@@ -73,7 +73,7 @@ const useShelfReorder = (books: LibraryBook[]) => {
   };
 };
 
-const MENU_ITEM = "flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm outline-hidden transition-colors duration-press ease-out select-none data-highlighted:bg-surface-2 [&_svg]:size-4 [&_svg]:shrink-0";
+const MENU_ITEM = "flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm outline-hidden transition-colors duration-press ease-out select-none data-highlighted:bg-hover [&_svg]:size-4 [&_svg]:shrink-0";
 
 /** A book's actions, from the button on its card. */
 interface BookActions {

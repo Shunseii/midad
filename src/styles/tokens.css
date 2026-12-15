@@ -6,6 +6,7 @@
   --color-surface-2: #EFEADF;
   --color-surface-3: #FFFDF8;
   --color-scrim: #1A181466;
+  --color-hover: #1A18141A;
   --color-ink: #1A1814;
   --color-ink-2: #55503F;
   --color-ink-3: #8C8573;
@@ -59,6 +60,7 @@
     --color-surface-2: #27241E;
     --color-surface-3: #24211C;
     --color-scrim: #000000A6;
+    --color-hover: #EFEADF1A;
     --color-ink: #EFEADF;
     --color-ink-2: #BBB3A1;
     --color-ink-3: #888170;
@@ -90,6 +92,7 @@
   --color-surface-2: #27241E;
   --color-surface-3: #24211C;
   --color-scrim: #000000A6;
+  --color-hover: #EFEADF1A;
   --color-ink: #EFEADF;
   --color-ink-2: #BBB3A1;
   --color-ink-3: #888170;

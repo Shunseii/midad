@@ -3937,7 +3937,7 @@
           }
         }
       },
-      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: color-mix(in srgb, {color.ink} 10%, transparent);\n}",
+      "css": "transition: background {transition.duration-press} {ease.out};\n\n&:hover {\n  background: {color.hover};\n}",
       "name": "MenuItem",
       "style": {
         "align-items": "center",

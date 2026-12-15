@@ -89,7 +89,7 @@ const PageRow = ({ page, selected, onSelect }: { page: ReviewPage; selected: boo
         tabIndex={selected ? 0 : -1}
         onClick={onSelect}
         className={cx(
-          "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors duration-press ease-out outline-none hover:bg-ink/8 focus-visible:outline-2 focus-visible:outline-accent",
+          "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors duration-press ease-out outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent",
           selected && "bg-accent-soft font-medium hover:bg-accent-soft",
         )}
       >

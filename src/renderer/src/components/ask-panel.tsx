@@ -696,7 +696,7 @@ const CiteChip = ({
                     value={m.id}
                     label={m.label}
                     closeOnClick
-                    className="group/model flex cursor-default items-center gap-3 rounded-md py-2 pr-2 pl-3 outline-hidden transition-colors duration-press ease-out select-none data-highlighted:bg-surface-2"
+                    className="group/model flex cursor-default items-center gap-3 rounded-md py-2 pr-2 pl-3 outline-hidden transition-colors duration-press ease-out select-none data-highlighted:bg-hover"
                   >
                     <span className="flex flex-1 flex-col">
                       <span className="text-sm font-medium text-ink">{m.label}</span>
