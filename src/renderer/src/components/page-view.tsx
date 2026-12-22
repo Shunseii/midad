@@ -507,7 +507,7 @@ const LineNumber = ({ line, notes }: { line: number; notes?: LineNotes }) => {
           >
             {note ? <Text aria-hidden className="size-3" /> : <Plus aria-hidden className="size-3" />}
           </TooltipTrigger>
-          {!note && <TooltipContent side="top">Add line note</TooltipContent>}
+          {!note && <TooltipContent side="top" className="pointer-events-none">Add line note</TooltipContent>}
         </Tooltip>
       )}
     </span>

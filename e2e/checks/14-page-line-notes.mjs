@@ -86,4 +86,24 @@ export const checks = [
       await page.waitFor(`!document.querySelector('[data-line-block="matn-3"]')?.hasAttribute("data-line-washed")`, { message: "the wash stayed after the pointer left" });
     },
   ],
+  [
+    "the + stays showing while its tooltip slides in over the pointer",
+    async (page) => {
+      await page.ev(`document.querySelector('${lineWord(4, 1)}').scrollIntoView({ block: "center" })`);
+      await page.waitStill(lineWord(4, 1));
+      const w = await page.rectOf(lineWord(4, 1));
+      await page.move(w.cx, w.cy);
+      const chip = '[data-line-chip="4"]';
+      await page.waitFor(`getComputedStyle(document.querySelector('${chip}')).opacity === "1"`, { message: "hovering the line didn't show its + button" });
+      // Near the top edge, where the tooltip starts its slide in.
+      const r = await page.rectOf(chip);
+      await page.move(r.cx, r.y + 1);
+      await page.waitFor(`!!document.querySelector("[data-slot=tooltip-content]")`, { message: "the Add line note tooltip didn't show" });
+      await page.sleep(400);
+      assert.ok(await page.ev(`!!document.querySelector("[data-slot=tooltip-content]")`), "the tooltip closed");
+      assert.ok(await page.ev(`document.querySelector('${chip}').matches(":hover")`), "the tooltip took the pointer off the + button");
+      assert.equal(await page.ev(`getComputedStyle(document.querySelector('${chip}')).opacity`), "1", "the + button faded out once its tooltip showed");
+      await page.move(r.cx + 400, r.cy + 300);
+    },
+  ],
 ];
