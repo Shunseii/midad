@@ -307,9 +307,13 @@ const Line = ({ part, line, text, glosses, annotations, sweep, display, tinted, 
   // The words tinted violet: those of the gloss under the pointer.
   const tintSpan = hover?.on === "label" ? (runs.find((r) => r.id === hover.run) ?? null) : null;
   const inTint = (word: number) => tintSpan !== null && tintSpan.from <= word && word <= tintSpan.to;
+  const glossed = (word: number) => runOf(word) !== null;
+  // Glossed words and spaces always carry the tint's box, so tinting them never reflows the line.
   const glossClasses = (word: number, joinsTo?: number) => {
-    if (!inTint(word) || (joinsTo !== undefined && !inTint(joinsTo))) return null;
-    return cx("gloss-span gloss-tint", joinsTo === undefined && word === tintSpan?.from && "gloss-from", joinsTo === undefined && word === tintSpan?.to && "gloss-to");
+    if (!glossed(word) || (joinsTo !== undefined && !glossed(joinsTo))) return null;
+    const tint = inTint(word) && (joinsTo === undefined || inTint(joinsTo));
+    const end = tint && joinsTo === undefined;
+    return cx("gloss-span", tint && "gloss-tint", end && word === tintSpan?.from && "gloss-from", end && word === tintSpan?.to && "gloss-to");
   };
   const hoverWords = (word: number, entering: boolean) => {
     const run = runOf(word);

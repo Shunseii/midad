@@ -238,7 +238,9 @@ body {
  * While a gloss is hovered its words and the spaces
  * between them take one soft violet band at the height of a "Behind text" highlight:
  * square joins, rounded only at the two ends. It lies under an "Under text" band; over a
- * "Behind text" band, which would hide it, it is a wash.
+ * "Behind text" band, which would hide it, it is a wash. Every glossed word and space
+ * carries the band's box, hidden until hovered: a box added on hover splits the text's
+ * shaping there, which can change its width and rewrap the line.
  */
 .gloss-span {
   position: relative;
@@ -253,7 +255,11 @@ body {
   z-index: -2;
   background: var(--color-gloss-soft);
   pointer-events: none;
-  animation: gloss-tint-in var(--transition-duration-press) var(--ease-out);
+  opacity: 0;
+}
+.gloss-tint::after {
+  opacity: 1;
+  transition: opacity var(--transition-duration-press) var(--ease-out);
 }
 .gloss-from::after {
   border-start-start-radius: 4px;
@@ -273,8 +279,8 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gloss-span::after {
-    animation: none;
+  .gloss-tint::after {
+    transition: none;
   }
 }
 

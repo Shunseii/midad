@@ -48,8 +48,16 @@ const headingOn = (position) => {
   return n % 3 === 0 ? `باب ${n} ${LONG_TITLE}` : `باب ${n} في العلم`;
 };
 
+/** A long book page with interlinear glosses over Quran quotes, as دروس البلاغة prints them (its page 55). */
+export const GLOSS_PAGE = 270;
+const GLOSS_LINES = [
+  "٤- والتعظيم نحو: <ruby>﴿إِنَّ هَٰذَا ٱلْقُرْءَانَ يَهْدِى لِلَّتِى هِىَ أَقْوَمُ﴾<rt>(الإسراء: ٩)</rt></ruby>. و<ruby>﴿ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ﴾<rt>(البقرة: ٢)</rt></ruby>.",
+  "٥- والتحقير نحو: <ruby>﴿أَهَٰذَا ٱلَّذِى يَذْكُرُ ءَالِهَتَكُمْ﴾<rt>(الأنبياء: ٣٦)</rt></ruby>. <ruby>﴿فَذَٰلِكَ ٱلَّذِى يَدُعُّ ٱلْيَتِيمَ ﴿٢﴾﴾<rt>(الماعون: ٢)</rt></ruby>.",
+];
+
 export const pageSource = ({ position, heading }) => {
   const matn = Array.from({ length: 16 }, (_, i) => line(position + i));
+  if (position === GLOSS_PAGE) matn.splice(1, 2, ...GLOSS_LINES);
   if (heading) matn.splice(3, 0, `## ${heading}`);
   return [...matn, "", "---", "### الحاشية", `(١) ${line(position + 99)}`].join("\n");
 };
