@@ -16,6 +16,7 @@ import { createDeviceSync } from "./device-sync";
 import { createBookRemoval } from "./book-removal";
 import { createLibrary } from "./library";
 import { createMemories } from "./memories";
+import { keyringFor } from "./corpus-credentials";
 import { createSettings } from "./settings";
 import { startSync } from "./sync-client";
 import { openUserStore } from "./user-store";
@@ -50,7 +51,9 @@ const moveLegacyData = () => {
   }
 };
 if (!process.env.MIDAD_USER_DATA) moveLegacyData();
-const settings = createSettings({ dir: userData });
+const settings = createSettings({ dir: userData, keyring: keyringFor(process.env), env: process.env });
+const moved = settings.migrateToKeyring();
+if (moved === "unavailable") console.error("The OS keyring can't be reached: the corpus URL and key stay in settings.json for now.");
 
 const corpusClient = () => {
   const credentials = settings.credentials();

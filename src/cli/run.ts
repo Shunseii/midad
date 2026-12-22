@@ -6,6 +6,7 @@ import { type BookRemoval, removalCounts, type StoredPage } from "../shared/libr
 import { createAnnotations } from "../main/annotations";
 import { createBookRemoval } from "../main/book-removal";
 import { createPageFinder } from "../main/find-page";
+import type { CorpusSource } from "../main/corpus";
 import { createLibrary } from "../main/library";
 import { createMemories } from "../main/memories";
 import { isMemoryType, MEMORY_TYPES, type Memory, type MemoryType } from "../shared/memories";
@@ -143,6 +144,13 @@ Writing (labelled as written by the agent)
 
 ${MEMORY_USAGE}
 ${BAHAR_USAGE}
+Corpus
+  midad sync <book> [--preview] [--changed]     Bring the book up to date with the corpus: add the pages
+                                                scanned since it was imported. --preview only lists what
+                                                would change. --changed also replaces the text of pages
+                                                the corpus has corrected; annotations move with their words.
+                                                Needs MIDAD_CORPUS_URL and MIDAD_CORPUS_KEY (Ask AI has them).
+
 Library management (not for agents)
   midad book remove <book> [--yes]              Remove the book, its pages and everything about it,
                                                 on every synced device. Without --yes, only lists
@@ -197,6 +205,8 @@ const OPTIONS = {
   remove: { type: "string" },
   "added-since": { type: "string" },
   since: { type: "string" },
+  preview: { type: "boolean" },
+  changed: { type: "boolean" },
   help: { type: "boolean", short: "h" },
 } as const;
 
@@ -367,6 +377,44 @@ const formatChanged = (pages: ChangedPage[]) => {
   return `${pages.map((p) => `page ${p.position}\ttext changed ${when(p.textChangedAt)}\t${p.annotations} annotation${p.annotations === 1 ? "" : "s"}, ${p.stale} marked (text changed)`).join("\n")}\n`;
 };
 
+interface SyncPage {
+  position: number;
+  number: number | null;
+  annotations: number;
+}
+
+interface SyncReport {
+  /** Positions are null in a preview: a page has one only once it's added. */
+  added: { position: number | null; number: number | null }[];
+  changed: SyncPage[];
+  replaced: boolean;
+  pending: number;
+}
+
+const formatSync = ({ report, preview }: { report: SyncReport; preview: boolean }) => {
+  const page = (p: { position: number | null; number: number | null }) => `${p.number ?? "?"}${p.position === null ? "" : ` (page ${p.position})`}`;
+  const lines = [
+    report.added.length === 0
+      ? "No new pages."
+      : `${preview ? "Would add" : "Added"} ${report.added.length} page${report.added.length === 1 ? "" : "s"}, printed ${report.added.map(page).join(", ")}.`,
+  ];
+  if (report.changed.length > 0) {
+    lines.push(
+      report.replaced
+        ? `Replaced the text of ${report.changed.length} page${report.changed.length === 1 ? "" : "s"}:`
+        : `${report.changed.length} page${report.changed.length === 1 ? "" : "s"} changed in the corpus${preview ? "" : ", left as they were (run again with --changed to replace them)"}:`,
+      ...report.changed.map((p) => `  page ${p.position} (printed ${p.number ?? "?"})\t${p.annotations} annotation${p.annotations === 1 ? "" : "s"}`),
+    );
+  }
+  if (report.pending > 0) lines.push(`${report.pending} page${report.pending === 1 ? " is" : "s are"} still being read by the OCR.`);
+  return `${lines.join("\n")}\n`;
+};
+
+const NO_CORPUS: CorpusSource = {
+  getBook: () => Promise.reject(new Error("The CLI doesn't talk to the corpus.")),
+  exportBook: () => Promise.reject(new Error("sync needs the corpus: set MIDAD_CORPUS_URL and MIDAD_CORPUS_KEY.")),
+};
+
 export const runCli = async ({
   argv,
   db,
@@ -375,9 +423,12 @@ export const runCli = async ({
   currentBook,
   scansDir,
   bahar,
+  corpus = NO_CORPUS,
 }: {
   argv: string[];
   db: DatabaseSync;
+  /** The corpus, for sync; set when the environment has its URL and key. */
+  corpus?: CorpusSource;
   stdout: (s: string) => void;
   stderr: (s: string) => void;
   /** The book Ask AI is open on (MIDAD_BOOK), which memory commands are scoped to unless --book names another. */
@@ -387,13 +438,7 @@ export const runCli = async ({
   /** The reader's Bahar dictionary, for the bahar commands. */
   bahar?: Bahar;
 }): Promise<number> => {
-  const library = createLibrary({
-    db,
-    corpus: {
-      getBook: () => Promise.reject(new Error("The CLI doesn't talk to the corpus.")),
-      exportBook: () => Promise.reject(new Error("The CLI doesn't talk to the corpus.")),
-    },
-  });
+  const library = createLibrary({ db, corpus });
   const annotations = createAnnotations({ db });
 
   const memories = createMemories({ db });
@@ -502,6 +547,31 @@ export const runCli = async ({
           if (before.length > 0) changed.push({ position, textChangedAt, annotations: before.length, stale: before.filter((x) => x.stale).length });
         }
         print({ json: changed, text: formatChanged(changed) });
+        return 0;
+      }
+      case "sync": {
+        if (!a) throw new UsageError("Name a book.");
+        const bookId = await bookNamed(a);
+        const preview = await library.previewSync({ bookId });
+        const changed: SyncPage[] = [];
+        for (const p of preview.changedPages) {
+          const found = await annotations.listForPage({ bookId, position: p.position });
+          changed.push({ position: p.position, number: p.number, annotations: found.highlights.length + found.notes.length + found.harakat.length });
+        }
+        const replace = Boolean(opts.changed) && changed.length > 0;
+        if (!opts.preview) {
+          await library.syncBook({ bookId, mode: "new" });
+          if (replace) await library.syncBook({ bookId, mode: "overwrite", fileIds: preview.changedPages.map((p) => p.fileId) });
+        }
+        const positionOf = (fileId: string) =>
+          opts.preview ? null : ((db.prepare("SELECT position FROM pages WHERE book_id = ? AND file_id = ?").get(bookId, fileId) as { position: number } | undefined)?.position ?? null);
+        const report: SyncReport = {
+          added: preview.newPages.map((p) => ({ position: positionOf(p.fileId), number: p.number })),
+          changed: changed.map((p, i) => ({ ...p, position: positionOf(preview.changedPages[i]?.fileId ?? "") ?? p.position })),
+          replaced: replace && !opts.preview,
+          pending: preview.pending,
+        };
+        print({ json: report, text: formatSync({ report, preview: Boolean(opts.preview) }) });
         return 0;
       }
       case "highlight add": {

@@ -565,3 +565,57 @@ describe("changed", () => {
     expect((await run("changed", "b1", "--since", "nope")).stderr).toMatch(/--since takes a date/);
   });
 });
+
+describe("sync", () => {
+  const PAGE_2 = "h\n\n---\nصفحة ثانية";
+  let files: ExportFile[];
+  const live: CorpusSource = { getBook: corpus.getBook, exportBook: async () => structuredClone(files) };
+  const sync = (...argv: string[]) => {
+    let stdout = "";
+    let stderr = "";
+    return runCli({ argv: ["sync", ...argv], db, corpus: live, stdout: (s) => (stdout += s), stderr: (s) => (stderr += s) }).then((code) => ({ code, stdout, stderr }));
+  };
+  const pageCount = () => (db.prepare("SELECT COUNT(*) AS n FROM pages WHERE book_id = 'b1'").get() as { n: number }).n;
+
+  beforeEach(() => {
+    files = [page("f1", 1, PAGE_1.replace("بالوضع وأقسامه", "بالوضع ونحوه وأقسامه")), page("f2", 2, PAGE_2), page("f3", 3, "h\n\n---\nصفحة ثالثة"), { ...page("f4", 4, ""), state: "queued", text: null }];
+  });
+
+  it("previews the new and corrected pages without changing the library", async () => {
+    await run("highlight", "add", "b1", "1", "--line", "3", "--words", "3");
+    const { code, stdout } = await sync("b1", "--preview");
+    expect(code).toBe(0);
+    expect(stdout).toMatch(/^Would add 1 page, printed 3\.$/m);
+    expect(stdout).toMatch(/^1 page changed in the corpus:\n {2}page 1 \(printed 1\)\t1 annotation$/m);
+    expect(stdout).toMatch(/^1 page is still being read by the OCR\.$/m);
+    expect(pageCount()).toBe(2);
+    expect((await run("lines", "b1", "1", "--line", "3")).stdout).toContain("وأقسامه");
+  });
+
+  it("adds the new pages and leaves corrected pages alone unless told to replace them", async () => {
+    const { stdout } = await sync("b1");
+    expect(stdout).toMatch(/^Added 1 page, printed 3 \(page 3\)\.$/m);
+    expect(stdout).toMatch(/left as they were \(run again with --changed/);
+    expect(pageCount()).toBe(3);
+    expect((await run("page", "b1", "3")).stdout).toContain("صفحة ثالثة");
+    expect((await run("lines", "b1", "1", "--line", "3")).stdout).toContain("وأقسامه");
+    expect((await sync("b1", "--preview")).stdout).toMatch(/^No new pages\.$/m);
+  });
+
+  it("replaces a corrected page's text with --changed, moving annotations with their words", async () => {
+    await run("highlight", "add", "b1", "1", "--line", "3", "--words", "3");
+    const { stdout } = await sync("b1", "--changed", "--json");
+    expect(JSON.parse(stdout)).toMatchObject({ added: [{ position: 3, number: 3 }], changed: [{ position: 1, annotations: 1 }], replaced: true, pending: 1 });
+    expect((await run("lines", "b1", "1", "--line", "3")).stdout).toContain("ونحوه");
+    const [highlight] = (await annotations()).highlights;
+    expect(highlight).toMatchObject({ quote: "ثلاثة", span: { start: { line: 3, word: 4 } }, stale: false });
+    expect((await sync("b1", "--preview")).stdout).toBe("No new pages.\n1 page is still being read by the OCR.\n");
+  });
+
+  it("says what it needs when the corpus isn't configured", async () => {
+    const { code, stderr } = await run("sync", "b1");
+    expect(code).not.toBe(0);
+    expect(stderr).toContain("MIDAD_CORPUS_URL and MIDAD_CORPUS_KEY");
+    expect(pageCount()).toBe(2);
+  });
+});

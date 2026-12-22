@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { SyncStatus } from "../shared/sync";
 import { createDeviceSync, normalizeSyncUrl, resolveSyncConfig, type SyncConfig } from "./device-sync";
+import { memoryKeyring } from "./corpus-credentials";
 import { type Cipher, createSettings, hasKeychain } from "./settings";
 import type { SyncClient } from "./sync-client";
 
@@ -81,7 +82,7 @@ const fakeStart = () => {
 
 describe("createDeviceSync", () => {
   const setup = (env: Record<string, string> = {}) => {
-    const settings = createSettings({ dir, cipher });
+    const settings = createSettings({ dir, cipher, keyring: memoryKeyring() });
     const { started, start } = fakeStart();
     const statuses: SyncStatus[] = [];
     const sync = createDeviceSync({ settings, env, start, onStatus: (s) => statuses.push(s) });
@@ -170,7 +171,7 @@ describe("hasKeychain", () => {
 
   it("still saves and reads back the token without a keychain, and tells the renderer", async () => {
     const plain: Cipher = { ...cipher, getSelectedStorageBackend: () => "basic_text" };
-    const settings = createSettings({ dir, cipher: plain });
+    const settings = createSettings({ dir, cipher: plain, keyring: memoryKeyring() });
     const { start } = fakeStart();
     const sync = createDeviceSync({ settings, env: {}, start, onStatus: () => {} });
     const reply = await sync.connect({ url: "wss://saved.dev", token: TOKEN });

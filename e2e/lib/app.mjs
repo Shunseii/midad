@@ -14,6 +14,8 @@ const REQUIRED = [join(ROOT, "out/main/index.js"), join(ROOT, "out/renderer/inde
 /** A desktop mouse, so :hover and hover-only UI behave as they do for a real user. */
 const MOUSE_POINTER = "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4";
 
+const withoutCorpusCredentials = ({ MIDAD_CORPUS_URL, MIDAD_CORPUS_KEY, ...env }) => env;
+
 export const assertBuilt = () => {
   const missing = REQUIRED.filter((f) => !existsSync(f));
   if (missing.length) {
@@ -50,7 +52,8 @@ export const launchApp = async ({ root, template, name, width = 1280, height = 8
   const port = await freePort();
   const child = spawn(ELECTRON, ["--ozone-platform=headless", `--remote-debugging-port=${port}`, MOUSE_POINTER, "."], {
     cwd: ROOT,
-    env: { ...process.env, ...env, MIDAD_USER_DATA: userData, NODE_ENV: "production", ELECTRON_RENDERER_URL: "" },
+    // The corpus URL and key come from Settings in each check, never from the developer's shell or keyring.
+    env: { ...withoutCorpusCredentials(process.env), ...env, MIDAD_USER_DATA: userData, MIDAD_KEYRING: "memory", NODE_ENV: "production", ELECTRON_RENDERER_URL: "" },
     detached: true,
     stdio: ["ignore", "ignore", "pipe"],
   });

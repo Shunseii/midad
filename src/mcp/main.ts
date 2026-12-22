@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { createCorpusClient } from "../main/corpus";
+import { keyringFor, readCorpusCredentials } from "../main/corpus-credentials";
 import { createPageFinder } from "../main/find-page";
 import { createLibrary } from "../main/library";
 import { createScans } from "../main/scans";
@@ -16,15 +17,14 @@ import { createCorpusTools, ToolError } from "./corpus-tools";
  */
 
 const dbPath = process.env.MIDAD_DB;
-const endpoint = process.env.MIDAD_CORPUS_URL;
-const key = process.env.MIDAD_CORPUS_KEY;
 const scansDir = process.env.MIDAD_SCANS;
 /** Ask AI about a video gets the transcript segment tools; about a book, the page tools. */
 const kind = process.env.MIDAD_CORPUS_KIND === "video" ? "video" : "book";
 
 const client = () => {
-  if (!endpoint || !key) throw new ToolError("The corpus isn't set up in Midad's settings, so the text can't be changed from here.");
-  return createCorpusClient({ endpoint, key });
+  const credentials = readCorpusCredentials({ env: process.env, keyring: keyringFor(process.env) });
+  if (!credentials) throw new ToolError("The corpus isn't set up in Midad's settings, so the text can't be changed from here.");
+  return createCorpusClient(credentials);
 };
 
 if (!dbPath || !existsSync(dbPath)) {

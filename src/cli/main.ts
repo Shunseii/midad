@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { createCorpusClient } from "../main/corpus";
+import { keyringFor, readCorpusCredentials } from "../main/corpus-credentials";
 import { openUserStore } from "../main/user-store";
 import { createClient } from "@libsql/client/http";
 import { baharCandidates, createBahar, spawnRunner } from "./bahar";
@@ -19,6 +21,12 @@ const libraryPath = (): string => {
         ? (process.env.APPDATA ?? join(home, "AppData", "Roaming"))
         : (process.env.XDG_CONFIG_HOME ?? join(home, ".config"));
   return join(base, "midad", "midad.db");
+};
+
+const corpusClient = () => {
+  const credentials = readCorpusCredentials({ env: process.env, keyring: keyringFor(process.env) });
+  if (!credentials) throw new Error("The corpus isn't set up: add its URL and key in Midad's Settings, or set MIDAD_CORPUS_URL and MIDAD_CORPUS_KEY.");
+  return createCorpusClient(credentials);
 };
 
 const path = libraryPath();
@@ -43,6 +51,11 @@ const code = await runCli({
       return { execute: (query) => client.execute(query), close: () => client.close() };
     },
   }),
+  corpus: {
+    // Read only when a command needs the corpus, so the rest never touch the keyring.
+    getBook: (id) => corpusClient().getBook(id),
+    exportBook: (id, options) => corpusClient().exportBook(id, options),
+  },
   ...(process.env.MIDAD_BOOK ? { currentBook: process.env.MIDAD_BOOK } : {}),
 });
 db.close();

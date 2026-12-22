@@ -10,7 +10,7 @@ export default defineConfig({
     minify: false,
     lib: { entry: { midad: "src/cli/main.ts", "corpus-mcp": "src/mcp/main.ts" }, formats: ["es"], fileName: (_format, name) => `${name}.mjs` },
     rollupOptions: {
-      external: [...builtinModules, ...builtinModules.map((m) => `node:${m}`), "node:sqlite"],
+      external: [...builtinModules, ...builtinModules.map((m) => `node:${m}`), "node:sqlite", "@napi-rs/keyring"],
       output: {
         banner: (chunk) =>
           // Bundled CommonJS packages (the scan decoders) require Node built-ins, which an ES module can only do through createRequire.
