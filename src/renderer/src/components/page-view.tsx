@@ -231,9 +231,6 @@ export interface WordMark {
 const tintedAt = ({ notes, tinted, part, ref }: { notes: Note[]; tinted: ReadonlySet<string>; part: Part; ref: WordRef }) =>
   notes.filter((n) => tinted.has(n.id) && spanContains({ span: n.span, part, ref }));
 
-/** A short tick under the targeted letter, below where a kasra sits. */
-const TARGET_TICK = "pointer-events-none absolute inset-x-px bottom-1 h-0.5 select-none rounded-full bg-accent";
-
 /**
  * A word's letters with the reader's marks drawn in their own colour. Letters
  * without anything special stay in one text run so the word shapes normally.
@@ -260,14 +257,14 @@ const WordText = ({ text, mine, display, targetLetter }: { text: string; mine: M
     flush(`run-${letter}`);
     // Chromium paints a mark in its letter's colour, so a letter the reader has marked is drawn
     // whole in their colour, with the book's marks and theirs together where the font places them.
-    // The tick comes after the letter: before it, Chromium shapes a lone final ه as initial (هـ).
+    // The target's tick is the span's background (see .target-letter): a box inside the word, even an
+    // absolute one, splits its shaping, breaking لا apart and turning a lone ه after it into هـ.
     // Keyed on its marks so a removed mark is repainted: on a highlighted word Chromium leaves its ink on screen.
     nodes.push(
-      <span key={`${letter}${marks.corpus}${marks.mine}`} className={cx("relative isolate", marks.mine && "text-ink-added", letter === targetLetter && "text-accent")}>
+      <span key={`${letter}${marks.corpus}${marks.mine}`} className={cx("relative isolate", marks.mine && "text-ink-added", letter === targetLetter && "target-letter text-accent")}>
         {l.base}
         {marks.corpus}
         {marks.mine}
-        {letter === targetLetter && <span data-overlay aria-hidden className={TARGET_TICK} />}
       </span>,
     );
   });

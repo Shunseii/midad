@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { LONG_BOOK } from "../lib/fixture.mjs";
-import { openReader } from "../lib/reader.mjs";
+import { near, openReader } from "../lib/reader.mjs";
 
 export const name = "Harakat editor";
 
@@ -87,10 +87,77 @@ const wrapsForward = async (page) => {
   assert.deepEqual(await page.ev(targeted), { at: "matn:2:1", first: true, last: false }, "← on a line's last letter didn't go on to the next line's first letter");
   await page.press("Escape");
 };
+const wordWithText = (text) => `js:[...document.querySelectorAll("[data-part=matn][data-w]")].find((w) => w.textContent === ${JSON.stringify(text)})`;
+
+/** Where each character of the word is drawn: Chromium gives each letter of a ligature its share of the glyph. */
+const characterBoxes = (word) =>
+  `(() => {
+    const word = ${word.slice(3)};
+    const walker = document.createTreeWalker(word, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest("[data-overlay]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const boxes = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (let i = 0; i < node.length; i++) {
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const r = range.getBoundingClientRect();
+        boxes.push({ ch: node.data[i], left: r.left, right: r.right, cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
+      }
+    }
+    return { width: word.getBoundingClientRect().width, boxes };
+  })()`;
+
+/** How many pixels in the clip are drawn in the targeted letter's accent colour. */
+const accentPixels = async (page, clip) => {
+  const { data } = await page.call("Page.captureScreenshot", { format: "png", clip: { ...clip, scale: 1 } });
+  return page.ev(`(async () => {
+    const [r, g, b] = getComputedStyle(document.querySelector(".target-letter")).color.match(/\\d+/g).map(Number);
+    const image = new Image();
+    image.src = "data:image/png;base64,${data}";
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    const px = context.getImageData(0, 0, image.width, image.height).data;
+    let count = 0;
+    for (let i = 0; i < px.length; i += 4) if (Math.abs(px[i] - r) + Math.abs(px[i + 1] - g) + Math.abs(px[i + 2] - b) < 40) count++;
+    return count;
+  })()`);
+};
+
+/** Targets one letter of a word and checks the word is drawn exactly as before, with the letter marked. */
+const targetingKeepsShape = async (page, { word: text, letter }) => {
+  await openReader(page, { bookId: LONG_BOOK, position: 61 });
+  for (let i = 0; i < 3 && (await page.ev(`!!document.querySelector(".target-letter")`)); i++) {
+    await page.press("Escape");
+    await page.sleep(200);
+  }
+  const word = wordWithText(text);
+  const before = await page.ev(characterBoxes(word));
+  const box = before.boxes[letter];
+  await page.clickAt(box.cx, box.cy);
+  await page.waitFor(`document.querySelector(".target-letter")?.textContent === ${JSON.stringify(box.ch)}`, { message: `clicking ${box.ch} didn't target it` });
+  await page.sleep(300);
+  const after = await page.ev(characterBoxes(word));
+  near(after.width, before.width, 0.5, `targeting ${box.ch} in ${text} changed the word's width`);
+  after.boxes.forEach((b, i) => {
+    near(b.left, before.boxes[i].left, 0.5, `targeting ${box.ch} in ${text} moved ${b.ch} (character ${i + 1})`);
+    near(b.right, before.boxes[i].right, 0.5, `targeting ${box.ch} in ${text} moved ${b.ch} (character ${i + 1})`);
+  });
+  const span = await page.rectOf(".target-letter");
+  assert.ok(span.x >= box.left - 1 && span.x + span.width <= box.right + 1, `the mark on ${box.ch} spreads beyond it`);
+  const tick = { x: span.x, y: span.y + span.height - 8, width: span.width, height: 8 };
+  assert.ok((await accentPixels(page, tick)) >= 4, `no tick is drawn under ${box.ch}`);
+  await page.press("Escape");
+};
 
 export const checks = [
   ["→ on a line's first letter moves the target to the previous line's last letter", wrapsBack],
   ["← on a line's last letter moves the target to the next line's first letter", wrapsForward],
+  ["Targeting the ل of لا keeps the ligature, with the tick under the ل's half", (page) => targetingKeepsShape(page, { word: "والكلام", letter: 4 })],
+  ["Targeting the ا of لا keeps the ligature", (page) => targetingKeepsShape(page, { word: "والكلام", letter: 5 })],
+  ["Targeting the letter before a lone final ه keeps the ه's shape", (page) => targetingKeepsShape(page, { word: "عباده", letter: 3 })],
+  ["Targeting a lone final ه keeps its shape", (page) => targetingKeepsShape(page, { word: "عباده", letter: 4 })],
   [
     "Backspace takes a mark off the screen at once on a highlighted word",
     (page) => removesFromScreen(page, { marks: [FATHA], key: "Backspace" }),

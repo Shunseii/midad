@@ -170,6 +170,10 @@ body {
   bottom: 0.05em;
   height: auto;
 }
+/* A short tick under the letter the reader is typing harakat on, below where a kasra sits. */
+.target-letter {
+  background: linear-gradient(var(--color-accent), var(--color-accent)) no-repeat center bottom 0.25rem / calc(100% - 2px) 0.125rem;
+}
 /*
  * Noted words keep their ink; corners at the ends of their words and a mark in the margin
  * show them. While their note is hovered (its mark, the words or a peek entry) they take a
