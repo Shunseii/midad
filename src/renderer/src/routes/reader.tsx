@@ -4,8 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
-import { existingNoteFor, type Highlight, type HighlightColor, type LetterRef, type LineRef, lineSpan, lineText, type Note, type NoteTarget, type PageAnnotations, type Part, quoteSpan, type Span, spanContains, spansOverlap, wordsOf } from "../../../shared/annotations";
-import { isArabicLetter, lettersOf, markFromKey, mergeMarks } from "../../../shared/harakat";
+import { existingNoteFor, type Highlight, type HighlightColor, type LetterRef, type LineRef, lineSpan, type Note, type NoteTarget, type PageAnnotations, type Part, quoteSpan, type Span, spanContains, spansOverlap } from "../../../shared/annotations";
+import { markFromKey, mergeMarks } from "../../../shared/harakat";
+import { moveTarget, takesHarakat } from "../lib/letter-target";
 import type { BookDetail, Bookmark as SavedBookmark, ScrollAnchor, StoredPage } from "../../../shared/library";
 import { DisplayMenu, stepScale, WHEEL_STEP, ZOOM_SHOWN_MS, ZoomLevel } from "../components/display-menu";
 import { InlinePanel, SideSheet } from "../components/side-sheet";
@@ -406,29 +407,6 @@ const ContentsList = ({ entries, active, onGo }: { entries: TocEntry[]; active: 
       </div>
     </>
   );
-};
-
-const baseAt = ({ page, ref }: { page: StoredPage["page"]; ref: LetterRef }): string | undefined => {
-  const word = wordsOf(lineText({ page, part: ref.part, line: ref.line }) ?? "")[ref.word - 1];
-  return word ? lettersOf(word)[ref.letter - 1]?.base : undefined;
-};
-
-/** Whether a letter can take harakat: Arabic letters can, brackets and digits can't. */
-const takesHarakat = ({ page, ref }: { page: StoredPage["page"]; ref: LetterRef }) => isArabicLetter(baseAt({ page, ref }) ?? "");
-
-/** Moves the typing target by `delta` letters, crossing into neighbouring words on the same line and skipping punctuation. */
-const moveTarget = ({ page, target, delta }: { page: StoredPage["page"]; target: LetterRef; delta: number }): LetterRef => {
-  const text = lineText({ page, part: target.part, line: target.line }) ?? "";
-  const counts = wordsOf(text).map((w) => lettersOf(w).length);
-  const step = (from: LetterRef): LetterRef | null => {
-    const letter = from.letter + delta;
-    if (letter >= 1 && letter <= (counts[from.word - 1] ?? 0)) return { ...from, letter };
-    const word = from.word + delta;
-    const size = counts[word - 1];
-    return size ? { ...from, word, letter: delta > 0 ? 1 : size } : null;
-  };
-  for (let next = step(target); next; next = step(next)) if (takesHarakat({ page, ref: next })) return next;
-  return target;
 };
 
 /**
