@@ -457,6 +457,8 @@ export interface LineNotes {
   /** Left out where a line note can't be added: then only lines with a note show it. */
   onAdd?: (line: number) => void;
   handlers: NoteMarkHandlers;
+  /** The page's position: a turn closes any tooltip left open, since its trigger moved without a pointer leave. */
+  page: number;
 }
 
 /**
@@ -487,7 +489,7 @@ const LineNumber = ({ line, notes }: { line: number; notes?: LineNotes }) => {
         {line}
       </span>
       {notes && (note || notes.onAdd) && (
-        <Tooltip>
+        <Tooltip key={notes.page}>
           <TooltipTrigger
             render={
               <button
@@ -894,7 +896,7 @@ export const PageView = ({
   // Line notes are shown by their line's number, not on their words.
   const lineNotes = new Map(annotations.notes.filter((n) => n.kind === "line" && n.span.part === "matn").map((n) => [n.span.start.line, n]));
   annotations = { ...annotations, notes: annotations.notes.filter((n) => n.kind === "words") };
-  const lineChips: LineNotes = { byLine: lineNotes, onAdd: onAddLineNote, handlers: noteMarkHandlers };
+  const lineChips: LineNotes = { byLine: lineNotes, onAdd: onAddLineNote, handlers: noteMarkHandlers, page: stored.position };
   const washed = (line: number) => {
     const note = lineNotes.get(line);
     return note !== undefined && tinted.has(note.id);
