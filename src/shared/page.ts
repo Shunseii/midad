@@ -227,18 +227,23 @@ const splitHeader = (lines: string[]): { header: string | null; body: string[] }
   return { header: before.map((l) => plain(l)).join(" "), body: lines.slice(dividerAt + 1) };
 };
 
+/** A line opening with "*": an unnumbered note, such as an editor's, wherever it falls among the numbered ones. */
+const STARRED_NOTE = /(?:^|\n)[ \t]*(?=\*\s)/g;
+
 const parseFootnotes = (text: string): Footnote[] => {
   if (!text) return [];
-  const markers = [...text.matchAll(FOOTNOTE_MARKER)];
-  if (markers.length === 0) return [{ marker: null, text }];
+  const starts = [
+    ...[...text.matchAll(FOOTNOTE_MARKER)].map((m) => ({ at: m.index ?? 0, textAt: (m.index ?? 0) + m[0].length, marker: m[1] ?? null })),
+    ...[...text.matchAll(STARRED_NOTE)].map((m) => ({ at: m.index ?? 0, textAt: (m.index ?? 0) + m[0].length, marker: null })),
+  ].sort((a, b) => a.at - b.at);
+  if (starts.length === 0) return [{ marker: null, text }];
 
   const notes: Footnote[] = [];
-  const lead = text.slice(0, markers[0]?.index ?? 0).trim();
+  const lead = text.slice(0, starts[0]?.at ?? 0).trim();
   if (lead) notes.push({ marker: null, text: lead });
-  markers.forEach((match, i) => {
-    const start = (match.index ?? 0) + match[0].length;
-    const end = markers[i + 1]?.index ?? text.length;
-    notes.push({ marker: match[1] ?? null, text: text.slice(start, end).trim() });
+  starts.forEach((start, i) => {
+    const body = text.slice(start.textAt, starts[i + 1]?.at ?? text.length).trim();
+    if (start.marker !== null || body) notes.push({ marker: start.marker, text: body });
   });
   return notes;
 };

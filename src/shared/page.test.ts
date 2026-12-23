@@ -82,6 +82,20 @@ describe("parsePage", () => {
     ]);
   });
 
+  it("splits off a starred note that follows the numbered footnotes", () => {
+    const page = parsePage("متن.\n\n---\n\n### الحاشية\n(١) تعليق أول.\n(٢) تعليق ثان. (الزيلعي)\n\n* قوله: ومجازفة: شرح.");
+    expect(page.hashiya).toEqual([
+      { marker: "١", text: "تعليق أول." },
+      { marker: "٢", text: "تعليق ثان. (الزيلعي)" },
+      { marker: null, text: "* قوله: ومجازفة: شرح." },
+    ]);
+  });
+
+  it("leaves a star inside a footnote's text alone", () => {
+    const page = parsePage("متن.\n\n---\n\n### الحاشية\n(١) قال * هنا شيء.");
+    expect(page.hashiya).toEqual([{ marker: "١", text: "قال * هنا شيء." }]);
+  });
+
   it("numbers matn lines from 1 in reading order, headings included", () => {
     const page = parsePage(REAL_PAGE);
     expect(page.matn.map((b) => b.line)).toEqual([1, 2, 3, 4]);
