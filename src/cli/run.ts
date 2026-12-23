@@ -4,6 +4,7 @@ import { HIGHLIGHT_COLORS, type HighlightColor, type LetterRef, type NoteTarget,
 import { MARK, type MarkName } from "../shared/harakat";
 import { type BookRemoval, removalCounts, type StoredPage } from "../shared/library";
 import { createAnnotations } from "../main/annotations";
+import { createBookmarks } from "../main/bookmarks";
 import { createBookRemoval } from "../main/book-removal";
 import { createPageFinder } from "../main/find-page";
 import type { CorpusSource } from "../main/corpus";
@@ -142,6 +143,13 @@ Writing (labelled as written by the agent)
   midad harakat move <book> <page> --line <n> --word <n> --letter <n> --to <line:word:letter>
                                                 Move the marks on one letter to another, keeping who put them
 
+Bookmarks (one per page, with an optional name; not labelled by who made them)
+  midad bookmark list <book>                    The book's bookmarks in page order
+  midad bookmark add <book> <page> [--name <text>]
+                                                Bookmark the page, or rename its bookmark (--name ""
+                                                clears the name; without --name it's kept)
+  midad bookmark remove <book> <page>
+
 ${MEMORY_USAGE}
 ${BAHAR_USAGE}
 Corpus
@@ -149,7 +157,8 @@ Corpus
                                                 scanned since it was imported. --preview only lists what
                                                 would change. --changed also replaces the text of pages
                                                 the corpus has corrected; annotations move with their words.
-                                                Needs MIDAD_CORPUS_URL and MIDAD_CORPUS_KEY (Ask AI has them).
+                                                Uses the corpus URL and key saved in Settings (kept in the
+                                                OS keyring); MIDAD_CORPUS_URL and MIDAD_CORPUS_KEY override them.
 
 Library management (not for agents)
   midad book remove <book> [--yes]              Remove the book, its pages and everything about it,
@@ -442,6 +451,7 @@ export const runCli = async ({
   const annotations = createAnnotations({ db });
 
   const memories = createMemories({ db });
+  const bookmarks = createBookmarks({ db });
   const removal = createBookRemoval({ db, ...(scansDir ? { scansDir } : {}) });
 
   const finder = createPageFinder({ library });
@@ -488,7 +498,7 @@ export const runCli = async ({
       return currentBook ? { global: true, bookId: await bookNamed(currentBook) } : undefined;
     };
 
-    switch (`${command} ${["highlight", "note", "harakat", "memory", "book", "bahar"].includes(command) ? (a ?? "") : ""}`.trim()) {
+    switch (`${command} ${["highlight", "note", "harakat", "memory", "book", "bookmark", "bahar"].includes(command) ? (a ?? "") : ""}`.trim()) {
       case "books": {
         const books = await library.listBooks();
         print({
@@ -705,6 +715,38 @@ export const runCli = async ({
           ...(opts.body !== undefined ? { body: opts.body } : {}),
         });
         done(`Updated memory ${m.id} (${m.name}).`, m);
+        return 0;
+      }
+      case "bookmark list": {
+        if (!b) throw new UsageError("Name a book: midad bookmark list <book>.");
+        const book = await finder.findBook(b);
+        const marks = await bookmarks.list({ bookId: book.bookId });
+        const numbers = new Map(
+          (db.prepare("SELECT position, number FROM pages WHERE book_id = ?").all(book.bookId) as { position: number; number: number | null }[]).map((p) => [p.position, p.number]),
+        );
+        const rows = marks.map((m) => ({ ...m, number: numbers.get(m.position) ?? null }));
+        print({
+          json: rows,
+          text:
+            rows.length === 0
+              ? `${book.title} has no bookmarks.\n`
+              : `${rows.map((m) => `page ${m.position}${m.number ? ` (printed ${m.number})` : ""}${m.name ? `\t${m.name}` : ""}`).join("\n")}\n`,
+        });
+        return 0;
+      }
+      case "bookmark add": {
+        const stored = await findPage({ book: b, position: c });
+        const existing = (await bookmarks.list({ bookId: stored.bookId })).find((m) => m.position === stored.position);
+        const mark = await bookmarks.set({ bookId: stored.bookId, position: stored.position, name: opts.name ?? existing?.name ?? null });
+        done(`Bookmarked page ${stored.position}${stored.number ? ` (printed ${stored.number})` : ""}${mark.name ? `: ${mark.name}` : ""}.`, { ...mark, number: stored.number });
+        return 0;
+      }
+      case "bookmark remove": {
+        const stored = await findPage({ book: b, position: c });
+        const had = (await bookmarks.list({ bookId: stored.bookId })).some((m) => m.position === stored.position);
+        if (!had) throw new Error(`Page ${stored.position} has no bookmark.`);
+        await bookmarks.remove({ bookId: stored.bookId, position: stored.position });
+        done(`Removed the bookmark on page ${stored.position}.`);
         return 0;
       }
       case "book remove": {

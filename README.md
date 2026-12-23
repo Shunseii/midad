@@ -38,7 +38,7 @@ Download the installer for your system from the [Releases page](https://github.c
 
 The builds aren't code-signed. On Windows, SmartScreen may say "Windows protected your PC" the first time you run the installer; click **More info**, then **Run anyway**. Your browser may also warn that the file isn't commonly downloaded; choose to keep it.
 
-To import books, open Settings and enter the corpus API URL and key.
+To import books, open Settings and enter the corpus API URL and key. Midad keeps them in the OS keyring (the Secret Service on Linux, Credential Manager on Windows) under the service `midad`, so the `midad` CLI and the corpus MCP server can read them too. `MIDAD_CORPUS_URL` and `MIDAD_CORPUS_KEY` override them.
 
 **Ask AI** needs [Claude Code](https://docs.claude.com/en/docs/claude-code) on your `PATH`, as the `claude` command, signed in. Midad uses your local Claude Code session, not an API key. You don't need Node.js: the `midad` command Claude reads the page with runs on Midad itself. The rest of Midad works without Claude Code.
 
@@ -182,6 +182,9 @@ midad note add الآجرومية 3 --line 2 --words 4-5 --body "…"
 midad harakat set الآجرومية 3 --line 2 --word 3 --letter 4 --marks shadda+fatha
 midad book remove الآجرومية                    # lists what would go; add --yes to remove it
 midad book pin الآجرومية                       # keeps it at the top of the library; book unpin undoes it
+midad bookmark add الآجرومية 3 --name "today"   # bookmark a page, or rename its bookmark
+midad bookmark list الآجرومية                    # bookmarks in page order, with printed page numbers
+midad sync الآجرومية --preview                  # what a sync would add or replace; drop --preview to add new pages
 midad bahar search "ك ت ب"                      # words from a root in the reader's Bahar dictionary
 midad bahar show <id>                            # one saved word, every field
 midad bahar search --tags midad --added-since 7d # words Ask AI saved this week
@@ -189,7 +192,7 @@ midad bahar edit <id> --add '{"tags":["nahw"]}'  # adds a tag, keeping the other
 midad --help
 ```
 
-It opens the library the app uses: `~/.config/midad/midad.db` on Linux, or `%APPDATA%\midad\midad.db` on Windows. To use a different one, set `MIDAD_DB`. Everything it writes is labelled as the agent's. An open Midad window shows the change within a second.
+It opens the library the app uses: `~/.config/midad/midad.db` on Linux, or `%APPDATA%\midad\midad.db` on Windows. To use a different one, set `MIDAD_DB`. Highlights, notes, harakat and memories it writes are labelled as the agent's; bookmarks and pins carry no author. An open Midad window shows the change within a second.
 
 ### Designs
 

@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { ExportFile } from "../shared/corpus";
 import { createAnnotations } from "../main/annotations";
+import { createBookmarks } from "../main/bookmarks";
 import type { CorpusSource } from "../main/corpus";
 import { createLibrary } from "../main/library";
 import { type BaharRunner, createBahar } from "./bahar";
@@ -563,6 +564,38 @@ describe("changed", () => {
     const day = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
     expect((await run("changed", "b1", "--since", day)).stdout).toMatch(/^No page's text changed/);
     expect((await run("changed", "b1", "--since", "nope")).stderr).toMatch(/--since takes a date/);
+  });
+});
+
+describe("bookmark", () => {
+  it("adds, renames, lists and removes a page's bookmark through the app's store", async () => {
+    expect((await run("bookmark", "list", "b1")).stdout).toBe("الآجرومية has no bookmarks.\n");
+    expect((await run("bookmark", "add", "b1", "2", "--name", "today: end")).stdout).toBe("Bookmarked page 2 (printed 2): today: end.\n");
+    await run("bookmark", "add", "b1", "1", "--name", "today: start");
+    const firstDate = (await createBookmarks({ db }).list({ bookId: "b1" }))[0]?.createdAt;
+    await run("bookmark", "add", "b1", "1", "--name", "  start  ");
+    await run("bookmark", "add", "b1", "1");
+    expect(await createBookmarks({ db }).list({ bookId: "b1" })).toEqual([
+      { position: 1, name: "start", createdAt: firstDate },
+      { position: 2, name: "today: end", createdAt: expect.any(Number) },
+    ]);
+    expect((await run("bookmark", "list", "b1")).stdout).toBe("page 1 (printed 1)\tstart\npage 2 (printed 2)\ttoday: end\n");
+    expect(JSON.parse((await run("bookmark", "list", "b1", "--json")).stdout)).toMatchObject([{ position: 1, number: 1, name: "start" }, { position: 2 }]);
+    expect((await run("bookmark", "list", "b2")).stdout).toBe("دروس البلاغة has no bookmarks.\n");
+
+    await run("bookmark", "add", "b1", "2", "--name", "");
+    expect((await createBookmarks({ db }).list({ bookId: "b1" }))[1]?.name).toBeNull();
+    expect((await run("bookmark", "remove", "b1", "2")).code).toBe(0);
+    expect((await createBookmarks({ db }).list({ bookId: "b1" })).map((m) => m.position)).toEqual([1]);
+  });
+
+  it("refuses a page the book doesn't have, and a page with no bookmark", async () => {
+    const missing = await run("bookmark", "add", "b1", "9");
+    expect(missing.code).not.toBe(0);
+    expect(missing.stderr).toContain("has no page 9");
+    const unmarked = await run("bookmark", "remove", "b1", "2");
+    expect(unmarked.code).not.toBe(0);
+    expect(unmarked.stderr).toContain("Page 2 has no bookmark.");
   });
 });
 
