@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askModel, boldRuns, CORPUS_TOOLS, citedGloss, citeSpan, citeSpans, claudeArgs, cutOffRecap, isArabicLine, isLostSession, markedPhrase, memoryIndex, SEGMENT_TOOLS, SYSTEM_PROMPT, parseCitations, syncFixQuestion, flaggedAnnotations, readingContext, sessionRecap, streamEvent, systemPrompt } from "./ask";
+import { askModel, boldRuns, CORPUS_TOOLS, citedGloss, citeSpan, citeSpans, claudeArgs, createAnswerTracker, cutOffRecap, isArabicLine, isLostSession, markedPhrase, memoryIndex, SEGMENT_TOOLS, SYSTEM_PROMPT, parseCitations, syncFixQuestion, flaggedAnnotations, readingContext, sessionRecap, streamEvent, systemPrompt } from "./ask";
 import { quoteSpan } from "./annotations";
 import { noteSpot } from "./conversations";
 import { parsePage } from "./page";
@@ -295,6 +295,12 @@ describe("streamEvent", () => {
     expect(event?.kind === "error" && isLostSession(event.message)).toBe(true);
   });
 
+  it("reads a finished text block, and a finished tool call as the tool", () => {
+    expect(streamEvent(line({ type: "assistant", message: { content: [{ type: "text", text: "Partly." }] } }))).toEqual({ kind: "said", text: "Partly." });
+    expect(streamEvent(line({ type: "assistant", message: { content: [{ type: "thinking", thinking: "" }] } }))).toBeNull();
+    expect(streamEvent(line({ type: "assistant", message: { content: [{ type: "tool_use", name: "Bash", input: {} }] } }))?.kind).toBe("tool");
+  });
+
   it("reads streamed text", () => {
     expect(streamEvent(line({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text: "hi" } } }))).toEqual({
       kind: "delta",
@@ -322,7 +328,7 @@ describe("streamEvent", () => {
     expect(
       streamEvent(message([{ type: "tool_use", name: "Bash", input: { command: "midad page x 1" } }, { type: "tool_use", name: "Bash", input: { command: "midad bahar show e1" } }])),
     ).toEqual({ kind: "tool", activity: "Reading a word in Bahar…" });
-    expect(streamEvent(message([{ type: "text", text: "Here is the answer." }]))).toBeNull();
+    expect(streamEvent(message([{ type: "text", text: "Here is the answer." }]))).toEqual({ kind: "said", text: "Here is the answer." });
   });
 
   it("reads the final answer and session id, and errors", () => {
@@ -686,5 +692,28 @@ describe("flaggedAnnotations", () => {
       { kind: "note", id: "n1", on: "المفيد" },
       { kind: "harakat", id: "k1", on: "the ل at letter 2 of line 3, word 2" },
     ]);
+  });
+});
+
+describe("createAnswerTracker", () => {
+  it("answers with the text Claude wrote, not a result that repeats part of it", () => {
+    const answer = createAnswerTracker();
+    answer.see({ kind: "said", text: "Partly. Is it the house directly?" });
+    expect(answer.answer("Partly. Is it the house directly?ly. Is it the house directly?")).toBe("Partly. Is it the house directly?");
+  });
+
+  it("drops what was written before the last tool call, as the result does", () => {
+    const answer = createAnswerTracker();
+    answer.see({ kind: "said", text: "Let me read the page." });
+    answer.see({ kind: "tool", activity: "Reading the page…" });
+    answer.see({ kind: "said", text: "Line 6 says" });
+    answer.see({ kind: "said", text: "the keys follow the locks." });
+    expect(answer.answer("x")).toBe("Line 6 says\n\nthe keys follow the locks.");
+  });
+
+  it("falls back to the result when no text block came", () => {
+    const answer = createAnswerTracker();
+    answer.see({ kind: "delta", text: "Hi" });
+    expect(answer.answer("Hi")).toBe("Hi");
   });
 });

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, renameSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, renameSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -122,6 +122,8 @@ const ask = createAsk({
   dbPath,
   scansDir: join(userData, "scans"),
   workDir: join(userData, "ask"),
+  // Kept to find out when and how Claude Code's result goes wrong.
+  onMismatch: (texts) => appendFileSync(join(userData, "ask", "answer-mismatch.log"), `${JSON.stringify({ at: new Date().toISOString(), ...texts })}\n`),
   onEvent: (requestId, event) => {
     if (event.kind === "delta") streamed.set(requestId, (streamed.get(requestId) ?? "") + event.text);
     for (const win of BrowserWindow.getAllWindows()) win.webContents.send(ASK_EVENT, requestId, event);

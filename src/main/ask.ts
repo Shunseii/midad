@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import { createInterface } from "node:readline";
-import { type AskModel, claudeArgs, cleanTitle, cliShim, type Runtime, type StreamEvent, streamEvent, systemPrompt, titleArgs } from "../shared/ask";
+import { type AskModel, claudeArgs, cleanTitle, cliShim, createAnswerTracker, type Runtime, type StreamEvent, streamEvent, systemPrompt, titleArgs } from "../shared/ask";
 
 /**
  * Runs Ask AI questions through the local Claude Code CLI. Claude runs in its
@@ -19,6 +19,7 @@ export const createAsk = ({
   scansDir,
   workDir,
   onEvent,
+  onMismatch,
   runtime = { execPath: process.execPath },
 }: {
   cliPath: string;
@@ -29,6 +30,8 @@ export const createAsk = ({
   scansDir: string;
   workDir: string;
   onEvent: (requestId: string, event: StreamEvent) => void;
+  /** Claude Code's result differed from the text Claude wrote, which the answer then uses. */
+  onMismatch?: (texts: { result: string; said: string }) => void;
   runtime?: Runtime;
 }) => {
   const binDir = join(workDir, "bin");
@@ -91,11 +94,18 @@ export const createAsk = ({
         child.stderr.on("data", (chunk: Buffer) => {
           stderr += chunk.toString();
         });
+        const answer = createAnswerTracker();
         createInterface({ input: child.stdout }).on("line", (line) => {
           const event = streamEvent(line);
           if (!event) return;
+          answer.see(event);
+          if (event.kind === "said") return;
           onEvent(requestId, event);
-          if (event.kind === "done") finish(() => resolve({ sessionId: event.sessionId, text: event.text }));
+          if (event.kind === "done") {
+            const text = answer.answer(event.text);
+            if (text !== event.text) onMismatch?.({ result: event.text, said: text });
+            finish(() => resolve({ sessionId: event.sessionId, text }));
+          }
           if (event.kind === "error") finish(() => reject(new Error(event.message)));
         });
         child.on("error", (err: NodeJS.ErrnoException) =>

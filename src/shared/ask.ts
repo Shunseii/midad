@@ -293,6 +293,8 @@ export const memoryIndex = ({ memories: all }: { memories: Pick<Memory, "id" | "
 
 export type StreamEvent =
   | { kind: "delta"; text: string }
+  /** A text block Claude finished, as its session keeps it. */
+  | { kind: "said"; text: string }
   /** Claude is using a tool; `activity` says what for, as precisely as is known yet. */
   | { kind: "tool"; activity: string }
   | { kind: "done"; text: string; sessionId: string }
@@ -308,7 +310,7 @@ interface RawEvent {
   errors?: string[];
   event?: { type?: string; delta?: { type?: string; text?: string }; content_block?: { type?: string; name?: string } };
   /** A finished assistant message, which holds each tool call with its complete input. */
-  message?: { content?: { type?: string; name?: string; input?: unknown }[] };
+  message?: { content?: { type?: string; name?: string; input?: unknown; text?: string }[] };
 }
 
 /** One line of `claude --output-format stream-json`, reduced to what the panel shows. */
@@ -328,14 +330,33 @@ export const streamEvent = (line: string): StreamEvent | null => {
   }
   if (raw.type === "assistant") {
     // Sent once the call is complete and just before it runs: its input says what it's for.
-    const call = raw.message?.content?.filter((block) => block.type === "tool_use").at(-1);
-    return call ? { kind: "tool", activity: activityFor({ name: call.name ?? "", input: call.input }) } : null;
+    const content = raw.message?.content ?? [];
+    const call = content.filter((block) => block.type === "tool_use").at(-1);
+    if (call) return { kind: "tool", activity: activityFor({ name: call.name ?? "", input: call.input }) };
+    const text = content.flatMap((block) => (block.type === "text" && block.text ? [block.text] : [])).join("\n\n");
+    return text ? { kind: "said", text } : null;
   }
   if (raw.type === "result") {
     if (raw.is_error || raw.subtype !== "success") return { kind: "error", message: raw.result || raw.errors?.join(" ") || `Claude stopped (${raw.subtype ?? "unknown"}).` };
     return { kind: "done", text: raw.result ?? "", sessionId: raw.session_id ?? "" };
   }
   return null;
+};
+
+/**
+ * The answer to show once Claude is done: the text it wrote after its last tool call, as its session
+ * keeps it. Claude Code's own result has been seen to repeat part of the answer, so it's only the
+ * fallback, for when no text block came.
+ */
+export const createAnswerTracker = () => {
+  let said = "";
+  return {
+    see(event: StreamEvent) {
+      if (event.kind === "tool") said = "";
+      if (event.kind === "said") said = said ? `${said}\n\n${event.text}` : event.text;
+    },
+    answer: (result: string): string => (said.trim() ? said : result),
+  };
 };
 
 /** Claude's answer to a session it no longer has; asking again in a new session is the way on. */
