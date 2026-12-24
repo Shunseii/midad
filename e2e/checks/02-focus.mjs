@@ -51,9 +51,16 @@ export const checks = [
       await page.click(composer);
       await page.waitFor(`document.activeElement?.matches('${composer}')`, { message: "clicking the Ask AI input didn't focus it" });
       // In the margin beside a line: a press near the text starts the page's own drag selection, which stops the
-      // browser moving focus.
+      // browser moving focus. A wrapped row, since the first row has the line's number and its "+".
       const area = await page.rectOf("[data-page-area]");
-      const word = await page.rectOf("[data-w]");
+      const word = await page.ev(`(() => {
+        for (const b of document.querySelectorAll('[data-line-block^="matn-"]')) {
+          const top = b.getBoundingClientRect().top;
+          const w = [...b.querySelectorAll("[data-w]")].find((w) => w.getBoundingClientRect().top > top + 10);
+          if (w) { const r = w.getBoundingClientRect(); return { y: r.y, height: r.height }; }
+        }
+      })()`);
+      assert.ok(word, "no line wraps onto a second row");
       await page.clickAt(area.x + 12, word.y + word.height / 2);
       await page.sleep(150);
       assert.equal(await page.ev(`document.activeElement?.matches('${composer}') ?? false`), false, "the Ask AI input kept focus after clicking the page");

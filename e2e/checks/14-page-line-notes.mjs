@@ -106,4 +106,21 @@ export const checks = [
       await page.move(r.cx + 400, r.cy + 300);
     },
   ],
+  [
+    "the + shows when the pointer comes to the number from the margin, not over the line",
+    async (page) => {
+      const chip = '[data-line-chip="4"]';
+      const r = await page.rectOf(chip);
+      const n = await page.ev(`(() => { const b = document.querySelector('${chip}').previousElementSibling.getBoundingClientRect(); return { x: b.x, cx: b.x + b.width / 2, cy: b.y + b.height / 2 }; })()`);
+      await page.move(n.x - 40, n.cy);
+      await page.sleep(250);
+      await page.move(n.cx, n.cy);
+      await page.move(r.cx, r.cy);
+      await page.waitFor(`getComputedStyle(document.querySelector('${chip}')).opacity === "1"`, { message: "the + didn't show from the number" });
+      await page.click(chip);
+      await page.waitFor(`!!document.querySelector("[role=dialog][aria-label=Note] textarea")`, { message: "the + didn't open the note popover" });
+      await page.press("Escape");
+      await page.move(r.cx + 400, r.cy + 300);
+    },
+  ],
 ];

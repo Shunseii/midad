@@ -472,11 +472,11 @@ const LineNumber = ({ line, notes }: { line: number; notes?: LineNotes }) => {
   return (
     // The wrapper keeps the line's font so 1lh is one row of text; the number itself is small.
     // Left to right, so the icon sits between the number and the text.
-    // It reaches the text, so the pointer stays on the line on its way to the "+"; only then can the "+" be clicked.
+    // It reaches the text and is part of the line, so pointing at the number or crossing to the "+" counts as being on the line.
     <span
       data-overlay
       dir="ltr"
-      className="pointer-events-none absolute -left-6 top-0 flex h-[1lh] w-6 select-none items-center group-hover/line:pointer-events-auto @3xl:-left-11 @3xl:w-11"
+      className="absolute -left-6 top-0 flex h-[1lh] w-6 select-none items-center @3xl:-left-11 @3xl:w-11"
     >
       {/* Without room beside the number, the "+" or the note's icon takes the number's place. */}
       <span
