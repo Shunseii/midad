@@ -98,6 +98,22 @@ describe("ask sessions", () => {
     expect(request(1).sessionId).toBe("claude-new");
   });
 
+  it("ignores streamed text that arrives after the answer finished", async () => {
+    // Electron can deliver the finished answer ahead of the last streamed pieces.
+    const { sessions, emit, finish, request } = setup();
+    const session = sessions.of("a");
+    await settle();
+    void session.ask({ question: "Q1", position: 1 });
+    await settle();
+    const requestId = request(0).requestId;
+    emit(requestId, { kind: "delta", text: "Partly. " });
+    finish(requestId, "Partly. Is it the house?");
+    await settle();
+    emit(requestId, { kind: "delta", text: "Is it the house?" });
+    emit(requestId, { kind: "tool", activity: "Reading the page…" });
+    expect(session.getState().turns[0]).toMatchObject({ answer: "Partly. Is it the house?", status: "done", activity: null });
+  });
+
   it("sends a queued question once the answer finishes while away", async () => {
     const { sessions, finish, api, request } = setup();
     const session = sessions.of("a");

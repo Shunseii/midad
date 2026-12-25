@@ -82,6 +82,8 @@ const createAskSession = ({ bookId, api, model, historyChanged }: { bookId: stri
   };
 
   const onEvent = (requestId: string, event: StreamEvent) => {
+    // Electron can deliver the finished answer ahead of the last streamed pieces; those mustn't be added to it again.
+    if (!state.turns.some((t) => t.id === requestId && t.status === "streaming")) return;
     if (event.kind === "delta") update(requestId, (t) => ({ answer: t.answer + event.text, activity: null }));
     if (event.kind === "tool") update(requestId, (t) => ({ activity: event.activity, answer: t.answer && !t.answer.endsWith("\n\n") ? `${t.answer}\n\n` : t.answer }));
   };
