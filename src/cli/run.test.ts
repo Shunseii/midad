@@ -132,6 +132,14 @@ describe("writing", () => {
     expect((await annotations()).notes).toHaveLength(0);
   });
 
+  it("adds a note on a range of lines with --line <n-m>, and lists it as lines", async () => {
+    const { code } = await run("note", "add", "b1", "1", "--line", "2-3", "--body", "one argument");
+    expect(code).toBe(0);
+    const [note] = (await annotations()).notes;
+    expect(note).toMatchObject({ kind: "line", span: { start: { line: 2, word: 1 }, end: { line: 3 } }, author: "agent" });
+    expect((await run("annotations", "b1", "1")).stdout).toContain(`note ${note?.id} lines 2-3 [agent]`);
+  });
+
   it("sets harakat by name and removes them", async () => {
     const { code } = await run("harakat", "set", "b1", "1", "--line", "2", "--word", "3", "--letter", "3", "--marks", "kasra+shadda");
     expect(code).toBe(0);

@@ -1,6 +1,7 @@
 import { FilePlus, FileText, Highlighter, type LucideIcon, NotebookPen, Text, Trash2, X } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Highlight, LineRef, Note, NoteTarget, PageAnnotations, PageNote, Span } from "../../../shared/annotations";
+import { type Highlight, lineRefOf, linesLabel, type LineRef, type Note, type NoteTarget, type PageAnnotations, type PageNote, type Span } from "../../../shared/annotations";
+import { byFirstLine } from "../lib/line-ranges";
 import { shortcutKeys } from "../lib/keymap";
 import { timeAgo } from "../lib/format";
 import { noteEditOutcome, refreshedDraft } from "../lib/note-edit";
@@ -20,6 +21,9 @@ const ANNOTATION_TABS: { value: Exclude<PanelTab, "ask">; label: string }[] = [
 
 export const spanLabel = (span: Span) =>
   span.part === "matn" ? `Line ${span.start.line}` : `Ḥāshiya ${span.start.line}`;
+
+/** Where a note sits: "Line 3" for words on line 3, or a line note's lines, "Lines 3–5". */
+export const noteWhere = (note: Pick<Note, "kind" | "span">) => (note.kind === "line" ? linesLabel(lineRefOf(note.span)) : spanLabel(note.span));
 
 export type NoteDraft = { kind: "page" } | { kind: "line"; line: LineRef; text: string };
 
@@ -271,11 +275,13 @@ export const AnnotationsPanel = ({
   onAddNote: (input: NoteTarget & { body: string }) => void;
 }) => {
   const pageNote = annotations?.pageNote ?? null;
-  const lineNotes = annotations?.notes.filter((n) => n.kind === "line") ?? [];
+  const lineNotes = (annotations?.notes.filter((n) => n.kind === "line") ?? []).sort(
+    (a, b) => (a.span.part === b.span.part ? 0 : a.span.part === "matn" ? -1 : 1) || byFirstLine({ from: a.span.start.line, to: a.span.end.line }, { from: b.span.start.line, to: b.span.end.line }) || a.createdAt - b.createdAt,
+  );
   const wordNotes = annotations?.notes.filter((n) => n.kind === "words") ?? [];
   const items = tab === "highlights" ? (annotations?.highlights ?? []) : [...(pageNote ? [pageNote] : []), ...lineNotes, ...wordNotes];
-  const lineDraft = draft?.kind === "line" && !lineNotes.some((n) => n.span.part === draft.line.part && n.span.start.line === draft.line.line) ? draft : null;
-  const lineLabel = ({ part, line }: LineRef) => (part === "matn" ? `Line ${line}` : `Ḥāshiya ${line}`);
+  const sameLines = (a: LineRef, b: LineRef) => a.part === b.part && a.line === b.line && (a.to ?? a.line) === (b.to ?? b.line);
+  const lineDraft = draft?.kind === "line" && !lineNotes.some((n) => sameLines(lineRefOf(n.span), draft.line)) ? draft : null;
   return (
     <SidePanel
       side="right"
@@ -346,15 +352,15 @@ export const AnnotationsPanel = ({
               </button>
             )}
             {lineDraft && (
-              <NewNote label={lineLabel(lineDraft.line)} icon={Text} quote={lineDraft.text} tinted={false} onAdd={(body) => {
+              <NewNote label={linesLabel(lineDraft.line)} icon={Text} quote={lineDraft.text} tinted={false} onAdd={(body) => {
                   onAddNote({ line: lineDraft.line, body });
                   onDraft(null);
                 }} onCancel={() => onDraft(null)} />
             )}
             {lineNotes.map((n) => (
               <Card key={n.id} onClick={() => onGoTo(n.span)}>
-                <CardMeta item={n} icon={Text} label={lineLabel({ part: n.span.part, line: n.span.start.line })} deleteLabel="Delete note" onDelete={() => onDeleteNote(n.id)} />
-                <p className="ar truncate border-r-2 border-line pr-3 text-right text-ar-body text-ink-2">{n.quote}</p>
+                <CardMeta item={n} icon={Text} label={noteWhere(n)} deleteLabel="Delete note" onDelete={() => onDeleteNote(n.id)} />
+                <p className={cx("ar border-r-2 border-line pr-3 text-right text-ar-body text-ink-2", n.span.end.line > n.span.start.line ? "line-clamp-2" : "truncate")}>{n.quote}</p>
                 <NoteBody note={n} onSave={onUpdateNote} onEditing={onEditingNote} />
               </Card>
             ))}

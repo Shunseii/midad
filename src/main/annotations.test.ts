@@ -179,6 +179,39 @@ describe("line notes", () => {
   });
 });
 
+describe("line note ranges", () => {
+  it("cover every word from the first line to the last", async () => {
+    const n = await annotations.addNote({ bookId: "b1", position: 1, line: { part: "matn", line: 2, to: 3 }, body: "one argument" });
+    expect(n).toMatchObject({ kind: "line", quote: "الكلام هو اللفظ المركب المفيد بالوضع وأقسامه ثلاثة" });
+    expect((await onPage()).notes[0]?.span).toEqual(matn(2, 1, 3, 3));
+  });
+
+  it("refuse lines that run backwards or end on a line with no words", async () => {
+    await expect(annotations.addNote({ bookId: "b1", position: 1, line: { part: "matn", line: 3, to: 2 }, body: "x" })).rejects.toThrow(/backwards/);
+    await expect(annotations.addNote({ bookId: "b1", position: 1, line: { part: "matn", line: 2, to: 9 }, body: "x" })).rejects.toThrow(/no words/);
+  });
+
+  it("keep covering all their lines when an overwrite lengthens the last one", async () => {
+    await annotations.addNote({ bookId: "b1", position: 1, line: { part: "matn", line: 2, to: 3 }, body: "x" });
+    corpus.files[0] = page("f1", 1, PAGE_1.replace("بالوضع وأقسامه ثلاثة", "بالوضع وأقسامه ثلاثة أقسام"));
+    await library.syncBook({ bookId: "b1", mode: "overwrite", fileIds: ["f1"] });
+    expect((await onPage()).notes[0]).toMatchObject({ span: matn(2, 1, 4, 3), stale: true });
+  });
+
+  it("stay fresh when an overwrite leaves their words alone", async () => {
+    await annotations.addNote({ bookId: "b1", position: 1, line: { part: "matn", line: 2, to: 3 }, body: "x" });
+    corpus.files[0] = page("f1", 1, PAGE_1.replace("المراد بالوضع", "المرادُ بالوضع"));
+    await library.syncBook({ bookId: "b1", mode: "overwrite", fileIds: ["f1"] });
+    expect((await onPage()).notes[0]).toMatchObject({ span: matn(2, 1, 3, 3), stale: false });
+  });
+
+  it("move to other lines as a range", async () => {
+    const n = await annotations.addNote({ bookId: "b1", position: 1, line: { part: "matn", line: 2 }, body: "x" });
+    await annotations.moveAnchored({ table: "notes", id: n.id, target: { line: { part: "matn", line: 1, to: 2 } } });
+    expect((await onPage()).notes[0]).toMatchObject({ span: matn(1, 1, 5, 2), quote: "باب الكلام الكلام هو اللفظ المركب المفيد" });
+  });
+});
+
 describe("page notes", () => {
   it("are the page's own note, kept apart from the notes on its words", async () => {
     const n = await annotations.addNote({ bookId: "b1", position: 1, page: true, body: "the chapter's opening" });
@@ -368,7 +401,7 @@ describe("moving onto other words", () => {
     const line = await annotations.addNote({ bookId: "b1", position: 1, line: { part: "matn", line: 2 }, body: "line" });
     await annotations.moveAnchored({ table: "notes", id: line.id, target: { line: { part: "matn", line: 3 } } });
     expect((await onPage()).notes.find((x) => x.id === line.id)).toMatchObject({ kind: "line", quote: "بالوضع وأقسامه ثلاثة" });
-    await expect(annotations.moveAnchored({ table: "notes", id: line.id, target: { span: matn(2, 1) } })).rejects.toThrow(/line note moves to a line/);
+    await expect(annotations.moveAnchored({ table: "notes", id: line.id, target: { span: matn(2, 1) } })).rejects.toThrow(/line note moves to lines/);
   });
 
   it("refuses words that aren't on the page, an unknown id and a page note", async () => {

@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
-import { HIGHLIGHT_COLORS, type HighlightColor, type LetterRef, type NoteTarget, type PageAnnotations, type Part, type Span, wordsOf } from "../shared/annotations";
+import { HIGHLIGHT_COLORS, type HighlightColor, type LetterRef, type LineRef, lineRefOf, type NoteTarget, type PageAnnotations, type Part, type Span, wordsOf } from "../shared/annotations";
 import { MARK, type MarkName } from "../shared/harakat";
 import { type BookRemoval, removalCounts, type StoredPage } from "../shared/library";
 import { createAnnotations } from "../main/annotations";
@@ -132,10 +132,10 @@ Writing (labelled as written by the agent)
   midad highlight remove <id>
   midad highlight move <id> <span>              Put it on other words of its page, keeping who made it
   midad note add <book> <page> <span> --body <text>
-  midad note add <book> <page> --line <n> --body <text>     A note on the whole line
+  midad note add <book> <page> --line <n[-m]> --body <text> A note on the whole line, or lines n to m
   midad note add <book> <page> --page --body <text>         The page's note (one per page)
   midad note update <id> --body <text>
-  midad note move <id> <span>                   Put it on other words (a line note: --line <n>), keeping who wrote it
+  midad note move <id> <span>                   Put it on other words (a line note: --line <n[-m]>), keeping who wrote it
   midad note delete <id>
   midad harakat set <book> <page> --line <n> --word <n> --letter <n> --marks <names>
   midad harakat remove <book> <page> --line <n> --word <n> --letter <n>
@@ -244,6 +244,14 @@ const spanFrom = (opts: Options): Span => {
   const line = int(opts.line, "--line");
   const [from, to] = range(opts.words, "--words");
   return { part, start: { line, word: from }, end: { line, word: to } };
+};
+
+/** The lines a line note is on, from --line <n> or --line <n-m>, or null when the flags name words. */
+const linesFrom = (opts: Options): LineRef | null => {
+  if (!opts.line || opts.words !== undefined || opts.from) return null;
+  const [line, to] = range(opts.line, "--line");
+  const part: Part = opts.hashiya ? "hashiya" : "matn";
+  return to === line ? { part, line } : { part, line, to };
 };
 
 const marksFrom = (names: string | undefined): string => {
@@ -358,10 +366,14 @@ const formatPage = ({ stored, words, lines, hashiya }: { stored: StoredPage; wor
 const formatAnnotations = (a: PageAnnotations) => {
   const where = (s: Span) => `${s.part === "hashiya" ? "ḥ" : ""}${s.start.line}:${s.start.word}–${s.end.line}:${s.end.word}`;
   const by = (author: string) => (author === "agent" ? " [agent]" : "");
+  const lineWhere = (s: Span) => {
+    const { line, to } = lineRefOf(s);
+    return `${to ? "lines" : "line"} ${s.part === "hashiya" ? "ḥ" : ""}${line}${to ? `-${to}` : ""}`;
+  };
   const out = [
     ...a.highlights.map((h) => `highlight ${h.id} ${h.color} ${where(h.span)}${by(h.author)}${h.stale ? " (text changed)" : ""}\t${h.quote}`),
     ...(a.pageNote ? [`note ${a.pageNote.id} page${by(a.pageNote.author)}\t\t${a.pageNote.body}`] : []),
-    ...a.notes.map((n) => `note ${n.id} ${n.kind === "line" ? `line ${n.span.part === "hashiya" ? "ḥ" : ""}${n.span.start.line}` : where(n.span)}${by(n.author)}${n.stale ? " (text changed)" : ""}\t${n.quote}\t${n.body}`),
+    ...a.notes.map((n) => `note ${n.id} ${n.kind === "line" ? lineWhere(n.span) : where(n.span)}${by(n.author)}${n.stale ? " (text changed)" : ""}\t${n.quote}\t${n.body}`),
     ...a.harakat.map((h) => `harakat ${h.part === "hashiya" ? "ḥ" : ""}${h.line}:${h.word} letter ${h.letter}${by(h.author)}\t${h.base}${h.marks}`),
   ];
   return out.length === 0 ? "No annotations on this page.\n" : `${out.join("\n")}\n`;
@@ -596,11 +608,8 @@ export const runCli = async ({
         return 0;
       case "note add": {
         const stored = await findPage({ book: b, position: c });
-        const target: NoteTarget = opts.page
-          ? { page: true }
-          : opts.line && opts.words === undefined && !opts.from
-            ? { line: { part: opts.hashiya ? "hashiya" : "matn", line: int(opts.line, "--line") } }
-            : { span: spanFrom(opts) };
+        const lines = linesFrom(opts);
+        const target: NoteTarget = opts.page ? { page: true } : lines ? { line: lines } : { span: spanFrom(opts) };
         const n = await annotations.addNote({ bookId: stored.bookId, position: stored.position, ...target, body: opts.body ?? "", author: "agent" });
         done("quote" in n ? `Added a note on "${n.quote}" (${n.id}).` : `Added a page note (${n.id}).`, n);
         return 0;
@@ -608,7 +617,8 @@ export const runCli = async ({
       case "highlight move":
       case "note move": {
         const table = command === "highlight" ? "highlights" : "notes";
-        const target = opts.line && opts.words === undefined && !opts.from ? { line: { part: opts.hashiya ? ("hashiya" as const) : ("matn" as const), line: int(opts.line, "--line") } } : { span: spanFrom(opts) };
+        const lines = linesFrom(opts);
+        const target = lines ? { line: lines } : { span: spanFrom(opts) };
         const moved = await annotations.moveAnchored({ table, id: b ?? "", target });
         done(`Moved the ${command} onto "${moved.quote}".`, moved);
         return 0;

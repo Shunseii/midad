@@ -61,9 +61,11 @@ export interface PageNote {
   updatedAt: number;
 }
 
+/** A line, or with `to` the lines from `line` through `to` on one page. */
 export interface LineRef {
   part: Part;
   line: number;
+  to?: number;
 }
 
 /** What a new note is on: some words, a whole line, or the page. */
@@ -175,8 +177,24 @@ export const quoteSpan = ({ page, span }: { page: Page; span: Span }): string =>
   return picked.join(" ");
 };
 
-/** The span covering every word of a line, or null when the line has no words. */
-export const lineSpan = ({ page, part, line }: { page: Page } & LineRef): Span | null => {
-  const count = wordsOf(lineText({ page, part, line }) ?? "").length;
-  return count === 0 ? null : { part, start: { line, word: 1 }, end: { line, word: count } };
+/**
+ * The span covering every word of a line, or of the lines from `line` through `to`. Null when the
+ * first or last line has no words. Throws when `to` comes before `line`.
+ */
+export const lineSpan = ({ page, part, line, to = line }: { page: Page } & LineRef): Span | null => {
+  if (to < line) throw new Error(`The lines run backwards: ${line} to ${to}.`);
+  const first = wordsOf(lineText({ page, part, line }) ?? "").length;
+  const last = wordsOf(lineText({ page, part, line: to }) ?? "").length;
+  return first === 0 || last === 0 ? null : { part, start: { line, word: 1 }, end: { line: to, word: last } };
+};
+
+/** The lines a line note covers, from its span. */
+export const lineRefOf = (span: Span): LineRef =>
+  span.end.line > span.start.line ? { part: span.part, line: span.start.line, to: span.end.line } : { part: span.part, line: span.start.line };
+
+/** "Line 3", "Lines 3–5", or the ḥāshiya's "Ḥāshiya 2", "Ḥāshiya 2–3". */
+export const linesLabel = ({ part, line, to = line }: LineRef): string => {
+  const lines = to > line ? `${line}–${to}` : `${line}`;
+  if (part === "hashiya") return `Ḥāshiya ${lines}`;
+  return `${to > line ? "Lines" : "Line"} ${lines}`;
 };

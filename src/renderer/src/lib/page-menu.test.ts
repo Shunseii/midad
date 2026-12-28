@@ -82,3 +82,11 @@ describe("pageMenuTargets", () => {
     expect(hasPageMenu(row)).toBe(true);
   });
 });
+
+describe("pageMenuTargets on a range note's first line", () => {
+  it("offers a one-line note there rather than editing the range", () => {
+    const range: Note = { ...note({ id: "r", from: 1, to: 3, line: 2, kind: "line" }), span: { part: "matn", start: { line: 2, word: 1 }, end: { line: 4, word: 3 } } };
+    const targets = pageMenuTargets({ annotations: page({ notes: [range] }), hit: { kind: "line", line: 2 } });
+    expect(targets.line).toEqual({ line: 2, note: null });
+  });
+});

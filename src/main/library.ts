@@ -13,7 +13,7 @@ import type {
   SyncResult,
   WaitingBook,
 } from "../shared/library";
-import { lineSpan, type Span } from "../shared/annotations";
+import { lineRefOf, lineSpan, type Span } from "../shared/annotations";
 import type { TextEdit } from "../shared/corpus";
 import { bookIndex } from "../shared/fihris";
 import type { SyncInput } from "../shared/ipc";
@@ -349,8 +349,8 @@ export const createLibrary = ({
         for (const [id, row] of pinned(table)) {
           if (row.kind !== "page") {
             const moved = realign.span(JSON.parse(String(row.span)) as Span);
-            // A line note keeps covering its whole line, wherever the line's words went.
-            const span = moved && row.kind === "line" ? (lineSpan({ page: afterPage, part: moved.part, line: moved.start.line }) ?? moved) : moved;
+            // A line note keeps covering its whole lines, wherever their words went.
+            const span = moved && row.kind === "line" ? (lineSpan({ page: afterPage, ...lineRefOf(moved) }) ?? moved) : moved;
             if (span) user.store.setCell(table, id, "span", JSON.stringify(span));
           }
           user.store.setCell(table, id, "textRev", afterRev);

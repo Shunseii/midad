@@ -869,3 +869,30 @@ body {
     animation: none;
   }
 }
+
+/* Line note ranges: the bracket (and the narrow rail) grows from the start line; a preview or wash fades in. */
+@keyframes range-draw {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes range-preview {
+  from {
+    opacity: 0;
+  }
+}
+.range-draw {
+  transform-origin: top;
+  animation: range-draw var(--transition-duration-pop) var(--ease-out) both;
+}
+.range-draw-up {
+  transform-origin: bottom;
+}
+.range-fade {
+  animation: range-preview var(--transition-duration-pop) var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .range-draw {
+    animation-name: range-preview;
+  }
+}

@@ -19,7 +19,8 @@ export interface PageMenuTargets {
 
 const NOTHING: PageMenuTargets = { highlight: null, highlightNote: null, note: null, rowNotes: [], line: null };
 
-const lineNoteOn = ({ notes, line }: { notes: Note[]; line: number }) => notes.find((n) => n.kind === "line" && n.span.part === "matn" && n.span.start.line === line) ?? null;
+const lineNoteOn = ({ notes, line }: { notes: Note[]; line: number }) =>
+  notes.find((n) => n.kind === "line" && n.span.part === "matn" && n.span.start.line === line && n.span.end.line === line) ?? null;
 
 /** The highlight and note a right-click lands on, from the annotations the page draws. */
 export const pageMenuTargets = ({ annotations, hit }: { annotations: PageAnnotations; hit: PageMenuHit }): PageMenuTargets => {
@@ -47,6 +48,7 @@ export const pageMenuHit = (target: Element): PageMenuHit | null => {
   const marks = target.closest<HTMLElement>("[data-note-ids]");
   if (marks?.dataset.noteIds) return { kind: "notes", ids: marks.dataset.noteIds.split(" ") };
   const chip = target.closest<HTMLElement>("[data-line-chip]");
+  if (chip?.dataset.lineRange) return { kind: "notes", ids: [chip.dataset.lineRange] };
   if (chip) return { kind: "line", line: Number(chip.dataset.lineChip) };
   if (target.closest("[data-overlay]")) return null;
   const word = target.closest<HTMLElement>("[data-w]");

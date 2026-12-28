@@ -345,7 +345,7 @@ export const createAnnotations = ({ db, now = Date.now }: { db: DatabaseSync; no
     /**
      * Puts a highlight or a note on other words of its page, keeping who made it, its colour or
      * body, and when: for following words a corpus edit moved that the automatic realignment
-     * couldn't. A line note takes a line and keeps covering all of it.
+     * couldn't. A line note takes a line (or a range of lines) and keeps covering all of it.
      */
     async moveAnchored({ table, id, target }: { table: "highlights" | "notes"; id: string; target: { span: Span } | { line: LineRef } }): Promise<{ quote: string; span: Span }> {
       const existing = user.row({ table, id });
@@ -355,9 +355,9 @@ export const createAnnotations = ({ db, now = Date.now }: { db: DatabaseSync; no
       if (!row) throw new Error("Its page isn't in the library.");
       const page = toPage(row);
       const isLine = existing.kind === "line";
-      if (isLine !== "line" in target) throw new Error(isLine ? "A line note moves to a line: give --line <n>." : "Give the words with --line <n> --words <a[-b]>, or --from and --to.");
+      if (isLine !== "line" in target) throw new Error(isLine ? "A line note moves to lines: give --line <n> or --line <n-m>." : "Give the words with --line <n> --words <a[-b]>, or --from and --to.");
       const span = "line" in target ? lineSpan({ page, ...target.line }) : target.span;
-      if (!span) throw new Error(`That line of page ${row.position} has no words.`);
+      if (!span) throw new Error(`The first or last of those lines of page ${row.position} has no words.`);
       const quote = quoteSpan({ page, span });
       user.rewriteRow({ table, id, row: { ...existing, span: JSON.stringify(span), quote, textRev: textRev(row.source) } });
       return { quote, span };
@@ -404,7 +404,7 @@ export const createAnnotations = ({ db, now = Date.now }: { db: DatabaseSync; no
       const page = toPage(row);
       const kind = "line" in target ? "line" : "words";
       const span = "line" in target ? lineSpan({ page, ...target.line }) : target.span;
-      if (!span) throw new Error(`That line of page ${position} has no words to note.`);
+      if (!span) throw new Error(`The first or last of those lines of page ${position} has no words to note.`);
       const quote = quoteSpan({ page, span });
       const note: Note = { id: randomUUID(), bookId, position, kind, span, quote, stale: false, body: text, author, createdAt: at, updatedAt: at };
       user.store.setRow("notes", note.id, { ...base, kind, span: JSON.stringify(span), quote });

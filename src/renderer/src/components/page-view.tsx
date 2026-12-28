@@ -5,6 +5,7 @@ import {
   highlightAt,
   type HighlightColor,
   type LetterRef,
+  linesLabel,
   type Note,
   noteAt,
   type PageAnnotations,
@@ -24,6 +25,8 @@ import { type Granularity, type Unit, unitSpan } from "../lib/pointer-selection"
 import { FOOTNOTE_REF, footnotesByMarker, splitFootnoteRef, toArabicIndic } from "../lib/footnotes";
 import { scrollToMiddle, tintWords } from "../lib/reveal";
 import { type Sweep, sweepOrder, sweepTiming } from "../lib/sweep";
+import { layoutRanges, rangesOf, usesOuterLane } from "../lib/line-ranges";
+import { LineRangeLayer, type RangeDraft, rangeRect } from "./line-range-layer";
 import { GlossLabel, type GlossRun, GlossStrut, glossRuns, runText, useGlossLayout } from "./glosses";
 import { cx, IconButton } from "./ui";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
@@ -453,10 +456,23 @@ const rowStyle = (row: ScreenRow) => ({ top: row.top, height: row.height });
 
 /** What the line numbers need to show and add line notes. */
 export interface LineNotes {
+  /** One-line notes, by their line. */
   byLine: ReadonlyMap<number, Note>;
+  /** Range notes shown by their first line's number: those that overlap no other range. */
+  rangeIcons: ReadonlyMap<number, Note>;
+  /** Lines inside some range note, whose numbers turn accent on narrow layouts. */
+  inRange: ReadonlySet<number>;
+  /** The lines being picked for a new range note, whose chips tint. */
+  picking: { from: number; to: number } | null;
   /** Left out where a line note can't be added: then only lines with a note show it. */
-  onAdd?: (line: number) => void;
+  adding?: {
+    /** A press on the "+" that may become a drag over other lines. */
+    onPress: (line: number) => void;
+    onChoose: (input: { line: number; extend: boolean }) => void;
+    onPreview: (line: number | null) => void;
+  };
   handlers: NoteMarkHandlers;
+  rangeTarget: (note: Note) => NoteMarkTarget;
   /** The page's position: a turn closes any tooltip left open, since its trigger moved without a pointer leave. */
   page: number;
 }
@@ -468,7 +484,14 @@ export interface LineNotes {
  */
 const LineNumber = ({ line, notes }: { line: number; notes?: LineNotes }) => {
   const note = notes?.byLine.get(line);
+  const range = note ? undefined : notes?.rangeIcons.get(line);
   const target = (el: HTMLElement): NoteMarkTarget => ({ notes: note ? [note] : [], anchor: (el.closest("[data-line-block]") ?? el).getBoundingClientRect() });
+  const peek = notes && (notes.handlers.onPeek ?? notes.handlers.onHover);
+  const picking = notes?.picking;
+  const picked = !!picking && picking.from <= line && line <= picking.to;
+  const pickEnd = picked && (line === picking.from || line === picking.to);
+  const adding = notes?.adding;
+  const label = note ? `Line ${line} note` : range ? `${linesLabel({ part: "matn", line, to: range.span.end.line })} note` : `Add a note to line ${line}`;
   return (
     // The wrapper keeps the line's font so 1lh is one row of text; the number itself is small.
     // Left to right, so the icon sits between the number and the text.
@@ -476,19 +499,22 @@ const LineNumber = ({ line, notes }: { line: number; notes?: LineNotes }) => {
     <span
       data-overlay
       dir="ltr"
-      className="absolute -left-6 top-0 flex h-[1lh] w-6 select-none items-center @3xl:-left-11 @3xl:w-11"
+      data-line-picked={picked ? "" : undefined}
+      className="absolute -left-6 top-0 flex h-[1lh] w-6 select-none items-center before:absolute before:inset-x-0 before:top-1/2 before:h-6 before:-translate-y-1/2 before:rounded-md before:bg-surface-2 before:opacity-0 before:transition-opacity before:duration-press before:ease-out data-line-picked:before:opacity-100 @3xl:-left-11 @3xl:w-11"
     >
       {/* Without room beside the number, the "+" or the note's icon takes the number's place. */}
       <span
         aria-hidden
         className={cx(
-          "w-5 text-center font-sans text-xs font-normal tabular-nums text-ink-3 transition-opacity duration-pop ease-out @3xl:w-7",
-          notes && (note ? "@max-3xl:opacity-0" : notes.onAdd && "@max-3xl:group-hover/line:opacity-0"),
+          "relative w-5 text-center font-sans text-xs font-normal tabular-nums text-ink-3 transition-[opacity,color] duration-pop ease-out @3xl:w-7",
+          notes && (note || range ? "@max-3xl:opacity-0" : adding && "@max-3xl:group-hover/line:opacity-0"),
+          notes?.inRange.has(line) && "@max-3xl:text-accent",
+          picked && "text-accent",
         )}
       >
         {line}
       </span>
-      {notes && (note || notes.onAdd) && (
+      {notes && (note || range || adding) && (
         <Tooltip key={notes.page}>
           <TooltipTrigger
             render={
@@ -496,21 +522,42 @@ const LineNumber = ({ line, notes }: { line: number; notes?: LineNotes }) => {
                 type="button"
                 data-margin
                 data-line-chip={line}
-                aria-label={note ? `Line ${line} note` : `Add a note to line ${line}`}
-                onMouseDown={(e) => e.stopPropagation()}
-                onMouseEnter={(e) => note && notes.handlers.onHover(target(e.currentTarget))}
-                onMouseLeave={() => note && notes.handlers.onHover(null)}
-                onClick={(e) => (note ? notes.handlers.onOpen(target(e.currentTarget)) : notes.onAdd?.(line))}
+                data-line-range={range?.id}
+                aria-label={label}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  if (note || range || !adding || e.button !== 0 || e.shiftKey) return;
+                  // A drag from the "+" picks lines; keep it from selecting the text it crosses.
+                  e.preventDefault();
+                  adding.onPress(line);
+                }}
+                onMouseEnter={(e) => {
+                  if (note) notes.handlers.onHover(target(e.currentTarget));
+                  else if (range) peek?.(notes.rangeTarget(range));
+                  else if (e.shiftKey) adding?.onPreview(line);
+                }}
+                onMouseLeave={() => {
+                  if (note) notes.handlers.onHover(null);
+                  else if (range) peek?.(null);
+                  else adding?.onPreview(null);
+                }}
+                onClick={(e) => {
+                  if (note) notes.handlers.onOpen(target(e.currentTarget));
+                  else if (range) notes.handlers.onOpen(notes.rangeTarget(range));
+                  else adding?.onChoose({ line, extend: e.shiftKey });
+                }}
                 className={cx(
-                  "flex size-3 items-center justify-center rounded-sm font-sans outline-none @max-3xl:absolute @max-3xl:inset-y-0 @max-3xl:left-0 @max-3xl:h-full @max-3xl:w-5 transition-[opacity,color,scale] duration-pop ease-out hover:text-accent focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-accent active:scale-90 motion-reduce:transition-opacity",
-                  note ? "pointer-events-auto text-accent" : "text-ink-3 opacity-0 group-hover/line:opacity-100",
+                  "relative flex size-3 items-center justify-center rounded-sm font-sans outline-none @max-3xl:absolute @max-3xl:inset-y-0 @max-3xl:left-0 @max-3xl:h-full @max-3xl:w-5 transition-[opacity,color,scale] duration-pop ease-out hover:text-accent focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-accent active:scale-90 motion-reduce:transition-opacity",
+                  note || range ? "pointer-events-auto text-accent" : "text-ink-3 opacity-0 group-hover/line:opacity-100",
+                  pickEnd && "text-accent opacity-100",
+                  picked && !pickEnd && "@3xl:opacity-0",
                 )}
               />
             }
           >
-            {note ? <Text aria-hidden className="size-3" /> : <Plus aria-hidden className="size-3" />}
+            {note || range ? <Text aria-hidden className="size-3" /> : <Plus aria-hidden className="size-3" />}
           </TooltipTrigger>
-          {!note && <TooltipContent side="top" className="pointer-events-none">Add line note</TooltipContent>}
+          {!note && !range && !picking && <TooltipContent side="top" className="pointer-events-none">Add line note</TooltipContent>}
         </Tooltip>
       )}
     </span>
@@ -588,6 +635,8 @@ export interface NoteMarkTarget {
 export interface NoteMarkHandlers {
   onHover: (target: NoteMarkTarget | null) => void;
   onOpen: (target: NoteMarkTarget) => void;
+  /** Pointing at a range note's bracket, rail or icon: tints it and peeks it. Without it, pointing only tints. */
+  onPeek?: (target: NoteMarkTarget | null) => void;
 }
 
 /** The words a note ends on, to anchor its peek to. */
@@ -606,6 +655,7 @@ const NoteMark = ({
   row,
   notes,
   numbered,
+  outerLane,
   dim,
   active,
   handlers,
@@ -613,6 +663,8 @@ const NoteMark = ({
   row: ScreenRow;
   notes: Note[];
   numbered: boolean;
+  /** A range bracket uses the outer lane, so the mark moves out past it. */
+  outerLane: boolean;
   dim: boolean;
   active: boolean;
   handlers: NoteMarkHandlers;
@@ -636,7 +688,7 @@ const NoteMark = ({
         onClick={(e) => handlers.onOpen(target(e.currentTarget))}
         className={cx(
           "absolute right-full hidden w-8 select-none items-center justify-end gap-0.5 font-sans text-ink-3 outline-none transition-[color,scale,opacity] duration-press ease-out hover:text-accent hover:opacity-100 focus-visible:text-accent focus-visible:opacity-100 active:scale-92 data-active:text-accent data-active:opacity-100 motion-reduce:transition-[color,opacity] @3xl:flex",
-          numbered ? "mr-13" : "mr-3",
+          numbered ? (outerLane ? "mr-23.5" : "mr-13") : "mr-3",
           dim && "opacity-30",
         )}
       >
@@ -694,7 +746,7 @@ const MarkableLine = ({
   notes: Note[];
   /** Whether the line has a number in the margin, which the note marks sit beyond. */
   numbered: boolean;
-  noteMarks: { dim: boolean; tinted: ReadonlySet<string>; handlers: NoteMarkHandlers };
+  noteMarks: { dim: boolean; tinted: ReadonlySet<string>; handlers: NoteMarkHandlers; outerLane: boolean };
   /** The line's line note is being pointed at: the whole line washes. */
   washed?: boolean;
   children: ReactNode;
@@ -758,6 +810,7 @@ const MarkableLine = ({
           row={row}
           notes={onRow}
           numbered={numbered}
+          outerLane={noteMarks.outerLane}
           dim={noteMarks.dim}
           active={onRow.some((n) => noteMarks.tinted.has(n.id))}
           handlers={noteMarks.handlers}
@@ -840,6 +893,72 @@ const ChapterOrnament = () => (
   </span>
 );
 
+/** The matn line whose number is nearest a height on screen, among lines that can take a line note. */
+const lineAtY = ({ root, y }: { root: HTMLElement; y: number }): number | null => {
+  let best: { line: number; distance: number } | null = null;
+  for (const block of root.querySelectorAll<HTMLElement>('[data-line-block^="matn-"]')) {
+    if (!block.querySelector("[data-line-chip]")) continue;
+    const r = block.getBoundingClientRect();
+    const distance = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+    if (!best || distance < best.distance) best = { line: Number(block.dataset.lineBlock?.slice("matn-".length)), distance };
+  }
+  return best?.line ?? null;
+};
+
+const ordered = (a: number, b: number) => ({ from: Math.min(a, b), to: Math.max(a, b) });
+
+/**
+ * Picking lines for a note: a press on a line's "+" dragged over other lines picks a range, a click
+ * picks one line, and a shift-click on another line's "+" extends the line clicked before into a range.
+ */
+const useRangePicking = ({ root, position, onAdd }: { root: RefObject<HTMLElement | null>; position: number; onAdd?: (lines: { line: number; to?: number }) => void }) => {
+  const [picking, setPicking] = useState<{ from: number; to: number; start: number } | null>(null);
+  const [preview, setPreview] = useState<{ from: number; to: number; start: number } | null>(null);
+  const [anchor, setAnchor] = useState<{ position: number; line: number } | null>(null);
+  const anchorLine = anchor?.position === position ? anchor.line : null;
+  const add = ({ from, to }: { from: number; to: number }) => onAdd?.(from === to ? { line: from } : { line: from, to });
+
+  const adding: NonNullable<LineNotes["adding"]> = {
+    onPress: (start) => {
+      setPicking({ from: start, to: start, start });
+      const lineAt = (y: number) => (root.current ? lineAtY({ root: root.current, y }) : null) ?? start;
+      const move = (e: MouseEvent) => {
+        const next = ordered(start, lineAt(e.clientY));
+        setPicking((p) => (p && (p.from !== next.from || p.to !== next.to) ? { ...next, start } : p));
+      };
+      const up = (e: MouseEvent) => {
+        document.removeEventListener("mousemove", move);
+        setPicking(null);
+        const end = lineAt(e.clientY);
+        if (end === start) return;
+        // The click that ends the drag isn't a click on whatever it lands on.
+        const swallow = (click: MouseEvent) => {
+          click.stopPropagation();
+          click.preventDefault();
+        };
+        window.addEventListener("click", swallow, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 0);
+        setAnchor(null);
+        add(ordered(start, end));
+      };
+      document.addEventListener("mousemove", move);
+      document.addEventListener("mouseup", up, { once: true });
+    },
+    onChoose: ({ line, extend }) => {
+      setPreview(null);
+      if (extend && anchorLine !== null && anchorLine !== line) {
+        setAnchor(null);
+        add(ordered(anchorLine, line));
+        return;
+      }
+      setAnchor({ position, line });
+      add({ from: line, to: line });
+    },
+    onPreview: (line) => setPreview(line === null || anchorLine === null || line === anchorLine ? null : { ...ordered(anchorLine, line), start: anchorLine }),
+  };
+  return { picking, preview, adding };
+};
+
 export const PageView = ({
   stored,
   chapter,
@@ -857,6 +976,7 @@ export const PageView = ({
   dimNoteMarks,
   noteMarkHandlers,
   onAddLineNote,
+  lineDraft,
   onPageNote,
   ribbon,
   variant = "page",
@@ -882,7 +1002,10 @@ export const PageView = ({
   /** Focus mode keeps the note marks faint until hovered. */
   dimNoteMarks: boolean;
   noteMarkHandlers: NoteMarkHandlers;
-  onAddLineNote?: (line: number) => void;
+  /** Starts a note on a line, or on the lines from `line` through `to`. */
+  onAddLineNote?: (lines: { line: number; to?: number }) => void;
+  /** The range note being written, drawn on the page until it's saved. */
+  lineDraft?: { line: number; to: number } | null;
   /** Opens the page's note, or starts one. */
   onPageNote: () => void;
   /** The bookmark ribbon, hung from the page's top corner. */
@@ -893,15 +1016,48 @@ export const PageView = ({
   wordMarks?: ReadonlyMap<string, WordMark>;
 }) => {
   const { page } = stored;
-  // Line notes are shown by their line's number, not on their words.
-  const lineNotes = new Map(annotations.notes.filter((n) => n.kind === "line" && n.span.part === "matn").map((n) => [n.span.start.line, n]));
+  const articleRef = useRef<HTMLElement>(null);
+  // Line notes are shown by their line's number (a range by a bracket beside the numbers), not on their words.
+  const matnLineNotes = annotations.notes.filter((n) => n.kind === "line" && n.span.part === "matn");
+  const lineNotes = new Map(matnLineNotes.filter((n) => n.span.end.line === n.span.start.line).map((n) => [n.span.start.line, n]));
+  const rangeNotes = matnLineNotes.filter((n) => n.span.end.line > n.span.start.line);
+  const clusters = layoutRanges(rangeNotes.map((n) => ({ id: n.id, from: n.span.start.line, to: n.span.end.line })));
+  const rangeIcons = new Map(
+    clusters.flatMap((c) => {
+      const [only, ...others] = rangesOf(c);
+      const note = only && rangeNotes.find((n) => n.id === only.id);
+      return note && others.length === 0 && !lineNotes.has(only.from) ? [[only.from, note] as const] : [];
+    }),
+  );
+  const inRange = new Set(clusters.flatMap((c) => Array.from({ length: c.to - c.from + 1 }, (_, i) => c.from + i)));
+  const outerLane = usesOuterLane(clusters);
   annotations = { ...annotations, notes: annotations.notes.filter((n) => n.kind === "words") };
-  const lineChips: LineNotes = { byLine: lineNotes, onAdd: onAddLineNote, handlers: noteMarkHandlers, page: stored.position };
+  const ranges = useRangePicking({ root: articleRef, position: stored.position, onAdd: onAddLineNote });
+  const rangeTarget = (note: Note): NoteMarkTarget => ({
+    notes: [note],
+    anchor: articleRef.current ? rangeRect({ root: articleRef.current, from: note.span.start.line, to: note.span.end.line }) : new DOMRect(),
+  });
+  const lineChips: LineNotes = {
+    byLine: lineNotes,
+    rangeIcons,
+    inRange,
+    picking: ranges.picking,
+    adding: onAddLineNote && ranges.adding,
+    handlers: noteMarkHandlers,
+    rangeTarget,
+    page: stored.position,
+  };
+  const draft: RangeDraft | null = ranges.picking
+    ? { ...ranges.picking, kind: "picking" }
+    : ranges.preview
+      ? { ...ranges.preview, kind: "preview" }
+      : lineDraft && lineDraft.to > lineDraft.line
+        ? { from: lineDraft.line, to: lineDraft.to, start: lineDraft.line, kind: "writing" }
+        : null;
   const washed = (line: number) => {
     const note = lineNotes.get(line);
     return note !== undefined && tinted.has(note.id);
   };
-  const articleRef = useRef<HTMLElement>(null);
   useSelectionBoxes(articleRef);
   const fresh = freshHighlight ? annotations.highlights.find((h) => h.id === freshHighlight) : undefined;
   const sweep = fresh ? sweepOrder({ page, highlight: fresh }) : null;
@@ -917,7 +1073,7 @@ export const PageView = ({
     onClearMark,
     notes: display.noteIcons === "corners" ? [] : annotations.notes.filter((n) => n.span.part === part && n.span.end.line === line),
     numbered: part === "matn" && display.lineNumbers,
-    noteMarks: { dim: dimNoteMarks, tinted, handlers: noteMarkHandlers },
+    noteMarks: { dim: dimNoteMarks, tinted, handlers: noteMarkHandlers, outerLane },
     washed: part === "matn" && washed(line),
   });
   const footnotes = footnotesByMarker(page.hashiya.map((f) => ({ marker: f.marker, text: t(f.text) })));
@@ -952,6 +1108,15 @@ export const PageView = ({
             <PageNumber folio={folio} where={stored.timing ? `Segment at ${folio}` : `Page ${folio}`} hasNote={annotations.pageNote !== null} onClick={onPageNote} />
           </header>
         )}
+        <LineRangeLayer
+          root={articleRef}
+          clusters={clusters}
+          notes={new Map(rangeNotes.map((n) => [n.id, n]))}
+          tinted={tinted}
+          draft={draft}
+          handlers={noteMarkHandlers}
+          measureKey={`${layoutKey}|${display.lineNumbers}|${rangeNotes.map((n) => `${n.id}:${n.span.start.line}-${n.span.end.line}`).join(",")}`}
+        />
         {page.matn.length === 0 && <p className="py-12 text-center text-sm text-ink-3">This page has no main text.</p>}
         {page.matn.map((b) =>
           b.kind === "heading" ? (

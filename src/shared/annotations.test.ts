@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existingNoteFor, type Note, spansOverlap } from "./annotations";
+import { existingNoteFor, lineRefOf, linesLabel, type Note, spansOverlap } from "./annotations";
 
 describe("spansOverlap", () => {
   const span = (a: number, b: number, part: "matn" | "hashiya" = "matn") => ({ part, start: { line: 2, word: a }, end: { line: 2, word: b } });
@@ -36,5 +36,18 @@ describe("existingNoteFor", () => {
   });
   it("leaves out line notes and stale notes", () => {
     expect(existingNoteFor({ notes: [note({ id: "l", from: 1, to: 9, kind: "line" }), note({ id: "s", from: 3, to: 3, stale: true })], span: span(3, 3) })).toBeNull();
+  });
+});
+
+describe("line ranges", () => {
+  it("label one line, a range, and ḥāshiya lines", () => {
+    expect(linesLabel({ part: "matn", line: 3 })).toBe("Line 3");
+    expect(linesLabel({ part: "matn", line: 3, to: 5 })).toBe("Lines 3–5");
+    expect(linesLabel({ part: "hashiya", line: 1, to: 2 })).toBe("Ḥāshiya 1–2");
+  });
+
+  it("read a line note's lines back from its span", () => {
+    expect(lineRefOf({ part: "matn", start: { line: 3, word: 1 }, end: { line: 3, word: 4 } })).toEqual({ part: "matn", line: 3 });
+    expect(lineRefOf({ part: "matn", start: { line: 3, word: 1 }, end: { line: 5, word: 2 } })).toEqual({ part: "matn", line: 3, to: 5 });
   });
 });

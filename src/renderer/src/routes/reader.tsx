@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
-import { existingNoteFor, type Highlight, type HighlightColor, type LetterRef, type LineRef, lineSpan, type Note, type NoteTarget, type PageAnnotations, type Part, quoteSpan, type Span, spanContains, spansOverlap } from "../../../shared/annotations";
+import { existingNoteFor, type Highlight, type HighlightColor, type LetterRef, type LineRef, lineRefOf, linesLabel, lineSpan, type Note, type NoteTarget, type PageAnnotations, type Part, quoteSpan, type Span, spanContains, spansOverlap } from "../../../shared/annotations";
 import { markFromKey, mergeMarks } from "../../../shared/harakat";
 import { moveTarget, takesHarakat } from "../lib/letter-target";
 import type { BookDetail, Bookmark as SavedBookmark, ScrollAnchor, StoredPage } from "../../../shared/library";
@@ -14,7 +14,8 @@ import { SidePanel, SidePanelBody } from "../components/side-panel";
 import { withoutNoteMarkers } from "../lib/footnotes";
 import { useMediaQuery } from "../lib/media";
 import { NoteEditor, NoteLayer, NotePeek, NoteRowPeek, SelectionToolbar } from "../components/annotation-popovers";
-import { AnnotationsPanel, type NoteDraft, type PanelTab, spanLabel } from "../components/annotations-panel";
+import { AnnotationsPanel, type NoteDraft, noteWhere, type PanelTab, spanLabel } from "../components/annotations-panel";
+import { rangeRect } from "../components/line-range-layer";
 import { AskHeader, AskPanel, type Quote, useAskConversation } from "../components/ask-panel";
 import { PageScrubber } from "../components/page-scrubber";
 import { CLOSED_FIND, FindBar, type FindState, revealMatch, useFindHighlights } from "../components/find-bar";
@@ -138,8 +139,10 @@ interface NoteState {
   mode: "peek" | "edit" | "row";
   /** In row mode, the notes on the row. */
   row?: Note[];
-  /** A new line note: saved on the whole line rather than on its words. */
+  /** A new line note: saved on the whole line (or lines) rather than on its words. */
   line?: LineRef;
+  /** Which side of its anchor the layer opens on: a range note peeks above its lines so they stay in view. */
+  side?: "top" | "bottom";
 }
 
 interface Point {
@@ -981,8 +984,27 @@ export const ReaderRoute = () => {
   const noteMarkHandlers = {
     /** Hovering a margin mark only tints its notes' words; clicking opens them. */
     onHover: (target: NoteMarkTarget | null) => setMarkTint(target ? target.notes.map((n) => n.id) : []),
+    /** Hovering a range's bracket, rail or icon washes its lines and peeks it (several overlapping: lists them). */
+    onPeek: (target: NoteMarkTarget | null) => {
+      clearTimeout(openTimer.current);
+      setMarkTint(target ? target.notes.map((n) => n.id) : []);
+      if (!target) {
+        if (noteEditor && noteEditor.mode !== "edit") scheduleNoteClose();
+        return;
+      }
+      clearTimeout(closeTimer.current);
+      const next = noteMarkState(target, "peek");
+      if (!next || toolbar || pageMenu || focusInNoteEditor() || sameNotes(noteEditor, next)) return;
+      if (noteOpen === "click" && noteEditor?.mode !== "peek") return;
+      if (noteEditor?.mode === "edit" && pointerInNote.current) return;
+      const open = () => setNoteEditor({ ...next, side: next.mode === "peek" ? "top" : "bottom" });
+      const wait = noteEditor ? 0 : NOTE_PEEK_DELAY_MS[notePeekDelay];
+      if (wait === 0) open();
+      else openTimer.current = setTimeout(open, wait);
+    },
     onOpen: (target: NoteMarkTarget) => {
       clearTimeout(closeTimer.current);
+      clearTimeout(openTimer.current);
       setToolbar(null);
       const next = noteMarkState(target, "edit");
       if (next && !sameNotes(noteEditor, next)) setNoteEditor(next);
@@ -1392,7 +1414,7 @@ export const ReaderRoute = () => {
       }
       const n = page?.notes.find((x) => x.id === id);
       if (!n) return;
-      const target: NoteTarget = n.kind === "line" ? { line: { part: n.span.part, line: n.span.start.line } } : { span: n.span };
+      const target: NoteTarget = n.kind === "line" ? { line: lineRefOf(n.span) } : { span: n.span };
       await edits().deleteNote({ id, target, body: n.body });
       announceRemoval("Note deleted");
     },
@@ -1404,9 +1426,10 @@ export const ReaderRoute = () => {
     setPanelOpen(true);
     if (draft) setNoteDraft({ position, draft });
   };
-  const startLineNote = (line: number) => {
-    const span = page.data && lineSpan({ page: page.data.page, part: "matn", line });
-    if (span) setNoteEditor({ note: null, span, line: { part: "matn", line }, rect: anchorFor({ span, line: true }), mode: "edit" });
+  const startLineNote = ({ line, to }: { line: number; to?: number }) => {
+    const lines: LineRef = to && to > line ? { part: "matn", line, to } : { part: "matn", line };
+    const span = page.data && lineSpan({ page: page.data.page, ...lines });
+    if (span) setNoteEditor({ note: null, span, line: lines, rect: anchorFor({ span, line: true }), mode: "edit" });
   };
   const openPageNote = () => openNotes(annotations.data?.pageNote ? null : { kind: "page" });
 
@@ -1461,6 +1484,7 @@ export const ReaderRoute = () => {
   const anchorFor = ({ span, line }: { span: Span; line: boolean }) => {
     const root = pageRoot.current;
     const block = line ? root?.querySelector(`[data-line-block="${span.part}-${span.start.line}"]`) : null;
+    if (root && block && span.end.line > span.start.line) return rangeRect({ root, from: span.start.line, to: span.end.line });
     if (block) return block.getBoundingClientRect();
     const word = root && wordElement({ root, part: span.part, ref: span.end });
     if (word) return rectWithGlosses(word);
@@ -1603,7 +1627,7 @@ export const ReaderRoute = () => {
         items: [
           line.note
             ? { label: "Edit line note", icon: NotebookPen, onSelect: () => line.note && editNote(line.note) }
-            : { label: "Add line note", icon: NotebookPen, onSelect: () => startLineNote(line.line) },
+            : { label: "Add line note", icon: NotebookPen, onSelect: () => startLineNote({ line: line.line }) },
         ],
       });
     return groups;
@@ -1872,6 +1896,7 @@ export const ReaderRoute = () => {
         dimNoteMarks={focusOn}
         noteMarkHandlers={noteMarkHandlers}
         onAddLineNote={startLineNote}
+        lineDraft={noteEditor?.mode === "edit" && !noteEditor.note && noteEditor.line?.to ? { line: noteEditor.line.line, to: noteEditor.line.to } : null}
         onPageNote={openPageNote}
         marker={marker.data?.position === at ? marker.data : null}
         onMark={markRow}
@@ -2477,6 +2502,7 @@ export const ReaderRoute = () => {
       {lastNote.current && (
         <NoteLayer
           rect={lastNote.current.rect}
+          side={lastNote.current.side}
           open={noteEditor !== null}
           onClose={() => setNoteEditor(null)}
           onPointerInside={(inside) => {
@@ -2491,7 +2517,7 @@ export const ReaderRoute = () => {
         >
           {(() => {
             const shown = lastNote.current;
-            const lineLabel = spanLabel(shown.span).toLowerCase();
+            const lineLabel = (shown.line ? linesLabel(shown.line) : shown.note ? noteWhere(shown.note) : spanLabel(shown.span)).toLowerCase();
             if (shown.mode === "row" && shown.row)
               return (
                 <NoteRowPeek
@@ -2504,10 +2530,10 @@ export const ReaderRoute = () => {
                 />
               );
             return shown.mode === "peek" && shown.note ? (
-              <NotePeek key={shown.note.id} note={shown.note} lineLabel={lineLabel} onEdit={() => setNoteEditor({ ...shown, mode: "edit" })} />
+              <NotePeek key={shown.note.id} note={shown.note} lineLabel={lineLabel} onEdit={() => setNoteEditor({ ...shown, mode: "edit", side: "bottom" })} />
             ) : (
               <NoteEditor
-                key={shown.note?.id ?? "new"}
+                key={shown.note?.id ?? `new-${shown.line?.line ?? ""}-${shown.line?.to ?? ""}`}
                 note={shown.note}
                 savedBody={shown.note ? annotations.data?.notes.find((n) => n.id === shown.note?.id)?.body : undefined}
                 lineLabel={lineLabel}

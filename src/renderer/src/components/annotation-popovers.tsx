@@ -1,8 +1,8 @@
-import { Check, Copy, Eraser, NotebookPen, Play, Sparkles, Trash2 } from "lucide-react";
+import { Check, Copy, Eraser, NotebookPen, Play, Sparkles, Text, Trash2 } from "lucide-react";
 import { useDone } from "../lib/use-done";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { HIGHLIGHT_COLORS, type HighlightColor, type Note } from "../../../shared/annotations";
+import { HIGHLIGHT_COLORS, type HighlightColor, lineRefOf, linesLabel, type Note } from "../../../shared/annotations";
 import { timeAgo } from "../lib/format";
 import { shortcutKeys } from "../lib/keymap";
 import { refreshedDraft } from "../lib/note-edit";
@@ -137,12 +137,14 @@ const SaveStatus = ({ state }: { state: SaveState }) => {
  */
 export const NoteLayer = ({
   rect,
+  side = "bottom",
   open,
   onClose,
   onPointerInside,
   children,
 }: {
   rect: DOMRect;
+  side?: "top" | "bottom";
   open: boolean;
   onClose: () => void;
   onPointerInside: (inside: boolean) => void;
@@ -153,7 +155,7 @@ export const NoteLayer = ({
     <Popover open={open} onOpenChange={(next) => !next && onClose()}>
       <PopoverContent
         anchor={anchor}
-        side="bottom"
+        side={side}
         sideOffset={4}
         collisionPadding={12}
         // The editor focuses its own text field; a peek takes no focus at all.
@@ -184,11 +186,22 @@ export const NotePeek = ({ note, lineLabel, onEdit }: { note: Note; lineLabel: s
       {note.body}
     </span>
     <span className="flex items-center gap-2 text-xs text-ink-3">
-      <span className="flex-1 first-letter:uppercase">{timeAgo(note.updatedAt)}</span>
+      <NoteWhen note={note} className="flex-1" />
       <span className="group-hover:text-accent">Click to edit</span>
     </span>
   </button>
 );
+
+/** When a note was last edited, after its lines for a line note: "Lines 3–5 · yesterday". */
+const NoteWhen = ({ note, className }: { note: Note; className?: string }) =>
+  note.kind === "line" ? (
+    <span data-note-lines className={cx("flex items-center gap-1.5", className)}>
+      <Text aria-hidden className="size-3.5 shrink-0" />
+      {linesLabel(lineRefOf(note.span))} · {timeAgo(note.updatedAt)}
+    </span>
+  ) : (
+    <span className={cx("first-letter:uppercase", className)}>{timeAgo(note.updatedAt)}</span>
+  );
 
 /** Every note ending on one row, from the row's margin mark. Hovering an entry tints its words; clicking it edits. */
 export const NoteRowPeek = ({ notes, onEdit, onTint }: { notes: Note[]; onEdit: (note: Note) => void; onTint: (id: string | null) => void }) => (
@@ -204,10 +217,11 @@ export const NoteRowPeek = ({ notes, onEdit, onTint }: { notes: Note[]; onEdit: 
         onFocus={() => onTint(note.id)}
         className="group flex flex-col gap-1 rounded-lg px-2.5 py-2 text-left transition-colors duration-press ease-out hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <span dir="auto" className="line-clamp-3 text-body break-words whitespace-pre-wrap text-ink [unicode-bidi:plaintext]">
+        {note.kind === "line" && <NoteWhen note={note} className="text-xs text-ink-3 group-hover:text-accent" />}
+        <span dir="auto" className={cx("text-body break-words whitespace-pre-wrap text-ink [unicode-bidi:plaintext]", note.kind === "line" ? "line-clamp-1" : "line-clamp-3")}>
           {note.body}
         </span>
-        <span className="flex items-center gap-2 text-xs text-ink-3">
+        <span className={cx("flex items-center gap-2 text-xs text-ink-3", note.kind === "line" && "hidden")}>
           <span className="flex-1 first-letter:uppercase">{timeAgo(note.updatedAt)}</span>
           <span className="opacity-0 transition-opacity duration-press group-hover:text-accent group-hover:opacity-100">Click to edit</span>
         </span>

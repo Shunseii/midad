@@ -1,7 +1,7 @@
 import { ArrowRight, Check, CircleCheck, RefreshCw, Sparkles, TriangleAlert, X } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { type Highlight, type Note, type NoteTarget, type PageAnnotations, type PageNote, spanContains } from "../../../shared/annotations";
+import { type Highlight, lineRefOf, linesLabel, type Note, type NoteTarget, type PageAnnotations, type PageNote, spanContains } from "../../../shared/annotations";
 import { flaggedAnnotations, syncFixQuestion } from "../../../shared/ask";
 import type { LibraryBook, StoredPage } from "../../../shared/library";
 import { parsePage } from "../../../shared/page";
@@ -14,7 +14,7 @@ import { usePref } from "../lib/prefs";
 import { endReview, type Review, type ReviewPage, updatePage, updateReview, useReview } from "../lib/sync-review";
 import type { ReaderState } from "../routes/reader";
 import { NoteEditor, NoteLayer, NotePeek, NoteRowPeek, SelectionToolbar } from "./annotation-popovers";
-import { spanLabel } from "./annotations-panel";
+import { noteWhere, spanLabel } from "./annotations-panel";
 import { type Display, type NoteMarkTarget, PageView, type WordMark } from "./page-view";
 import { Button, cx, IconButton, Skeleton, WithTooltip } from "./ui";
 import { Dialog as DialogRoot, DialogContent, DialogTitle } from "./ui/dialog";
@@ -130,7 +130,7 @@ interface OpenNote {
   row?: Note[];
 }
 
-const noteLabel = (note: Note) => spanLabel(note.span).toLowerCase();
+const noteLabel = (note: Note) => noteWhere(note).toLowerCase();
 
 /** The notes and highlights on the After side, opened and edited with the reader's own popovers and calls. */
 const useAfterSide = ({ bookId, position, annotations, canAdd }: { bookId: string; position: number; annotations: PageAnnotations | undefined; canAdd: boolean }) => {
@@ -154,7 +154,7 @@ const useAfterSide = ({ bookId, position, annotations, canAdd }: { bookId: strin
   const editNote = ({ note, rect }: { note: Note; rect: DOMRect }) => {
     clearTimeout(timer.current);
     setToolbar(null);
-    setOpen({ mode: "edit", note, target: note.kind === "line" ? { line: { part: note.span.part, line: note.span.start.line } } : { span: note.span }, label: noteLabel(note), rect });
+    setOpen({ mode: "edit", note, target: note.kind === "line" ? { line: lineRefOf(note.span) } : { span: note.span }, label: noteLabel(note), rect });
   };
 
   const tinted = useMemo(() => {
@@ -193,9 +193,10 @@ const useAfterSide = ({ bookId, position, annotations, canAdd }: { bookId: strin
       },
     },
     onAddLineNote: canAdd
-      ? (line: number) => {
-          const rect = find(`[data-line-block="matn-${line}"]`);
-          if (rect) setOpen({ mode: "edit", note: null, target: { line: { part: "matn", line } }, label: `line ${line}`, rect });
+      ? ({ line, to }: { line: number; to?: number }) => {
+          const rect = find(`[data-line-block="matn-${to ?? line}"]`);
+          const lines = { part: "matn" as const, line, ...(to ? { to } : {}) };
+          if (rect) setOpen({ mode: "edit", note: null, target: { line: lines }, label: linesLabel(lines).toLowerCase(), rect });
         }
       : undefined,
     onPageNote: () => {
