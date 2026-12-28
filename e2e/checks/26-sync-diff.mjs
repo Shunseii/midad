@@ -173,6 +173,8 @@ export const checks = [
   [
     "Fix with AI before overwriting overwrites the page, then opens the Ask AI chat",
     async (page) => {
+      // Row 4 was clicked earlier, so focus given back to it without Tab is dropped a frame later (pointer-focus.ts).
+      await page.press("Tab");
       await page.ev(`document.querySelector('${row(4)}').focus()`);
       await page.press("ArrowUp");
       await page.waitFor(`document.querySelector("[data-review-indicator]").textContent === "Page 5 · 1 of 2"`, { message: "↑ in the list didn't go to the first page" }).catch(async (e) => {
