@@ -1024,7 +1024,7 @@ const CiteChip = ({
             icon: ScanText,
             label: "Check the text against the scan",
             question:
-              "Check this page's text against its scan. List each place the transcription differs from the scan (a misread word, a missing or extra word, a gloss on the wrong words), quoting the text and what the scan shows. Don't fix anything until I say which to fix.",
+              "Check this page's text against its scan. List each place the transcription differs from the scan (a misread word, a missing or extra word, a gloss on the wrong words, merged or split lines, a footnote's number or wording). Then go through this book's OCR correction notes and check the page for each mistake they describe, confirming against the scan, and list any that recur here too. Number each finding, with its citation on the number's line, then on a new line below it say what the text has and what the scan shows, and whether you're certain. If you find nothing, say so. Don't fix anything until I say which to fix.",
           },
       );
     // A video is read as segments of a transcript, not pages.
